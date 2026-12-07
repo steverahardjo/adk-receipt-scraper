@@ -58,19 +58,23 @@ import sjrah.saku.designsystem.rememberSakuAppearanceState
 fun SakuApp(
     modifier: Modifier = Modifier,
     appearance: SakuThemeMode = SakuThemeMode.System,
+    openHomeDetail: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
 
     SakuTheme(darkTheme = appearanceState.isDark) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
-            SakuAppContent(modifier)
+            SakuAppContent(modifier, openHomeDetail = openHomeDetail)
         }
     }
 }
 
 /** Shell layout, rendered inside the resolved [SakuTheme]. */
 @Composable
-private fun SakuAppContent(modifier: Modifier = Modifier) {
+private fun SakuAppContent(
+    modifier: Modifier = Modifier,
+    openHomeDetail: Boolean = false,
+) {
     val navigator = rememberSakuNavigator()
     val toastState = rememberSakuToastState()
     // Toasts float above the tab bar, which occupies the bottom 72dp plus its 8dp margin.
@@ -89,7 +93,7 @@ private fun SakuAppContent(modifier: Modifier = Modifier) {
                     .fillMaxSize()
                     .safeDrawingPadding(),
             ) {
-                SakuDestination(navigator, toastState)
+                SakuDestination(navigator, toastState, openHomeDetail = openHomeDetail)
 
                 SakuToastHost(
                     state = toastState,
@@ -102,7 +106,11 @@ private fun SakuAppContent(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun SakuDestination(navigator: SakuNavigator, toastState: SakuToastState) {
+private fun SakuDestination(
+    navigator: SakuNavigator,
+    toastState: SakuToastState,
+    openHomeDetail: Boolean = false,
+) {
     val motion = SakuTheme.motion
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
@@ -137,6 +145,7 @@ private fun SakuDestination(navigator: SakuNavigator, toastState: SakuToastState
                 tab = route.tab,
                 onSelectTab = navigator::selectTab,
                 navigator = navigator,
+                openHomeDetail = openHomeDetail,
             )
 
             SakuRoute.AddRecord -> AddRecordScreen(
@@ -167,6 +176,7 @@ private fun TabbedDestination(
     tab: SakuTab,
     onSelectTab: (SakuTab) -> Unit,
     navigator: SakuNavigator,
+    openHomeDetail: Boolean = false,
 ) {
     val spacing = SakuTheme.spacing
 
@@ -176,6 +186,7 @@ private fun TabbedDestination(
                 onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
                 onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
                 onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
+                openFirstDetail = openHomeDetail,
             )
 
             SakuTab.Funds -> FundsScreen()
@@ -207,6 +218,7 @@ fun SakuPreviewApp(
     start: SakuRoute = SakuRoute.Tab(SakuTab.Home),
     appearance: SakuThemeMode = SakuThemeMode.System,
     initialToast: SakuToastData? = null,
+    openHomeDetail: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -218,7 +230,7 @@ fun SakuPreviewApp(
             }
             SakuToastProvider(toastState) {
                 Box(Modifier.fillMaxSize()) {
-                    SakuDestination(navigator, toastState)
+                    SakuDestination(navigator, toastState, openHomeDetail = openHomeDetail)
                     SakuToastHost(
                         state = toastState,
                         modifier = Modifier.align(Alignment.BottomCenter),

@@ -35,6 +35,20 @@ fun renderScreenshots(outputDir: String) {
         Capture("welcome-light", SakuThemeMode.Light, SakuRoute.Welcome),
         Capture("onboarding-dark", SakuThemeMode.Dark, SakuRoute.Onboarding),
         Capture("onboarding-light", SakuThemeMode.Light, SakuRoute.Onboarding),
+        Capture("ai-planner-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.AiPlanner)),
+        Capture("ai-planner-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.AiPlanner)),
+        Capture(
+            name = "home-detail-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Home),
+            openHomeDetail = true,
+        ),
+        Capture(
+            name = "home-detail-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Home),
+            openHomeDetail = true,
+        ),
         Capture("add-record-dark", SakuThemeMode.Dark, SakuRoute.AddRecord),
         Capture("add-record-light", SakuThemeMode.Light, SakuRoute.AddRecord),
         Capture(
@@ -63,26 +77,40 @@ fun renderScreenshots(outputDir: String) {
 
     for (capture in captures) {
         val file = File(directory, "${capture.name}.png")
-        file.writeBytes(renderRoute(capture.mode, capture.route, capture.toast))
+        file.writeBytes(
+            renderRoute(
+                mode = capture.mode,
+                route = capture.route,
+                toast = capture.toast,
+                openHomeDetail = capture.openHomeDetail,
+            ),
+        )
         println("wrote ${file.path} (${file.length()} bytes)")
     }
 }
 
-/** One screenshot: a route, a theme, and an optional toast raised on entry. */
+/** One screenshot: a route, a theme, an optional toast, and an optional open pocket overlay. */
 private data class Capture(
     val name: String,
     val mode: SakuThemeMode,
     val route: SakuRoute,
     val toast: SakuToastData? = null,
+    val openHomeDetail: Boolean = false,
 )
 
 private fun renderRoute(
     mode: SakuThemeMode,
     route: SakuRoute,
     toast: SakuToastData? = null,
+    openHomeDetail: Boolean = false,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = 884, density = Density(1f)) {
-        SakuPreviewApp(start = route, appearance = mode, initialToast = toast)
+        SakuPreviewApp(
+            start = route,
+            appearance = mode,
+            initialToast = toast,
+            openHomeDetail = openHomeDetail,
+        )
     }
     try {
         // Settle composition, then advance well past every enter animation before capturing.
