@@ -1,0 +1,554 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saku — Home &amp; Net Worth Overview</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'linear-indigo': '#5E6AD2',
+        'success': '#10B981',
+        'on-success': '#393939',
+        'warning': '#F59E0B',
+        'on-warning': '#1B1B22',
+        'light-primary': '#4450B7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5E6AD2',
+        'light-on-primary-container': '#FDFAFF',
+        'light-secondary': '#575B84',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBCEFE',
+        'light-on-secondary-container': '#52577F',
+        'light-tertiary': '#834F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A56500',
+        'light-on-tertiary-container': '#FFFAF8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1B1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DBD9E2',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2FC',
+        'light-surface-container': '#EFECF6',
+        'light-surface-container-high': '#E9E7F0',
+        'light-surface-container-highest': '#E4E1EB',
+        'light-on-surface': '#1B1B22',
+        'light-surface-variant': '#E2E1F1',
+        'light-on-surface-variant': '#454652',
+        'light-outline': '#767684',
+        'light-outline-variant': '#C6C5D5',
+        'light-inverse-surface': '#303037',
+        'light-inverse-on-surface': '#F2EFF9',
+        'light-inverse-primary': '#BDC2FF',
+        'dark-primary': '#BDC2FF',
+        'dark-on-primary': '#121F8B',
+        'dark-primary-container': '#5E6AD2',
+        'dark-on-primary-container': '#FDFAFF',
+        'dark-secondary': '#C0C3F2',
+        'dark-on-secondary': '#292D53',
+        'dark-secondary-container': '#42466E',
+        'dark-on-secondary-container': '#B1B5E3',
+        'dark-tertiary': '#FFB867',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#A56500',
+        'dark-on-tertiary-container': '#FFFAF8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121319',
+        'dark-on-background': '#E4E1EB',
+        'dark-surface': '#121319',
+        'dark-surface-dim': '#121319',
+        'dark-surface-bright': '#393840',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1B1B22',
+        'dark-surface-container': '#1F1F26',
+        'dark-surface-container-high': '#292930',
+        'dark-surface-container-highest': '#34343B',
+        'dark-on-surface': '#E4E1EB',
+        'dark-surface-variant': '#454652',
+        'dark-on-surface-variant': '#C6C5D5',
+        'dark-outline': '#908F9E',
+        'dark-outline-variant': '#454652',
+        'dark-inverse-surface': '#E4E1EB',
+        'dark-inverse-on-surface': '#303037',
+        'dark-inverse-primary': '#4854BB',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-dark-surface flex flex-col relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top 30% Backdrop (Obsidian Header + Net Worth & Expenses) -->
+    <div class="bg-dark-surface-container-lowest pb-gutter-xl">
+      <!-- Floating Header -->
+      <div class="sticky top-gutter-sm z-20 px-page-margin pt-gutter-sm">
+        <header class="bg-dark-surface-container-high rounded-full px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md shadow-lg">
+          <div class="flex items-center gap-gutter-md">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBBf_LQb9dn5hO_RQ_LX_IiVIx2kUWxuEVAQ_36oYj0yI6USlllX3IqecTGr1PSq3voDMQMwjdRY2PIkNYxDoAuhaTGs39xCCaF5n3Uygioa3_i2WfuMU7bE1ySSkBwuGEzZSGX8BN547KZldHrJk1XDyIXkHejf4ad3RXf8dWd8uQSoWS3LnHMKAu68uSsOjm4ppn3vNEmBIGKEHwochCpKz2BK9u4Y52QRkRSGlMiw8rogg" alt="Saku logo" class="w-9 h-9 rounded-full object-cover">
+            <div class="flex flex-col">
+              <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">Saku</span>
+              <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Net worth &amp; pockets</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <!-- COMPONENT: button-icon -->
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container text-dark-on-surface transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+            </button>
+          </div>
+        </header>
+      </div>
+
+      <!-- Hero Summary directly on Top Backdrop -->
+      <section aria-labelledby="net-worth-heading" class="px-page-margin pt-gutter-sm flex flex-col gap-gutter-lg">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span id="net-worth-heading" data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Total net worth</span>
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-dark-on-surface tabular-nums">$42,850.00</h1>
+          </div>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-mono text-mono-sm text-success tabular-nums">
+            <span data-design-text-token="mono-sm">+3.4% 30d</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md pt-gutter-md border-t border-dark-outline-variant">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Total expenses</span>
+            <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface tabular-nums">$2,210.00</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Liquid pockets</span>
+            <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface tabular-nums">$14,250.00</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Invested funds</span>
+            <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface tabular-nums">$28,600.00</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">December cap left</span>
+            <span data-design-text-token="title-md" class="font-body text-title-md text-success tabular-nums">$790.00</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-dark-primary-container text-dark-on-primary-container font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-linear-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Log expense</span>
+          </button>
+
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-full bg-dark-surface-container-high text-dark-on-surface font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest focus-visible:outline focus-visible:outline-2 focus-visible:outline-dark-primary">
+            <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">auto_awesome</span>
+            <span data-design-text-token="label-lg">Ask Saku AI</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom 70% Elevated Sheet Overlay -->
+    <main class="flex-1 bg-dark-surface rounded-t-xl -mt-gutter-md relative z-10 px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-section shadow-2xl">
+      <!-- Material 3 Sheet Drag Handle -->
+      <div class="w-10 h-1 rounded-full bg-dark-outline-variant mx-auto" aria-hidden="true"></div>
+
+      <!-- Bank Jago-inspired Pockets & Funds (Card Rolodex + Grid) -->
+      <section aria-labelledby="pockets-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 id="pockets-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Sources &amp; pockets</h2>
+          <div class="flex items-center gap-gutter-xs">
+            <button id="btn-view-rolodex" type="button" onclick="setPocketView(&#39;rolodex&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">style</span>
+              <span data-design-text-token="label-md">Rolodex</span>
+            </button>
+            <button id="btn-view-grid" type="button" onclick="setPocketView(&#39;grid&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface-variant font-body text-label-md transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">grid_view</span>
+              <span data-design-text-token="label-md">Grid</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Interactive Branded Card Rolodex View -->
+        <div id="pockets-rolodex" class="flex flex-col gap-gutter-md">
+          <div class="relative pt-gutter-sm">
+            <!-- Stacked deck depth cue -->
+            <div class="mx-gutter-md h-3 rounded-t-lg bg-dark-surface-container-high"></div>
+            <div id="rolodex-active-card" class="p-gutter-lg rounded-lg bg-dark-surface-container flex flex-col justify-between gap-gutter-lg">
+              <!-- Brand Header Row -->
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-md">
+                  <span id="rolodex-brand-badge" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-primary-container text-dark-on-primary-container font-headline text-label-md">
+                    <span id="rolodex-brand-code" data-design-text-token="label-md">JG</span>
+                  </span>
+                  <div class="flex flex-col">
+                    <div class="flex items-center gap-gutter-xs">
+                      <span id="rolodex-brand" data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">Bank Jago</span>
+                      <span id="rolodex-type" data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant px-gutter-xs py-0.5 rounded-sm bg-dark-surface-container-high">Bank</span>
+                    </div>
+                    <span id="rolodex-account" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Daily spend · •••• 4821</span>
+                  </div>
+                </div>
+                <span id="rolodex-delta" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-primary tabular-nums">1 / 4</span>
+              </div>
+
+              <!-- Balance & Status Row -->
+              <div class="flex items-baseline justify-between gap-gutter-sm">
+                <p id="rolodex-amount" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface tabular-nums">$1,850.00</p>
+                <span id="rolodex-badge" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">62% of $3k cap</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Rolodex Navigation Controls -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <button type="button" onclick="stepRolodex(-1)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface font-body text-label-md hover:bg-dark-surface-container-highest">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+              <span data-design-text-token="label-md">Prev source</span>
+            </button>
+            <div class="flex items-center gap-gutter-xs" aria-hidden="true">
+              <span class="w-2 h-2 rounded-full bg-dark-primary rolodex-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-dark-outline-variant rolodex-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-dark-outline-variant rolodex-dot"></span>
+              <span class="w-2 h-2 rounded-full bg-dark-outline-variant rolodex-dot"></span>
+            </div>
+            <button type="button" onclick="stepRolodex(1)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-body text-label-md hover:bg-linear-indigo">
+              <span data-design-text-token="label-md">Next source</span>
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid View (toggleable) -->
+        <div id="pockets-grid" class="hidden grid grid-cols-2 gap-gutter-md items-stretch">
+          <a href="#bank-jago" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-dark-surface-container-low flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg text-dark-on-surface">Bank Jago</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">4821</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface tabular-nums">$1,850.00</p>
+              <p data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Daily spend</p>
+            </div>
+          </a>
+
+          <a href="#gopay" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-dark-surface-container-low flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg text-dark-on-surface">GoPay</span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant">9104</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface tabular-nums">$420.50</p>
+              <p data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">E-Wallet</p>
+            </div>
+          </a>
+
+          <a href="#bca" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-dark-surface-container-low flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg text-dark-on-surface">BCA Savings</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">+4.2%</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface tabular-nums">$12,400.00</p>
+              <p data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Emergency</p>
+            </div>
+          </a>
+
+          <a href="#vanguard" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-lg rounded-lg bg-dark-surface-container-low flex flex-col justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container">
+            <header class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-body text-label-lg text-dark-on-surface">Vanguard</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums" data-design-text-token="mono-sm">+8.6%</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="title-lg" class="font-headline text-title-lg text-dark-on-surface tabular-nums">$28,179.50</p>
+              <p data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">S&amp;P 500 Core</p>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Recent Expenses -->
+      <section aria-labelledby="expenses-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <h2 id="expenses-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Recent expenses</h2>
+          <a href="#all-expenses" data-design-text-token="label-md" class="font-body text-label-md text-dark-primary hover:underline">See all</a>
+        </div>
+
+        <div class="rounded-lg bg-dark-surface-container-low divide-y divide-dark-outline-variant">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">local_cafe</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Blue Bottle Coffee</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Daily spend · 08:15</span>
+              </div>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">-$6.75</span>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">shopping_bag</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Whole Foods Market</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Daily spend · Yesterday</span>
+              </div>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">-$84.20</span>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_toy</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">AI Research Pro</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Subscriptions · Dec 5</span>
+              </div>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">-$20.00</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Bottom Button Bar -->
+    <div class="sticky bottom-gutter-sm z-20 px-page-margin pb-gutter-sm">
+      <nav aria-label="Primary navigation" class="bg-dark-surface-container-high rounded-full px-gutter-sm py-gutter-xs shadow-xl">
+        <div class="grid grid-cols-4 gap-gutter-xs">
+          <a href="#home" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">home</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface">Home</span>
+          </a>
+
+          <a href="#funds" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Funds</span>
+          </a>
+
+          <a href="#expenses" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Expenses</span>
+          </a>
+
+          <a href="#ai-chat" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">AI Plan</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    var rolodexCards = [
+      {
+        brand: 'Bank Jago',
+        code: 'JG',
+        type: 'Bank',
+        account: 'Daily spend · •••• 4821',
+        amount: '$1,850.00',
+        badge: '62% of $3k cap',
+        badgeClass: 'inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-primary-container text-dark-on-primary-container font-headline text-label-md'
+      },
+      {
+        brand: 'GoPay',
+        code: 'GP',
+        type: 'E-Wallet',
+        account: 'Quick pay · •••• 9104',
+        amount: '$420.50',
+        badge: 'Synced 2m ago',
+        badgeClass: 'inline-flex items-center justify-center w-10 h-10 rounded-md bg-success text-on-success font-headline text-label-md'
+      },
+      {
+        brand: 'BCA Savings',
+        code: 'BCA',
+        type: 'Bank',
+        account: 'Emergency · •••• 7732',
+        amount: '$12,400.00',
+        badge: '+4.2% APY',
+        badgeClass: 'inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-secondary-container text-dark-on-secondary-container font-headline text-label-md'
+      },
+      {
+        brand: 'Vanguard',
+        code: 'VG',
+        type: 'Brokerage',
+        account: 'S&P 500 Core · •••• 3019',
+        amount: '$28,179.50',
+        badge: '+8.6% YTD',
+        badgeClass: 'inline-flex items-center justify-center w-10 h-10 rounded-md bg-dark-tertiary-container text-dark-on-tertiary-container font-headline text-label-md'
+      }
+    ];
+    var rolodexIndex = 0;
+
+    function stepRolodex(delta) {
+      rolodexIndex = (rolodexIndex + delta + rolodexCards.length) % rolodexCards.length;
+      var card = rolodexCards[rolodexIndex];
+      document.getElementById('rolodex-brand').textContent = card.brand;
+      document.getElementById('rolodex-brand-code').textContent = card.code;
+      document.getElementById('rolodex-brand-badge').className = card.badgeClass;
+      document.getElementById('rolodex-type').textContent = card.type;
+      document.getElementById('rolodex-account').textContent = card.account;
+      document.getElementById('rolodex-amount').textContent = card.amount;
+      document.getElementById('rolodex-badge').textContent = card.badge;
+      document.getElementById('rolodex-delta').textContent = (rolodexIndex + 1) + ' / ' + rolodexCards.length;
+      var dots = document.querySelectorAll('.rolodex-dot');
+      dots.forEach(function (dot, idx) {
+        dot.className = idx === rolodexIndex
+          ? 'w-2 h-2 rounded-full bg-dark-primary rolodex-dot'
+          : 'w-2 h-2 rounded-full bg-dark-outline-variant rolodex-dot';
+      });
+    }
+
+    function setPocketView(mode) {
+      var rolodexEl = document.getElementById('pockets-rolodex');
+      var gridEl = document.getElementById('pockets-grid');
+      var btnRolodex = document.getElementById('btn-view-rolodex');
+      var btnGrid = document.getElementById('btn-view-grid');
+      if (mode === 'rolodex') {
+        rolodexEl.classList.remove('hidden');
+        gridEl.classList.add('hidden');
+        btnRolodex.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-md transition-colors duration-state-change ease-state-change';
+        btnGrid.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface-variant border border-dark-outline-variant font-body text-label-md transition-colors duration-state-change ease-state-change';
+      } else {
+        rolodexEl.classList.add('hidden');
+        gridEl.classList.remove('hidden');
+        btnGrid.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-md transition-colors duration-state-change ease-state-change';
+        btnRolodex.className = 'inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface-variant border border-dark-outline-variant font-body text-label-md transition-colors duration-state-change ease-state-change';
+      }
+    }
+
+    function appendMessage(text, isUser) {
+      var thread = document.getElementById('ai-chat-thread');
+      if (!thread) return;
+      var bubble = document.createElement('div');
+      bubble.className = isUser
+        ? 'p-gutter-md rounded-md bg-dark-primary-container text-dark-on-primary-container self-end max-w-xs'
+        : 'p-gutter-md rounded-md bg-dark-surface-container-low border border-dark-outline-variant text-dark-on-surface';
+      var p = document.createElement('p');
+      p.setAttribute('data-design-text-token', 'body-md');
+      p.className = 'font-body text-body-md text-pretty';
+      p.textContent = text;
+      bubble.appendChild(p);
+      thread.appendChild(bubble);
+    }
+
+    function sendQuickPrompt(promptText) {
+      appendMessage(promptText, true);
+      var reply = promptText.indexOf('runway') !== -1
+        ? 'At your current $2,210/mo burn rate, liquid pockets ($14,250) cover 6.4 months. Reallocating $400 keeps 6.2 months.'
+        : 'S&P 500 Core charges 0.03% ER vs. 0.45% on AI Tech ETF. Shifting 5% trims annual fees by $19.';
+      appendMessage(reply, false);
+    }
+
+    function handleChatSubmit(event) {
+      event.preventDefault();
+      var input = document.getElementById('ai-chat-input');
+      if (!input || !input.value.trim()) return;
+      var q = input.value.trim();
+      input.value = '';
+      appendMessage(q, true);
+      appendMessage('Based on your $42,850 net worth and 30-day cashflow, you have $380 surplus ready for allocation.', false);
+    }
+  </script>
+
+
+</body></html>

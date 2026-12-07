@@ -1,0 +1,317 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saku — Onboarding Step 2 (Mode Choice)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'linear-indigo': '#5E6AD2',
+        'success': '#10B981',
+        'on-success': '#393939',
+        'warning': '#F59E0B',
+        'on-warning': '#1B1B22',
+        'light-primary': '#4450B7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5E6AD2',
+        'light-on-primary-container': '#FDFAFF',
+        'light-secondary': '#575B84',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBCEFE',
+        'light-on-secondary-container': '#52577F',
+        'light-tertiary': '#834F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A56500',
+        'light-on-tertiary-container': '#FFFAF8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1B1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DBD9E2',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2FC',
+        'light-surface-container': '#EFECF6',
+        'light-surface-container-high': '#E9E7F0',
+        'light-surface-container-highest': '#E4E1EB',
+        'light-on-surface': '#1B1B22',
+        'light-surface-variant': '#E2E1F1',
+        'light-on-surface-variant': '#454652',
+        'light-outline': '#767684',
+        'light-outline-variant': '#C6C5D5',
+        'light-inverse-surface': '#303037',
+        'light-inverse-on-surface': '#F2EFF9',
+        'light-inverse-primary': '#BDC2FF',
+        'dark-primary': '#BDC2FF',
+        'dark-on-primary': '#121F8B',
+        'dark-primary-container': '#5E6AD2',
+        'dark-on-primary-container': '#FDFAFF',
+        'dark-secondary': '#C0C3F2',
+        'dark-on-secondary': '#292D53',
+        'dark-secondary-container': '#42466E',
+        'dark-on-secondary-container': '#B1B5E3',
+        'dark-tertiary': '#FFB867',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#A56500',
+        'dark-on-tertiary-container': '#FFFAF8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121319',
+        'dark-on-background': '#E4E1EB',
+        'dark-surface': '#121319',
+        'dark-surface-dim': '#121319',
+        'dark-surface-bright': '#393840',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1B1B22',
+        'dark-surface-container': '#1F1F26',
+        'dark-surface-container-high': '#292930',
+        'dark-surface-container-highest': '#34343B',
+        'dark-on-surface': '#E4E1EB',
+        'dark-surface-variant': '#454652',
+        'dark-on-surface-variant': '#C6C5D5',
+        'dark-outline': '#908F9E',
+        'dark-outline-variant': '#454652',
+        'dark-inverse-surface': '#E4E1EB',
+        'dark-inverse-on-surface': '#303037',
+        'dark-inverse-primary': '#4854BB',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-dark-surface flex flex-col justify-between px-page-margin py-gutter-xl relative" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Contextual Header -->
+    <header class="flex items-center justify-between gap-gutter-md pt-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../onboarding/Onboarding.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to welcome" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container-low text-dark-on-surface transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">Setup mode</span>
+          <span data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">Step 2 of 2</span>
+        </div>
+      </div>
+
+      <span data-design-text-token="label-sm" class="px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-low text-dark-on-surface-variant font-body text-label-sm">
+        2 / 2
+      </span>
+    </header>
+
+    <!-- Main Mode Choice Content -->
+    <main class="flex-1 flex flex-col justify-center gap-section py-gutter-xl">
+
+      <section class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="font-body text-label-md text-dark-primary">Personalize your start</span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">
+          Choose your onboarding
+        </h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+          Pick an AI-guided setup in chat or jump straight into your workspace.
+        </p>
+      </section>
+
+      <section class="grid grid-cols-1 gap-gutter-md" role="radiogroup" aria-label="Onboarding mode">
+
+        <!-- Agentic Choice -> Goes to AI Chat -->
+        <button id="choice-agentic" type="button" role="radio" aria-checked="true" onclick="selectOnboardingMode(&#39;agentic&#39;)" class="w-full text-left p-gutter-lg rounded-lg bg-dark-secondary-container text-dark-on-secondary-container flex items-start justify-between gap-gutter-md transition-colors duration-state-change ease-state-change">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">Agentic onboarding</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-primary-container text-dark-on-primary-container font-body text-label-sm">AI Chat</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+                Start in Saku AI chat to map your pockets, monthly budget, and linked accounts conversationally.
+              </p>
+            </div>
+          </div>
+          <span id="check-agentic" class="material-symbols-outlined text-title-lg text-dark-primary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">check_circle</span>
+        </button>
+
+        <!-- Normal Choice -> Goes to Home Overview (not chat) -->
+        <button id="choice-normal" type="button" role="radio" aria-checked="false" onclick="selectOnboardingMode(&#39;normal&#39;)" class="w-full text-left p-gutter-lg rounded-lg bg-dark-surface-container-low text-dark-on-surface flex items-start justify-between gap-gutter-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container">
+          <div class="flex items-start gap-gutter-md">
+            <div class="w-10 h-10 rounded-md bg-dark-surface-container-high text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">tune</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">Normal onboarding</span>
+                <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface-variant font-body text-label-sm">Direct</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-pretty">
+                Skip the chat and go straight to your home overview to organize wallets and expenses yourself.
+              </p>
+            </div>
+          </div>
+          <span id="check-normal" class="material-symbols-outlined text-title-lg text-dark-outline shrink-0" aria-hidden="true">radio_button_unchecked</span>
+        </button>
+
+      </section>
+
+    </main>
+
+    <!-- Primary Action Footer -->
+    <footer class="flex flex-col gap-gutter-sm pt-gutter-sm">
+      <a id="cta-continue" href="../ai-planner-chat/AiPlannerChat.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-dark-primary-container text-dark-on-primary-container font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-linear-indigo active:scale-95">
+        <span id="cta-icon" class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">auto_awesome</span>
+        <span id="cta-label" data-design-text-token="label-lg">Continue to Saku AI chat</span>
+      </a>
+      <p id="cta-hint" data-design-text-token="label-sm" class="text-center font-body text-label-sm text-dark-on-surface-variant">
+        Opens Saku AI planner for guided setup
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    function selectOnboardingMode(mode) {
+      const agenticCard = document.getElementById('choice-agentic');
+      const normalCard = document.getElementById('choice-normal');
+      const checkAgentic = document.getElementById('check-agentic');
+      const checkNormal = document.getElementById('check-normal');
+      const cta = document.getElementById('cta-continue');
+      const ctaIcon = document.getElementById('cta-icon');
+      const ctaLabel = document.getElementById('cta-label');
+      const ctaHint = document.getElementById('cta-hint');
+
+      if (mode === 'agentic') {
+        agenticCard.setAttribute('aria-checked', 'true');
+        normalCard.setAttribute('aria-checked', 'false');
+
+        agenticCard.classList.remove('bg-dark-surface-container-low', 'text-dark-on-surface', 'hover:bg-dark-surface-container');
+        agenticCard.classList.add('bg-dark-secondary-container', 'text-dark-on-secondary-container');
+
+        normalCard.classList.remove('bg-dark-secondary-container', 'text-dark-on-secondary-container');
+        normalCard.classList.add('bg-dark-surface-container-low', 'text-dark-on-surface', 'hover:bg-dark-surface-container');
+
+        checkAgentic.textContent = 'check_circle';
+        checkAgentic.classList.remove('text-dark-outline');
+        checkAgentic.classList.add('text-dark-primary');
+        checkAgentic.style.fontVariationSettings = "'FILL' 1";
+
+        checkNormal.textContent = 'radio_button_unchecked';
+        checkNormal.classList.remove('text-dark-primary');
+        checkNormal.classList.add('text-dark-outline');
+        checkNormal.style.fontVariationSettings = "'FILL' 0";
+
+        cta.href = '../ai-planner-chat/AiPlannerChat.html';
+        ctaIcon.textContent = 'auto_awesome';
+        ctaLabel.textContent = 'Continue to Saku AI chat';
+        ctaHint.textContent = 'Opens Saku AI planner for guided setup';
+      } else {
+        agenticCard.setAttribute('aria-checked', 'false');
+        normalCard.setAttribute('aria-checked', 'true');
+
+        normalCard.classList.remove('bg-dark-surface-container-low', 'text-dark-on-surface', 'hover:bg-dark-surface-container');
+        normalCard.classList.add('bg-dark-secondary-container', 'text-dark-on-secondary-container');
+
+        agenticCard.classList.remove('bg-dark-secondary-container', 'text-dark-on-secondary-container');
+        agenticCard.classList.add('bg-dark-surface-container-low', 'text-dark-on-surface', 'hover:bg-dark-surface-container');
+
+        checkNormal.textContent = 'check_circle';
+        checkNormal.classList.remove('text-dark-outline');
+        checkNormal.classList.add('text-dark-primary');
+        checkNormal.style.fontVariationSettings = "'FILL' 1";
+
+        checkAgentic.textContent = 'radio_button_unchecked';
+        checkAgentic.classList.remove('text-dark-primary');
+        checkAgentic.classList.add('text-dark-outline');
+        checkAgentic.style.fontVariationSettings = "'FILL' 0";
+
+        cta.href = '../home-overview/HomeOverview.html';
+        ctaIcon.textContent = 'arrow_forward';
+        ctaLabel.textContent = 'Continue to home overview';
+        ctaHint.textContent = 'Goes straight to your dashboard without chat';
+      }
+    }
+  </script>
+
+
+</body></html>
