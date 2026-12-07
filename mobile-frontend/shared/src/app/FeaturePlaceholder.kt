@@ -18,6 +18,7 @@ import sjrah.saku.designsystem.components.SakuCard
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
+import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTopBar
 
 /**
@@ -59,6 +60,9 @@ fun FeaturePlaceholder(
                         onClick = onBack,
                     )
                 }
+            },
+            actions = {
+                SakuThemeToggle()
             },
         )
 

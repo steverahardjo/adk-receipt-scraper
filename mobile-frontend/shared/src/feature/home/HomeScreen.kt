@@ -30,6 +30,7 @@ import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuSectionHeader
+import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.TitleLevel
@@ -62,6 +63,7 @@ fun HomeScreen(
             subtitle = "Net worth & pockets",
             modifier = Modifier.padding(top = spacing.sm),
             actions = {
+                SakuThemeToggle()
                 SakuIconButton(
                     icon = SakuIcons.Notifications,
                     contentDescription = "Open notifications",

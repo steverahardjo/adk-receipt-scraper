@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
@@ -35,10 +36,12 @@ fun SakuTopBar(
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = SakuTheme.colors
+    // A 12dp halo reads as depth on obsidian; on porcelain it turns into a grey smudge.
+    val elevation = if (colors.surface.luminance() > 0.5f) 4.dp else 12.dp
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 12.dp, shape = SakuShapes.pill, clip = false)
+            .shadow(elevation = elevation, shape = SakuShapes.pill, clip = false)
             .clip(SakuShapes.pill)
             .background(colors.surfaceContainerHigh)
             .padding(horizontal = SakuTheme.spacing.lg, vertical = SakuTheme.spacing.sm),

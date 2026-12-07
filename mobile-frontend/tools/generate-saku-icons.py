@@ -44,6 +44,10 @@ ICONS: dict[str, str] = {
     "PhotoCamera": "photo_camera",
     "DocumentScanner": "document_scanner",
     "Sync": "sync",
+    # appearance
+    "LightMode": "light_mode",
+    "DarkMode": "dark_mode",
+    "Contrast": "contrast",
     # navigation
     "ArrowBack": "arrow_back",
     "ArrowForward": "arrow_forward",
