@@ -19,7 +19,13 @@ enum class SakuTab(val label: String, val icon: ImageVector) {
 
 /** Everything the app can show. Tabs are siblings on one back-stack level. */
 sealed interface SakuRoute {
-    /** Sign-in + setup-mode choice (design: `onboarding_*`). */
+    /** Animated starter page: the Saku mark rolls in and hands over to [Welcome]. */
+    data object Splash : SakuRoute
+
+    /** Sign-in (design: `onboarding_welcome_mode_choice`). */
+    data object Welcome : SakuRoute
+
+    /** Setup-mode choice (design: `onboarding_step_2_mode_choice`). */
     data object Onboarding : SakuRoute
 
     /** One of the four tabbed workspaces. */
@@ -40,7 +46,7 @@ sealed interface SakuRoute {
  * `navigation-compose` later only touches this file and [SakuRoute].
  */
 @Stable
-class SakuNavigator(start: SakuRoute = SakuRoute.Tab(SakuTab.Home)) {
+class SakuNavigator(start: SakuRoute = SakuRoute.Splash) {
     private val backStack = mutableStateListOf(start)
 
     val current: SakuRoute get() = backStack.last()
@@ -78,5 +84,5 @@ class SakuNavigator(start: SakuRoute = SakuRoute.Tab(SakuTab.Home)) {
 }
 
 @Composable
-fun rememberSakuNavigator(start: SakuRoute = SakuRoute.Tab(SakuTab.Home)): SakuNavigator =
+fun rememberSakuNavigator(start: SakuRoute = SakuRoute.Splash): SakuNavigator =
     remember { SakuNavigator(start) }

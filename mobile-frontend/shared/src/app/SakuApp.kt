@@ -1,5 +1,11 @@
 package sjrah.saku.app
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,6 +32,8 @@ import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
 import sjrah.saku.feature.onboarding.OnboardingScreen
+import sjrah.saku.feature.splash.SplashScreen
+import sjrah.saku.feature.welcome.WelcomeScreen
 import sjrah.saku.navigation.SakuNavigator
 import sjrah.saku.navigation.SakuRoute
 import sjrah.saku.navigation.SakuTab
@@ -76,30 +84,52 @@ private fun SakuAppContent(modifier: Modifier = Modifier) {
 
 @Composable
 private fun SakuDestination(navigator: SakuNavigator) {
-    when (val route = navigator.current) {
-        SakuRoute.Onboarding -> OnboardingScreen(
-            onFinish = { agentic ->
-                navigator.resetTo(
-                    SakuRoute.Tab(if (agentic) SakuTab.AiPlanner else SakuTab.Home),
-                )
-            },
-        )
+    val motion = SakuTheme.motion
+    val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
+    val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
-        is SakuRoute.Tab -> TabbedDestination(
-            tab = route.tab,
-            onSelectTab = navigator::selectTab,
-            navigator = navigator,
-        )
+    AnimatedContent(
+        targetState = navigator.current,
+        transitionSpec = {
+            (fadeIn(enter) + scaleIn(initialScale = 0.98f, animationSpec = enter)) togetherWith fadeOut(exit)
+        },
+        label = "SakuRoute",
+    ) { route ->
+        when (route) {
+            SakuRoute.Splash -> SplashScreen(
+                onFinished = { navigator.resetTo(SakuRoute.Welcome) },
+            )
 
-        SakuRoute.AddRecord -> AddRecordScreen(
-            onBack = { navigator.back() },
-            onSave = {
-                navigator.back()
-                navigator.selectTab(SakuTab.Home)
-            },
-        )
+            SakuRoute.Welcome -> WelcomeScreen(
+                onSignIn = { navigator.navigateTo(SakuRoute.Onboarding) },
+                onReplayIntro = { navigator.resetTo(SakuRoute.Splash) },
+            )
 
-        SakuRoute.Budgets -> BudgetsScreen(onBack = { navigator.back() })
+            SakuRoute.Onboarding -> OnboardingScreen(
+                onBack = { navigator.back() },
+                onFinish = { agentic ->
+                    navigator.resetTo(
+                        SakuRoute.Tab(if (agentic) SakuTab.AiPlanner else SakuTab.Home),
+                    )
+                },
+            )
+
+            is SakuRoute.Tab -> TabbedDestination(
+                tab = route.tab,
+                onSelectTab = navigator::selectTab,
+                navigator = navigator,
+            )
+
+            SakuRoute.AddRecord -> AddRecordScreen(
+                onBack = { navigator.back() },
+                onSave = {
+                    navigator.back()
+                    navigator.selectTab(SakuTab.Home)
+                },
+            )
+
+            SakuRoute.Budgets -> BudgetsScreen(onBack = { navigator.back() })
+        }
     }
 }
 
