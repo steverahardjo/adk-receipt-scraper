@@ -1,10 +1,14 @@
 package sjrah.saku.feature.addrecord
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -69,6 +74,8 @@ fun AddRecordScreen(
     var recordType by remember { mutableStateOf(RecordTypes.first()) }
     var amount by remember { mutableStateOf("48.50") }
     var merchant by remember { mutableStateOf("") }
+    var source by remember { mutableStateOf(SourceAccounts.first()) }
+    var category by remember { mutableStateOf(Categories.first()) }
 
     Column(
         modifier = modifier
@@ -129,6 +136,16 @@ fun AddRecordScreen(
                         placeholder = "e.g. Whole Foods Market",
                     )
 
+                    SourcePicker(
+                        selected = source,
+                        onSelect = { source = it },
+                    )
+
+                    CategoryPicker(
+                        selected = category,
+                        onSelect = { category = it },
+                    )
+
                     SakuButton(
                         text = "Save record",
                         onClick = onSave,
@@ -152,6 +169,18 @@ fun AddRecordScreen(
 }
 
 private val RecordTypes = listOf("Expense", "Income", "Transfer")
+
+private val SourceAccounts = listOf(
+    SourceAccount("Bank Jago", "4821"),
+    SourceAccount("GoPay", "9104"),
+    SourceAccount("BCA Savings", "7732"),
+    SourceAccount("Vanguard", "3019"),
+)
+
+private val Categories = listOf("Dining", "Groceries", "Transport", "Subscriptions")
+
+/** A wallet or bank account a record can be booked against. */
+private data class SourceAccount(val name: String, val last4: String)
 
 /** Manual typing vs receipt scanning. */
 private enum class EntryMode { Manual, Ocr }
@@ -303,6 +332,116 @@ private fun AmountCard(
                     innerTextField()
                 },
             )
+        }
+    }
+}
+
+/**
+ * Two-column account grid: name on the left, masked code on the right, the selected tile filled with
+ * `secondaryContainer`.
+ */
+@Composable
+private fun SourcePicker(
+    selected: SourceAccount,
+    onSelect: (SourceAccount) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        SakuLabel(
+            text = "Source account",
+            level = LabelLevel.Medium,
+            color = colors.onSurfaceVariant,
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            SourceAccounts.chunked(2).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                    row.forEach { account ->
+                        SourceTile(
+                            account = account,
+                            selected = account == selected,
+                            onClick = { onSelect(account) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (row.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SourceTile(
+    account: SourceAccount,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SakuTheme.colors
+    val content = if (selected) colors.onSecondaryContainer else colors.onSurface
+
+    Row(
+        modifier = modifier
+            .clip(SakuShapes.md)
+            .background(if (selected) colors.secondaryContainer else colors.surfaceContainerLow)
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .padding(SakuTheme.spacing.md),
+        horizontalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SakuLabel(
+            text = account.name,
+            level = LabelLevel.Medium,
+            color = content,
+            maxLines = 1,
+            modifier = Modifier.weight(1f),
+        )
+        SakuMono(
+            text = account.last4,
+            level = MonoLevel.Small,
+            color = if (selected) content else colors.onSurfaceVariant,
+        )
+    }
+}
+
+/** Single-select category chips that wrap onto a second line on narrow screens. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun CategoryPicker(
+    selected: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        SakuLabel(
+            text = "Category",
+            level = LabelLevel.Medium,
+            color = colors.onSurfaceVariant,
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            Categories.forEach { name ->
+                SakuChip(
+                    text = name,
+                    variant = SakuChipVariant.Filter,
+                    selected = selected == name,
+                    onClick = { onSelect(name) },
+                )
+            }
         }
     }
 }
