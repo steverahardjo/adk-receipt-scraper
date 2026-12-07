@@ -91,6 +91,7 @@ fun SakuTitle(
     numeric: Boolean = false,
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
     textAlign: TextAlign? = null,
 ) {
     val type = SakuTheme.type
@@ -99,7 +100,7 @@ fun SakuTitle(
         TitleLevel.Medium -> type.titleMedium
         TitleLevel.Small -> type.titleSmall
     }
-    SakuText(text, style.maybeNumeric(numeric), modifier, color, textAlign, maxLines)
+    SakuText(text, style.maybeNumeric(numeric), modifier, color, textAlign, maxLines, overflow)
 }
 
 enum class TitleLevel { Large, Medium, Small }

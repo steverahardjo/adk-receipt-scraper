@@ -64,6 +64,8 @@ ICONS: dict[str, str] = {
     "CheckCircle": "check_circle",
     "RadioButtonUnchecked": "radio_button_unchecked",
     "Error": "error",
+    "Info": "info",
+    "Warning": "warning",
     # views / filters
     "GridView": "grid_view",
     "Style": "style",
