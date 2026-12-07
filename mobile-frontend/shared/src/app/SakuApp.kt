@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,13 @@ import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.designsystem.components.SakuNavItem
 import sjrah.saku.designsystem.components.SakuNavigationBar
+import sjrah.saku.designsystem.components.SakuToastData
+import sjrah.saku.designsystem.components.SakuToastDuration
+import sjrah.saku.designsystem.components.SakuToastHost
+import sjrah.saku.designsystem.components.SakuToastProvider
+import sjrah.saku.designsystem.components.SakuToastState
+import sjrah.saku.designsystem.components.SakuToastTone
+import sjrah.saku.designsystem.components.rememberSakuToastState
 import sjrah.saku.feature.addrecord.AddRecordScreen
 import sjrah.saku.feature.aiplanner.AiPlannerScreen
 import sjrah.saku.feature.budgets.BudgetsScreen
@@ -64,26 +72,37 @@ fun SakuApp(
 @Composable
 private fun SakuAppContent(modifier: Modifier = Modifier) {
     val navigator = rememberSakuNavigator()
+    val toastState = rememberSakuToastState()
+    // Toasts float above the tab bar, which occupies the bottom 72dp plus its 8dp margin.
+    val toastInset = if (navigator.current is SakuRoute.Tab) 80.dp else SakuTheme.spacing.xl
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(SakuTheme.colors.background),
-        contentAlignment = Alignment.TopCenter,
-    ) {
+    SakuToastProvider(toastState) {
         Box(
-            modifier = Modifier
-                .widthIn(max = 420.dp)
+            modifier = modifier
                 .fillMaxSize()
-                .safeDrawingPadding(),
+                .background(SakuTheme.colors.background),
+            contentAlignment = Alignment.TopCenter,
         ) {
-            SakuDestination(navigator)
+            Box(
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .fillMaxSize()
+                    .safeDrawingPadding(),
+            ) {
+                SakuDestination(navigator, toastState)
+
+                SakuToastHost(
+                    state = toastState,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    bottomPadding = toastInset,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun SakuDestination(navigator: SakuNavigator) {
+private fun SakuDestination(navigator: SakuNavigator, toastState: SakuToastState) {
     val motion = SakuTheme.motion
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
@@ -125,6 +144,16 @@ private fun SakuDestination(navigator: SakuNavigator) {
                 onSave = {
                     navigator.back()
                     navigator.selectTab(SakuTab.Home)
+                    toastState.show(
+                        SakuToastData(
+                            title = "Saved",
+                            message = "Expense added to Dining.",
+                            tone = SakuToastTone.Success,
+                            duration = SakuToastDuration.Long,
+                            actionLabel = "View",
+                            onAction = { navigator.selectTab(SakuTab.Expenses) },
+                        ),
+                    )
                 },
             )
 
@@ -167,17 +196,36 @@ private fun TabbedDestination(
     }
 }
 
-/** Convenience for previews and platform entry points that don't need a custom start route. */
+/**
+ * Convenience for previews and platform entry points that don't need a custom start route.
+ *
+ * @param initialToast raised once on first composition — used by the screenshot harness to capture
+ *   the toast without driving a tap.
+ */
 @Composable
 fun SakuPreviewApp(
     start: SakuRoute = SakuRoute.Tab(SakuTab.Home),
     appearance: SakuThemeMode = SakuThemeMode.System,
+    initialToast: SakuToastData? = null,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
     SakuTheme(darkTheme = appearanceState.isDark) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
-            SakuDestination(navigator)
+            val toastState = rememberSakuToastState()
+            LaunchedEffect(Unit) {
+                if (initialToast != null) toastState.show(initialToast)
+            }
+            SakuToastProvider(toastState) {
+                Box(Modifier.fillMaxSize()) {
+                    SakuDestination(navigator, toastState)
+                    SakuToastHost(
+                        state = toastState,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        bottomPadding = 80.dp,
+                    )
+                }
+            }
         }
     }
 }
