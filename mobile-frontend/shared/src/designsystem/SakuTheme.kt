@@ -1,0 +1,75 @@
+package sjrah.saku.designsystem
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.remember
+
+/**
+ * Applies the Saku design system: obsidian/indigo colour scheme, Space Grotesk + Geist + Space Mono
+ * type scale, 4/8dp spacing, pocket-soft shapes and the 120/240ms motion scale.
+ *
+ * ```kotlin
+ * SakuTheme {
+ *     SakuButton(text = "Log expense", onClick = {})
+ * }
+ * ```
+ */
+@Composable
+fun SakuTheme(
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    content: @Composable () -> Unit,
+) {
+    val colorScheme: ColorScheme = if (darkTheme) SakuDarkColorScheme else SakuLightColorScheme
+    val semanticColors = if (darkTheme) SakuDarkSemanticColors else SakuLightSemanticColors
+    val spacing = remember { SakuSpacing() }
+    val motion = remember { SakuMotion() }
+    val typography = rememberSakuTypography()
+
+    CompositionLocalProvider(
+        LocalSakuSemanticColors provides semanticColors,
+        LocalSakuSpacing provides spacing,
+        LocalSakuMotion provides motion,
+        LocalSakuTypography provides typography,
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = typography.material,
+            shapes = SakuMaterialShapes,
+            content = content,
+        )
+    }
+}
+
+/** Accessors for the design tokens, in the spirit of `MaterialTheme`. */
+object SakuTheme {
+    /** Material 3 colours, including the full obsidian surface ramp. */
+    val colors: ColorScheme
+        @Composable @ReadOnlyComposable get() = MaterialTheme.colorScheme
+
+    /** Success/warning/semantic-delta colours Material 3 has no slot for. */
+    val semantic: SakuSemanticColors
+        @Composable @ReadOnlyComposable get() = LocalSakuSemanticColors.current
+
+    /** 4/8dp spacing grid. */
+    val spacing: SakuSpacing
+        @Composable @ReadOnlyComposable get() = LocalSakuSpacing.current
+
+    /** 120ms state changes, 240ms surface entrances. */
+    val motion: SakuMotion
+        @Composable @ReadOnlyComposable get() = LocalSakuMotion.current
+
+    /** Full Saku type scale. */
+    val typography: SakuTypography
+        @Composable @ReadOnlyComposable get() = LocalSakuTypography.current
+
+    /** Shorthand for `typography.scale`. */
+    val type: SakuTypeScale
+        @Composable @ReadOnlyComposable get() = LocalSakuTypography.current.scale
+
+    /** Corner radii. */
+    val shapes: SakuShapes get() = SakuShapes
+}
