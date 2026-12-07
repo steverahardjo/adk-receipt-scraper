@@ -1,0 +1,152 @@
+package sjrah.saku.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuAppearance
+import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.SakuThemeMode
+import sjrah.saku.designsystem.components.SakuNavItem
+import sjrah.saku.designsystem.components.SakuNavigationBar
+import sjrah.saku.feature.addrecord.AddRecordScreen
+import sjrah.saku.feature.aiplanner.AiPlannerScreen
+import sjrah.saku.feature.budgets.BudgetsScreen
+import sjrah.saku.feature.expenses.ExpensesScreen
+import sjrah.saku.feature.funds.FundsScreen
+import sjrah.saku.feature.home.HomeScreen
+import sjrah.saku.feature.onboarding.OnboardingScreen
+import sjrah.saku.navigation.SakuNavigator
+import sjrah.saku.navigation.SakuRoute
+import sjrah.saku.navigation.SakuTab
+import sjrah.saku.navigation.rememberSakuNavigator
+import sjrah.saku.designsystem.rememberSakuAppearanceState
+
+/**
+ * The app shell: a phone-width column on desktop, the current destination, and the floating tab bar.
+ *
+ * Width is capped at 420dp so the mobile layout stays honest in a desktop window; on a phone the cap
+ * never applies.
+ */
+@Composable
+fun SakuApp(
+    modifier: Modifier = Modifier,
+    appearance: SakuThemeMode = SakuThemeMode.System,
+) {
+    val appearanceState = rememberSakuAppearanceState(appearance)
+
+    SakuTheme(darkTheme = appearanceState.isDark) {
+        CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
+            SakuAppContent(modifier)
+        }
+    }
+}
+
+/** Shell layout, rendered inside the resolved [SakuTheme]. */
+@Composable
+private fun SakuAppContent(modifier: Modifier = Modifier) {
+    val navigator = rememberSakuNavigator()
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(SakuTheme.colors.background),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(
+            modifier = Modifier
+                .widthIn(max = 420.dp)
+                .fillMaxSize()
+                .safeDrawingPadding(),
+        ) {
+            SakuDestination(navigator)
+        }
+    }
+}
+
+@Composable
+private fun SakuDestination(navigator: SakuNavigator) {
+    when (val route = navigator.current) {
+        SakuRoute.Onboarding -> OnboardingScreen(
+            onFinish = { agentic ->
+                navigator.resetTo(
+                    SakuRoute.Tab(if (agentic) SakuTab.AiPlanner else SakuTab.Home),
+                )
+            },
+        )
+
+        is SakuRoute.Tab -> TabbedDestination(
+            tab = route.tab,
+            onSelectTab = navigator::selectTab,
+            navigator = navigator,
+        )
+
+        SakuRoute.AddRecord -> AddRecordScreen(
+            onBack = { navigator.back() },
+            onSave = {
+                navigator.back()
+                navigator.selectTab(SakuTab.Home)
+            },
+        )
+
+        SakuRoute.Budgets -> BudgetsScreen(onBack = { navigator.back() })
+    }
+}
+
+@Composable
+private fun TabbedDestination(
+    tab: SakuTab,
+    onSelectTab: (SakuTab) -> Unit,
+    navigator: SakuNavigator,
+) {
+    val spacing = SakuTheme.spacing
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(1f)) {
+            when (tab) {
+                SakuTab.Home -> HomeScreen(
+                    onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
+                    onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
+                    onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
+                )
+
+                SakuTab.Funds -> FundsScreen()
+                SakuTab.Expenses -> ExpensesScreen()
+                SakuTab.AiPlanner -> AiPlannerScreen()
+            }
+        }
+        SakuNavigationBar(
+            items = SakuTab.entries.map { SakuNavItem(label = it.label, icon = it.icon) },
+            selectedIndex = SakuTab.entries.indexOf(tab),
+            onSelect = { index -> onSelectTab(SakuTab.entries[index]) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+        )
+    }
+}
+
+/** Convenience for previews and platform entry points that don't need a custom start route. */
+@Composable
+fun SakuPreviewApp(
+    start: SakuRoute = SakuRoute.Tab(SakuTab.Home),
+    appearance: SakuThemeMode = SakuThemeMode.System,
+) {
+    val appearanceState = rememberSakuAppearanceState(appearance)
+    val navigator = rememberSakuNavigator(start)
+    SakuTheme(darkTheme = appearanceState.isDark) {
+        CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
+            SakuDestination(navigator)
+        }
+    }
+}

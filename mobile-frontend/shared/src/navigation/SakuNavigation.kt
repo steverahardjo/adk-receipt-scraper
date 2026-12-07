@@ -1,0 +1,82 @@
+package sjrah.saku.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.vector.ImageVector
+import sjrah.saku.designsystem.SakuIcons
+
+/** The four primary destinations of the bottom navigation bar. */
+@Immutable
+enum class SakuTab(val label: String, val icon: ImageVector) {
+    Home("Home", SakuIcons.Home),
+    Funds("Funds", SakuIcons.Wallet),
+    Expenses("Expenses", SakuIcons.ReceiptLong),
+    AiPlanner("AI Plan", SakuIcons.ChatBubble),
+}
+
+/** Everything the app can show. Tabs are siblings on one back-stack level. */
+sealed interface SakuRoute {
+    /** Sign-in + setup-mode choice (design: `onboarding_*`). */
+    data object Onboarding : SakuRoute
+
+    /** One of the four tabbed workspaces. */
+    data class Tab(val tab: SakuTab) : SakuRoute
+
+    /** OCR / manual record entry, opened over the current tab. */
+    data object AddRecord : SakuRoute
+
+    /** Budgets & spending analytics. */
+    data object Budgets : SakuRoute
+}
+
+/**
+ * A deliberately small back-stack holder: a list of [SakuRoute]s plus tab switching.
+ *
+ * Screens don't get a `NavController` yet — the app is a single-activity shell with a handful of
+ * destinations, so a plain state holder keeps it dependency-free and hot-reload friendly. Swapping in
+ * `navigation-compose` later only touches this file and [SakuRoute].
+ */
+@Stable
+class SakuNavigator(start: SakuRoute = SakuRoute.Tab(SakuTab.Home)) {
+    private val backStack = mutableStateListOf(start)
+
+    val current: SakuRoute get() = backStack.last()
+
+    val canGoBack: Boolean get() = backStack.size > 1
+
+    /** Pushes [route]; re-selecting the current destination is a no-op. */
+    fun navigateTo(route: SakuRoute) {
+        if (route != current) backStack.add(route)
+    }
+
+    /** Switches tabs without growing the back stack. */
+    fun selectTab(tab: SakuTab) {
+        val route = SakuRoute.Tab(tab)
+        if (route == current) return
+        if (current is SakuRoute.Tab) {
+            backStack[backStack.lastIndex] = route
+        } else {
+            backStack.add(route)
+        }
+    }
+
+    /** Returns false when there is nowhere left to go (platform back should then exit). */
+    fun back(): Boolean {
+        if (!canGoBack) return false
+        backStack.removeAt(backStack.lastIndex)
+        return true
+    }
+
+    /** Drops the whole stack, e.g. after finishing onboarding. */
+    fun resetTo(route: SakuRoute) {
+        backStack.clear()
+        backStack.add(route)
+    }
+}
+
+@Composable
+fun rememberSakuNavigator(start: SakuRoute = SakuRoute.Tab(SakuTab.Home)): SakuNavigator =
+    remember { SakuNavigator(start) }
