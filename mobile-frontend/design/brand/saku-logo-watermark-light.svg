@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Saku">
+  <title>Saku watermark — light surfaces</title>
+  <!--
+    Light-surface variant: the porcelain pockets would vanish on #FBF8FF, so the shapes are tinted
+    lavender-grey instead of outlined — an outline this thin reads as a cloud, not a logo.
+  -->
+  <g id="saku-watermark">
+    <rect x="34" y="28" width="92" height="106" rx="46" ry="46" transform="rotate(-14 80 81)" fill="#F1EEFA"/>
+    <rect x="74" y="66" width="92" height="106" rx="46" ry="46" transform="rotate(-14 120 119)" fill="#E7E3F2"/>
+  </g>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Saku">
+  <title>Saku watermark</title>
+  <!--
+    Oversized Saku mark used as a backdrop on the welcome page (design/screens/onboarding_welcome_mode_choice).
+    Same two pockets as design/brand/saku-logo.svg, tilted -14° and cropped by the viewport.
+  -->
+  <g id="saku-watermark">
+    <rect x="34" y="28" width="92" height="106" rx="46" ry="46" transform="rotate(-14 80 81)" fill="#FFFFFF"/>
+    <rect x="74" y="66" width="92" height="106" rx="46" ry="46" transform="rotate(-14 120 119)" fill="#FFFFFF" stroke="#0D0E14" stroke-width="8"/>
+  </g>
+</svg>
