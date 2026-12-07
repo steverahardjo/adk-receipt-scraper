@@ -4,6 +4,9 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import org.jetbrains.skia.EncodedImageFormat
 import sjrah.saku.app.SakuPreviewApp
+import sjrah.saku.designsystem.components.SakuToastData
+import sjrah.saku.designsystem.components.SakuToastDuration
+import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.navigation.SakuRoute
 import sjrah.saku.navigation.SakuTab
@@ -26,25 +29,58 @@ fun renderScreenshots(outputDir: String) {
     val directory = File(outputDir).apply { mkdirs() }
 
     val captures = listOf(
-        "home-dark" to (SakuThemeMode.Dark to SakuRoute.Tab(SakuTab.Home)),
-        "home-light" to (SakuThemeMode.Light to SakuRoute.Tab(SakuTab.Home)),
-        "welcome-dark" to (SakuThemeMode.Dark to SakuRoute.Welcome),
-        "onboarding-dark" to (SakuThemeMode.Dark to SakuRoute.Onboarding),
-        "welcome-light" to (SakuThemeMode.Light to SakuRoute.Welcome),
-        "onboarding-light" to (SakuThemeMode.Light to SakuRoute.Onboarding),
+        Capture("home-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Home)),
+        Capture("home-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Home)),
+        Capture("welcome-dark", SakuThemeMode.Dark, SakuRoute.Welcome),
+        Capture("welcome-light", SakuThemeMode.Light, SakuRoute.Welcome),
+        Capture("onboarding-dark", SakuThemeMode.Dark, SakuRoute.Onboarding),
+        Capture("onboarding-light", SakuThemeMode.Light, SakuRoute.Onboarding),
+        Capture(
+            name = "toast-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Home),
+            toast = SakuToastData(
+                title = "Saved",
+                message = "Expense added to Dining.",
+                tone = SakuToastTone.Success,
+                duration = SakuToastDuration.Long,
+                actionLabel = "View",
+            ),
+        ),
+        Capture(
+            name = "toast-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Home),
+            toast = SakuToastData(
+                message = "You are R$120 over your dining budget.",
+                tone = SakuToastTone.Warning,
+                duration = SakuToastDuration.Indefinite,
+            ),
+        ),
     )
 
-    for ((name, target) in captures) {
-        val (mode, route) = target
-        val file = File(directory, "$name.png")
-        file.writeBytes(renderRoute(mode, route))
+    for (capture in captures) {
+        val file = File(directory, "${capture.name}.png")
+        file.writeBytes(renderRoute(capture.mode, capture.route, capture.toast))
         println("wrote ${file.path} (${file.length()} bytes)")
     }
 }
 
-private fun renderRoute(mode: SakuThemeMode, route: SakuRoute): ByteArray {
+/** One screenshot: a route, a theme, and an optional toast raised on entry. */
+private data class Capture(
+    val name: String,
+    val mode: SakuThemeMode,
+    val route: SakuRoute,
+    val toast: SakuToastData? = null,
+)
+
+private fun renderRoute(
+    mode: SakuThemeMode,
+    route: SakuRoute,
+    toast: SakuToastData? = null,
+): ByteArray {
     val scene = ImageComposeScene(width = 390, height = 884, density = Density(1f)) {
-        SakuPreviewApp(start = route, appearance = mode)
+        SakuPreviewApp(start = route, appearance = mode, initialToast = toast)
     }
     try {
         // Settle composition, then advance well past every enter animation before capturing.
