@@ -25,6 +25,7 @@ import sjrah.saku.designsystem.SakuTheme
  * Unlike [SakuTopBar] (which belongs to a tab root), this header travels with a sub-flow such as
  * *Add record* and stays pinned while the form scrolls underneath.
  *
+ * @param leading replaces the back button; use it for a brand mark or avatar (see Saku AI).
  * @param actions trailing round actions, usually one or two [SakuHeaderAction]s.
  */
 @Composable
@@ -33,6 +34,7 @@ fun SakuFloatingHeader(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
+    leading: (@Composable RowScope.() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = SakuTheme.colors
@@ -48,7 +50,9 @@ fun SakuFloatingHeader(
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (onBack != null) {
+        if (leading != null) {
+            leading()
+        } else if (onBack != null) {
             SakuIconButton(
                 icon = SakuIcons.ArrowBack,
                 contentDescription = "Back",
