@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="238 238 548 548" width="1024" height="1024" role="img" aria-label="Saku">
+  <title>Saku mark</title>
+  <!--
+    Canonical Saku mark, traced from design/brand/saku-logo.jpeg.
+    Two interlocking squircle pockets: indigo-violet (liquid money) rolling over porcelain
+    (invested net worth). The porcelain tile casts a soft shadow onto the indigo one, drawn here as
+    an offset darker plate so the shape survives being flattened into an ImageVector.
+  -->
+  <g id="saku-mark">
+    <!-- indigo pocket -->
+    <rect x="258" y="258" width="390" height="386" rx="150" ry="150" fill="#5A62E1"/>
+    <!-- cast shadow of the porcelain pocket -->
+    <rect x="360" y="394" width="392" height="386" rx="150" ry="150" fill="#4A4FD1"/>
+    <!-- porcelain pocket -->
+    <rect id="porcelain" x="374" y="380" width="392" height="386" rx="150" ry="150" fill="#E4E1F4"/>
+  </g>
+</svg>

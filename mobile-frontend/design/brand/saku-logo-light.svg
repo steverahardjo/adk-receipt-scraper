@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="238 238 548 548" width="1024" height="1024" role="img" aria-label="Saku">
+  <title>Saku mark — light surfaces</title>
+  <!--
+    Light-surface variant of design/brand/saku-logo.svg.
+    The porcelain pocket would disappear on a #FBF8FF background, so it keeps its shape with an
+    outline instead of relying on fill contrast alone.
+  -->
+  <g id="saku-mark">
+    <rect x="258" y="258" width="390" height="386" rx="150" ry="150" fill="#5A62E1"/>
+    <rect x="360" y="394" width="392" height="386" rx="150" ry="150" fill="#4A4FD1"/>
+    <rect id="porcelain" x="374" y="380" width="392" height="386" rx="150" ry="150" fill="#FFFFFF" stroke="#C6C5D5" stroke-width="18"/>
+  </g>
+</svg>

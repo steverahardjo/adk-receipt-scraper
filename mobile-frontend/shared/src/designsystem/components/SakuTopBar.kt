@@ -1,5 +1,6 @@
 package sjrah.saku.designsystem.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.SakuLogoMark
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 
@@ -93,26 +97,21 @@ fun SakuSectionHeader(
 }
 
 /**
- * The Saku brand mark: the letter S on an indigo-violet tile.
+ * The Saku brand mark — two interlocking squircle pockets — compiled from
+ * `design/brand/saku-logo.svg` / `saku-logo-light.svg`.
  *
- * Vector-free on purpose — the Stitch export only shipped a raster logo, and a typographic mark stays
- * crisp at every size.
+ * The porcelain pocket would vanish on a porcelain page, so the light variant carries an outline and
+ * is picked automatically from the current surface.
  */
 @Composable
-fun SakuLogo(modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 36.dp) {
-    val colors = SakuTheme.colors
-    Box(
-        modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(percent = 50))
-            .background(colors.primaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        SakuHeadline(
-            text = "S",
-            level = HeadlineLevel.Small,
-            color = colors.onPrimaryContainer,
-            maxLines = 1,
-        )
-    }
+fun SakuLogo(
+    modifier: Modifier = Modifier,
+    size: Dp = 40.dp,
+) {
+    val darkSurface = SakuTheme.colors.surface.luminance() <= 0.5f
+    Image(
+        painter = rememberVectorPainter(SakuLogoMark.forDarkSurface(darkSurface)),
+        contentDescription = "Saku",
+        modifier = modifier.size(size),
+    )
 }
