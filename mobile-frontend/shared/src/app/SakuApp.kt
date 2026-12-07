@@ -141,25 +141,26 @@ private fun TabbedDestination(
 ) {
     val spacing = SakuTheme.spacing
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.weight(1f)) {
-            when (tab) {
-                SakuTab.Home -> HomeScreen(
-                    onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
-                    onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
-                    onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
-                )
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (tab) {
+            SakuTab.Home -> HomeScreen(
+                onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
+                onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
+                onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
+            )
 
-                SakuTab.Funds -> FundsScreen()
-                SakuTab.Expenses -> ExpensesScreen()
-                SakuTab.AiPlanner -> AiPlannerScreen()
-            }
+            SakuTab.Funds -> FundsScreen()
+            SakuTab.Expenses -> ExpensesScreen()
+            SakuTab.AiPlanner -> AiPlannerScreen()
         }
+
+        // Floating pill nav: sits over the scrolling content, matching the mockups' shadowed capsule.
         SakuNavigationBar(
             items = SakuTab.entries.map { SakuNavItem(label = it.label, icon = it.icon) },
             selectedIndex = SakuTab.entries.indexOf(tab),
             onSelect = { index -> onSelectTab(SakuTab.entries[index]) },
             modifier = Modifier
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
         )

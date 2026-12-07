@@ -36,7 +36,7 @@ fun SakuTopBar(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    leading: (@Composable () -> Unit)? = { SakuLogo() },
+    leading: (@Composable () -> Unit)? = { SakuLogo(size = 36.dp) },
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = SakuTheme.colors

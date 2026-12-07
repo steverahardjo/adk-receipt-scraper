@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.BodyLevel
@@ -43,7 +44,8 @@ fun FeaturePlaceholder(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.pageMargin),
+            .padding(horizontal = spacing.pageMargin)
+            .padding(bottom = 72.dp),
         verticalArrangement = Arrangement.spacedBy(spacing.section),
     ) {
         SakuTopBar(

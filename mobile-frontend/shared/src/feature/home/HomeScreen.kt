@@ -1,34 +1,47 @@
 package sjrah.saku.feature.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuActionCard
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
+import sjrah.saku.designsystem.components.SakuChip
+import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuDeltaBadge
 import sjrah.saku.designsystem.components.SakuDisplay
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
+import sjrah.saku.designsystem.components.MonoLevel
+import sjrah.saku.designsystem.components.SakuListCard
+import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
@@ -38,8 +51,9 @@ import sjrah.saku.designsystem.components.TitleLevel
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
  *
- * A hero net-worth figure, a four-up summary grid, the two primary actions and the most recent
- * expenses. The rolodex/grid source picker and the live data arrive with the domain layer.
+ * Header + hero sit on the darkest surface; everything below rides on an elevated sheet that overlaps
+ * it, exactly like the mockup's "bottom 70%" overlay. The sheet holds the Sources & pockets
+ * rolodex/grid and the recent expenses.
  */
 @Composable
 fun HomeScreen(
@@ -50,18 +64,18 @@ fun HomeScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    var gridView by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.pageMargin),
-        verticalArrangement = Arrangement.spacedBy(spacing.section),
+            .background(colors.surfaceContainerLowest),
     ) {
+        // Floating header stays put while the page scrolls.
         SakuTopBar(
             title = "Saku",
             subtitle = "Net worth & pockets",
-            modifier = Modifier.padding(top = spacing.sm),
+            modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
             actions = {
                 SakuThemeToggle()
                 SakuIconButton(
@@ -72,106 +86,175 @@ fun HomeScreen(
             },
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-            Row(verticalAlignment = Alignment.Top) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Column(
+                modifier = Modifier.padding(
+                    start = spacing.pageMargin,
+                    end = spacing.pageMargin,
+                    bottom = spacing.lg,
+                ),
+                verticalArrangement = Arrangement.spacedBy(spacing.lg),
+            ) {
+                Row(verticalAlignment = Alignment.Top) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                    ) {
+                        SakuLabel(
+                            text = "Total net worth",
+                            level = LabelLevel.Medium,
+                            color = colors.onSurfaceVariant,
+                        )
+                        SakuDisplay(text = "$42,850.00")
+                    }
+                    SakuDeltaBadge(text = "+3.4% 30d")
+                }
+
                 Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                    modifier = Modifier.padding(top = spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(spacing.md),
                 ) {
-                    SakuLabel(
-                        text = "Total net worth",
-                        level = LabelLevel.Medium,
-                        color = colors.onSurfaceVariant,
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(colors.outlineVariant),
                     )
-                    SakuDisplay(text = "$42,850.00")
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                        HomeStat(
+                            label = "Total expenses",
+                            value = "$2,210.00",
+                            modifier = Modifier.weight(1f),
+                        )
+                        HomeStat(
+                            label = "Liquid pockets",
+                            value = "$14,250.00",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+                        HomeStat(
+                            label = "Invested funds",
+                            value = "$28,600.00",
+                            modifier = Modifier.weight(1f),
+                        )
+                        HomeStat(
+                            label = "December cap left",
+                            value = "$790.00",
+                            valueColor = SakuTheme.semantic.positive,
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
-                SakuDeltaBadge(text = "+3.4% 30d")
-            }
 
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-                    HomeStat(
-                        label = "Total expenses",
-                        value = "$2,210.00",
+                    SakuButton(
+                        text = "Log expense",
+                        onClick = onLogExpense,
+                        icon = SakuIcons.Add,
                         modifier = Modifier.weight(1f),
                     )
-                    HomeStat(
-                        label = "Liquid pockets",
-                        value = "$14,250.00",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-                    HomeStat(
-                        label = "Invested funds",
-                        value = "$28,600.00",
-                        modifier = Modifier.weight(1f),
-                    )
-                    HomeStat(
-                        label = "December cap left",
-                        value = "$790.00",
-                        valueColor = SakuTheme.semantic.positive,
+                    SakuButton(
+                        text = "Ask Saku AI",
+                        onClick = onAskSakuAi,
+                        variant = SakuButtonVariant.Tonal,
+                        icon = SakuIcons.AutoAwesome,
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-                SakuButton(
-                    text = "Log expense",
-                    onClick = onLogExpense,
-                    icon = SakuIcons.Add,
-                    modifier = Modifier.weight(1f),
-                )
-                SakuButton(
-                    text = "Ask Saku AI",
-                    onClick = onAskSakuAi,
-                    variant = SakuButtonVariant.Tonal,
-                    icon = SakuIcons.AutoAwesome,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            SakuSectionHeader(title = "Recent expenses") {
-                SakuLabel(
-                    text = "See all",
-                    level = LabelLevel.Medium,
-                    color = colors.primary,
+            // Elevated sheet: rounded top, overlapping the header backdrop by 12dp.
+            Column(
+                modifier = Modifier
+                    .offset(y = (-12).dp)
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .background(colors.surface)
+                    .padding(
+                        start = spacing.pageMargin,
+                        end = spacing.pageMargin,
+                        top = spacing.md,
+                        // Clears the floating tab bar.
+                        bottom = 72.dp,
+                    ),
+                verticalArrangement = Arrangement.spacedBy(spacing.section),
+            ) {
+                Box(
                     modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .size(width = 40.dp, height = 4.dp)
                         .clip(SakuShapes.pill)
-                        .clickable(onClick = onSeeAllExpenses)
-                        .padding(horizontal = spacing.sm, vertical = spacing.xs),
+                        .background(colors.outlineVariant),
                 )
-            }
-            RecentExpense(
-                title = "Blue Bottle Coffee",
-                subtitle = "Daily spend · 08:15",
-                amount = "-$6.75",
-                icon = SakuIcons.LocalCafe,
-            )
-            RecentExpense(
-                title = "Whole Foods Market",
-                subtitle = "Daily spend · Yesterday",
-                amount = "-$84.20",
-                icon = SakuIcons.ShoppingBag,
-            )
-            RecentExpense(
-                title = "AI Research Pro",
-                subtitle = "Subscriptions · Dec 5",
-                amount = "-$20.00",
-                icon = SakuIcons.SmartToy,
-            )
-            SakuButton(
-                text = "All transactions",
-                onClick = onSeeAllExpenses,
-                variant = SakuButtonVariant.Ghost,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
 
-        Spacer(Modifier.height(spacing.lg))
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                    SakuSectionHeader(title = "Sources & pockets") {
+                        SakuChip(
+                            text = "Rolodex",
+                            variant = SakuChipVariant.Filter,
+                            selected = !gridView,
+                            onClick = { gridView = false },
+                            leadingIcon = SakuIcons.Style,
+                        )
+                        SakuChip(
+                            text = "Grid",
+                            variant = SakuChipVariant.Filter,
+                            selected = gridView,
+                            onClick = { gridView = true },
+                            leadingIcon = SakuIcons.GridView,
+                        )
+                    }
+
+                    if (gridView) {
+                        SourceGrid(sources = sampleSources)
+                    } else {
+                        SourceRolodex(sources = sampleSources)
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                    SakuSectionHeader(title = "Recent expenses") {
+                        SakuLabel(
+                            text = "See all",
+                            level = LabelLevel.Medium,
+                            color = colors.primary,
+                            modifier = Modifier
+                                .clip(SakuShapes.pill)
+                                .clickable(onClick = onSeeAllExpenses)
+                                .padding(horizontal = spacing.sm, vertical = spacing.xs),
+                        )
+                    }
+
+                    SakuListCard {
+                        RecentExpenseRow(
+                            title = "Blue Bottle Coffee",
+                            subtitle = "Daily spend · 08:15",
+                            amount = "-$6.75",
+                            icon = SakuIcons.LocalCafe,
+                        )
+                        RecentExpenseRow(
+                            title = "Whole Foods Market",
+                            subtitle = "Daily spend · Yesterday",
+                            amount = "-$84.20",
+                            icon = SakuIcons.ShoppingBag,
+                            showDivider = true,
+                        )
+                        RecentExpenseRow(
+                            title = "AI Research Pro",
+                            subtitle = "Subscriptions · Dec 5",
+                            amount = "-$20.00",
+                            icon = SakuIcons.SmartToy,
+                            showDivider = true,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -204,20 +287,22 @@ private fun HomeStat(
 }
 
 @Composable
-private fun RecentExpense(
+private fun RecentExpenseRow(
     title: String,
     subtitle: String,
     amount: String,
     icon: ImageVector,
+    showDivider: Boolean = false,
 ) {
-    SakuActionCard(
+    SakuListRow(
         title = title,
         subtitle = subtitle,
         icon = icon,
+        showDivider = showDivider,
         trailing = {
             SakuMono(
                 text = amount,
-                numeric = true,
+                level = MonoLevel.Medium,
                 color = SakuTheme.colors.onSurface,
                 maxLines = 1,
             )
