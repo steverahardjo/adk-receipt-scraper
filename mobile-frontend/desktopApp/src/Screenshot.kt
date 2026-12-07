@@ -35,6 +35,8 @@ fun renderScreenshots(outputDir: String) {
         Capture("welcome-light", SakuThemeMode.Light, SakuRoute.Welcome),
         Capture("onboarding-dark", SakuThemeMode.Dark, SakuRoute.Onboarding),
         Capture("onboarding-light", SakuThemeMode.Light, SakuRoute.Onboarding),
+        Capture("add-record-dark", SakuThemeMode.Dark, SakuRoute.AddRecord),
+        Capture("add-record-light", SakuThemeMode.Light, SakuRoute.AddRecord),
         Capture(
             name = "toast-dark",
             mode = SakuThemeMode.Dark,
