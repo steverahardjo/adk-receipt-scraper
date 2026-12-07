@@ -48,6 +48,7 @@ fun SakuChip(
     selected: Boolean = false,
     onClick: (() -> Unit)? = null,
     leadingIcon: ImageVector? = null,
+    trailingIcon: ImageVector? = null,
     iconTint: Color = Color.Unspecified,
     containerColor: Color = Color.Unspecified,
     contentColor: Color = Color.Unspecified,
@@ -114,6 +115,14 @@ fun SakuChip(
             color = resolvedContent,
             maxLines = 1,
         )
+        if (trailingIcon != null) {
+            Icon(
+                imageVector = trailingIcon,
+                contentDescription = null,
+                tint = resolvedIconTint,
+                modifier = Modifier.size(14.dp),
+            )
+        }
     }
 }
 

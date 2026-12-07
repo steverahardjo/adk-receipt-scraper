@@ -2,6 +2,7 @@ package sjrah.saku.designsystem
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -39,8 +40,11 @@ fun SakuTheme(
             colorScheme = colorScheme,
             typography = typography.material,
             shapes = SakuMaterialShapes,
-            content = content,
-        )
+        ) {
+            // Material 3 leaves LocalContentColor to `Surface`; Saku draws its own containers, so make
+            // `onSurface` the ambient default and let text/icons inherit it.
+            CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface, content = content)
+        }
     }
 }
 
