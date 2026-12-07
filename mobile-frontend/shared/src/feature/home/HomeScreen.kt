@@ -61,15 +61,24 @@ fun HomeScreen(
     onAskSakuAi: () -> Unit,
     onSeeAllExpenses: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Opens the first pocket's detail card on first composition — used by the screenshot harness. */
+    openFirstDetail: Boolean = false,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     var gridView by remember { mutableStateOf(false) }
+    var detailSource by remember {
+        mutableStateOf(if (openFirstDetail) sampleSources.first() else null)
+    }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surfaceContainerLowest),
+    ) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize(),
     ) {
         // Floating header stays put while the page scrolls.
         SakuTopBar(
@@ -211,9 +220,15 @@ fun HomeScreen(
                     }
 
                     if (gridView) {
-                        SourceGrid(sources = sampleSources)
+                        SourceGrid(
+                            sources = sampleSources,
+                            onSourceLongPress = { detailSource = it },
+                        )
                     } else {
-                        SourceRolodex(sources = sampleSources)
+                        SourceRolodex(
+                            sources = sampleSources,
+                            onSourceLongPress = { detailSource = it },
+                        )
                     }
                 }
 
@@ -254,6 +269,14 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+    }
+
+        detailSource?.let { source ->
+            SourceDetailOverlay(
+                source = source,
+                onDismiss = { detailSource = null },
+            )
         }
     }
 }

@@ -5,7 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
@@ -49,6 +52,27 @@ data class SakuSource(
     val amount: String,
     val status: String,
     val statusIsPositive: Boolean = true,
+    // Long-press detail card
+    val barLabel: String = "Share of net worth",
+    val barValue: String = "",
+    val barFraction: Float = 0f,
+    val barCaption: String = "",
+    val capOverrun: Boolean = false,
+    val stats: List<SourceStat> = emptyList(),
+    val activity: List<SourceActivity> = emptyList(),
+)
+
+/** A label/value pair in the pocket detail card. */
+@Immutable
+data class SourceStat(val label: String, val value: String)
+
+/** A recent transaction row in the pocket detail card. */
+@Immutable
+data class SourceActivity(
+    val title: String,
+    val subtitle: String,
+    val amount: String,
+    val icon: ImageVector,
 )
 
 internal val sampleSources = listOf(
@@ -59,6 +83,20 @@ internal val sampleSources = listOf(
         account = "Daily spend · •••• 4821",
         amount = "$1,850.00",
         status = "62% of $3k cap",
+        barLabel = "Spent this month",
+        barValue = "62%",
+        barFraction = 0.62f,
+        barCaption = "$1,150 of $3,000 · $1,850 left",
+        stats = listOf(
+            SourceStat("Daily avg", "$38.33"),
+            SourceStat("Cap left", "$1,850.00"),
+            SourceStat("This month", "$1,150.00"),
+            SourceStat("Synced", "2m ago"),
+        ),
+        activity = listOf(
+            SourceActivity("Blue Bottle Coffee", "Daily spend · 08:15", "-$6.75", SakuIcons.LocalCafe),
+            SourceActivity("Whole Foods Market", "Daily spend · Yesterday", "-$84.20", SakuIcons.ShoppingBag),
+        ),
     ),
     SakuSource(
         brand = "GoPay",
@@ -67,6 +105,20 @@ internal val sampleSources = listOf(
         account = "Quick pay · •••• 9104",
         amount = "$420.50",
         status = "Synced 2m ago",
+        barLabel = "Share of net worth",
+        barValue = "1%",
+        barFraction = 0.01f,
+        barCaption = "No monthly cap · $420.50 available",
+        stats = listOf(
+            SourceStat("Top-ups", "$600.00"),
+            SourceStat("Spent", "$420.50"),
+            SourceStat("Fees", "$1.20"),
+            SourceStat("Synced", "2m ago"),
+        ),
+        activity = listOf(
+            SourceActivity("Gojek ride", "Transport · Today", "-$3.40", SakuIcons.DirectionsCar),
+            SourceActivity("Top-up", "Transfer · Dec 3", "+$200.00", SakuIcons.SwapHoriz),
+        ),
     ),
     SakuSource(
         brand = "BCA Savings",
@@ -75,6 +127,20 @@ internal val sampleSources = listOf(
         account = "Runway · •••• 7732",
         amount = "$12,400.00",
         status = "+4.2%",
+        barLabel = "Runway covered",
+        barValue = "5.6 mos",
+        barFraction = 0.7f,
+        barCaption = "$2,210/mo burn · target 8 months",
+        stats = listOf(
+            SourceStat("APY", "4.2%"),
+            SourceStat("Interest", "+$43.40"),
+            SourceStat("Deposits", "$800.00"),
+            SourceStat("Synced", "1h ago"),
+        ),
+        activity = listOf(
+            SourceActivity("Monthly sweep", "Transfer · Dec 1", "+$300.00", SakuIcons.Autorenew),
+            SourceActivity("Interest payment", "Bank · Nov 30", "+$43.40", SakuIcons.AccountBalance),
+        ),
     ),
     SakuSource(
         brand = "Vanguard",
@@ -83,6 +149,20 @@ internal val sampleSources = listOf(
         account = "Auto-invest · •••• 3019",
         amount = "$28,179.50",
         status = "+8.6%",
+        barLabel = "Allocation",
+        barValue = "66%",
+        barFraction = 0.66f,
+        barCaption = "0.03% ER · auto-invest $590/mo",
+        stats = listOf(
+            SourceStat("30d", "+8.6%"),
+            SourceStat("Unrealised", "+$2,240.00"),
+            SourceStat("Contributed", "$25,940.00"),
+            SourceStat("Synced", "1h ago"),
+        ),
+        activity = listOf(
+            SourceActivity("Auto-invest", "S&P 500 Core · Dec 1", "+$590.00", SakuIcons.TrendingUp),
+            SourceActivity("Dividend", "Index · Nov 22", "+$18.20", SakuIcons.Payments),
+        ),
     ),
 )
 
@@ -92,11 +172,13 @@ internal val sampleSources = listOf(
  * A second, slightly inset card face behind the active one supplies the stacked-deck depth cue the
  * mockup uses instead of a drop shadow.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SourceRolodex(
     sources: List<SakuSource>,
     modifier: Modifier = Modifier,
     initialIndex: Int = 0,
+    onSourceLongPress: (SakuSource) -> Unit = {},
 ) {
     if (sources.isEmpty()) return
     val spacing = SakuTheme.spacing
@@ -127,6 +209,7 @@ fun SourceRolodex(
                     source = sources[current],
                     position = current + 1,
                     total = sources.size,
+                    onLongPress = { onSourceLongPress(sources[current]) },
                 )
             }
         }
@@ -170,6 +253,7 @@ private fun SourceCard(
     source: SakuSource,
     position: Int,
     total: Int,
+    onLongPress: () -> Unit,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
@@ -179,6 +263,8 @@ private fun SourceCard(
             .fillMaxWidth()
             .clip(SakuShapes.lg)
             .background(colors.surfaceContainer)
+            // Hold the card to open the pocket's detail overlay.
+            .combinedClickable(onClick = {}, onLongClick = onLongPress)
             .padding(spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.lg),
     ) {
@@ -234,17 +320,23 @@ private fun SourceCard(
 }
 
 /** Two-column grid of the same pockets, the alternate view behind the Rolodex/Grid toggle. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SourceGrid(
     sources: List<SakuSource>,
     modifier: Modifier = Modifier,
+    onSourceLongPress: (SakuSource) -> Unit = {},
 ) {
     val spacing = SakuTheme.spacing
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         sources.chunked(2).forEach { rowSources ->
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                 rowSources.forEach { source ->
-                    SourceGridCard(source = source, modifier = Modifier.weight(1f))
+                    SourceGridCard(
+                        source = source,
+                        onLongPress = { onSourceLongPress(source) },
+                        modifier = Modifier.weight(1f),
+                    )
                 }
                 if (rowSources.size == 1) Box(Modifier.weight(1f))
             }
@@ -255,6 +347,7 @@ fun SourceGrid(
 @Composable
 private fun SourceGridCard(
     source: SakuSource,
+    onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = SakuTheme.colors
@@ -264,6 +357,7 @@ private fun SourceGridCard(
         modifier = modifier
             .clip(SakuShapes.lg)
             .background(colors.surfaceContainerLow)
+            .combinedClickable(onClick = {}, onLongClick = onLongPress)
             .padding(spacing.lg),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
