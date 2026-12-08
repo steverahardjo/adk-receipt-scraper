@@ -1,0 +1,192 @@
+package sjrah.saku.designsystem.components.charts
+
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.patrykandpatrick.vico.compose.cartesian.CartesianChartHost
+import com.patrykandpatrick.vico.compose.cartesian.axis.HorizontalAxis
+import com.patrykandpatrick.vico.compose.cartesian.axis.VerticalAxis
+import com.patrykandpatrick.vico.compose.cartesian.axis.rememberAxisGuidelineComponent
+import com.patrykandpatrick.vico.compose.cartesian.axis.rememberAxisLabelComponent
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianChartModelProducer
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianLayerRangeProvider
+import com.patrykandpatrick.vico.compose.cartesian.data.CartesianValueFormatter
+import com.patrykandpatrick.vico.compose.cartesian.data.LineCartesianLayerModel
+import com.patrykandpatrick.vico.compose.cartesian.data.lineModel
+import com.patrykandpatrick.vico.compose.cartesian.layer.CartesianLayerPadding
+import com.patrykandpatrick.vico.compose.cartesian.layer.LineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLine
+import com.patrykandpatrick.vico.compose.cartesian.layer.rememberLineCartesianLayer
+import com.patrykandpatrick.vico.compose.cartesian.rememberCartesianChart
+import com.patrykandpatrick.vico.compose.cartesian.rememberVicoScrollState
+import com.patrykandpatrick.vico.compose.common.DashedShape
+import com.patrykandpatrick.vico.compose.common.Fill
+import com.patrykandpatrick.vico.compose.common.Insets
+import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
+import com.patrykandpatrick.vico.compose.common.data.ExtraStore
+import sjrah.saku.designsystem.SakuTheme
+
+/**
+ * `line-chart` — a trend line over dashed horizontal gridlines.
+ *
+ * The design's six-month spend trend: an indigo polyline, dot markers on every point and an
+ * emphasised final point in the positive (emerald) hue. The vertical axis is label-less — gridlines
+ * only — so the line carries the story, and the value range is padded to the data instead of
+ * starting at zero, which would flatten the shape.
+ *
+ * ```kotlin
+ * SakuLineChart(
+ *     data = months.map { SakuChartDatum(it.label, it.spend) },
+ *     highlightIndex = months.lastIndex,
+ * )
+ * ```
+ *
+ * @param data labelled values, evenly spaced left to right.
+ * @param highlightIndex index of the accent marker, or `null` for uniform markers.
+ * @param showGrid draws three dashed horizontal guidelines when true.
+ * @param height total chart height including the x-label row.
+ */
+@Composable
+fun SakuLineChart(
+    data: List<SakuChartDatum>,
+    modifier: Modifier = Modifier,
+    lineColor: Color = Color.Unspecified,
+    highlightIndex: Int? = data.lastIndex,
+    highlightColor: Color = Color.Unspecified,
+    showGrid: Boolean = true,
+    height: Dp = 148.dp,
+    contentDescription: String? = null,
+) {
+    if (data.isEmpty()) return
+
+    val colors = SakuTheme.colors
+    val semantic = SakuTheme.semantic
+    val type = SakuTheme.type
+    val motion = SakuTheme.motion
+    val strokeColor = if (lineColor == Color.Unspecified) colors.primaryContainer else lineColor
+    val accentColor = if (highlightColor == Color.Unspecified) semantic.positive else highlightColor
+    val gridColor = colors.outlineVariant.copy(alpha = 0.45f)
+    val description = contentDescription ?: "Line chart: ${data.spokenSummary()}"
+    val modelProducer = remember { CartesianChartModelProducer() }
+
+    LaunchedEffect(modelProducer, data) {
+        modelProducer.runTransaction {
+            lineModel { series(data.map { it.value }) }
+        }
+    }
+
+    SakuChartTheme {
+        val normalPointComponent = rememberShapeComponent(fill = Fill(strokeColor), shape = CircleShape)
+        val accentPointComponent = rememberShapeComponent(fill = Fill(accentColor), shape = CircleShape)
+        val normalPoint = remember(normalPointComponent) {
+            LineCartesianLayer.Point(normalPointComponent, size = 6.dp)
+        }
+        val accentPoint = remember(accentPointComponent) {
+            LineCartesianLayer.Point(accentPointComponent, size = 7.dp)
+        }
+        val pointProvider = remember(normalPoint, accentPoint, highlightIndex) {
+            object : LineCartesianLayer.PointProvider {
+                override fun getPoint(
+                    entry: LineCartesianLayerModel.Entry,
+                    extraStore: ExtraStore,
+                ): LineCartesianLayer.Point =
+                    if (entry.x.toInt() == highlightIndex) accentPoint else normalPoint
+
+                override fun getLargestPoint(extraStore: ExtraStore) = accentPoint
+            }
+        }
+        val line = LineCartesianLayer.Companion.rememberLine(
+            fill = LineCartesianLayer.LineFill.single(Fill(strokeColor)),
+            stroke = LineCartesianLayer.LineStroke.Continuous(
+                thickness = 2.5.dp,
+                cap = StrokeCap.Round,
+            ),
+            pointProvider = pointProvider,
+            interpolator = LineCartesianLayer.Interpolator.Sharp,
+        )
+        val guideline = rememberAxisGuidelineComponent(
+            fill = Fill(gridColor),
+            thickness = 1.dp,
+            shape = DashedShape(dashLength = 3.dp, gapLength = 3.dp),
+        )
+        val xLabels = rememberAxisLabelComponent(
+            style = type.monoSmall.copy(color = colors.onSurfaceVariant),
+            margins = Insets(horizontal = 2.dp, vertical = 6.dp),
+            padding = Insets.Zero,
+        )
+        val xFormatter = remember(data) {
+            CartesianValueFormatter { _, value, _ ->
+                data[value.toInt().coerceIn(data.indices)].label
+            }
+        }
+        val span = remember(data) {
+            val minValue = data.minOf { it.value }
+            val maxValue = data.maxOf { it.value }
+            (maxValue - minValue).coerceAtLeast(maxValue * 0.2f).coerceAtLeast(1f)
+        }
+        val rangeProvider = remember(data) {
+            val minValue = data.minOf { it.value }
+            val maxValue = data.maxOf { it.value }
+            CartesianLayerRangeProvider.fixed(
+                minY = (minValue - span * 0.3f).toDouble(),
+                maxY = (maxValue + span * 0.3f).toDouble(),
+            )
+        }
+        val gridStep = remember(span) { (span / 2f).toDouble() }
+        val chart = rememberCartesianChart(
+            rememberLineCartesianLayer(
+                lineProvider = remember(line) { LineCartesianLayer.LineProvider.series(line) },
+                rangeProvider = rangeProvider,
+            ),
+            startAxis = if (showGrid) {
+                VerticalAxis.rememberStart(
+                    line = null,
+                    label = null,
+                    tick = null,
+                    guideline = guideline,
+                    itemPlacer = remember(gridStep) {
+                        VerticalAxis.ItemPlacer.step(step = { gridStep })
+                    },
+                )
+            } else {
+                null
+            },
+            bottomAxis = HorizontalAxis.rememberBottom(
+                line = null,
+                label = xLabels,
+                tick = null,
+                guideline = null,
+                itemPlacer = remember { HorizontalAxis.ItemPlacer.aligned() },
+                valueFormatter = xFormatter,
+            ),
+            layerPadding = { CartesianLayerPadding(scalableStart = 6.dp, scalableEnd = 6.dp) },
+            getXStep = { _, _, _ -> 1.0 },
+        )
+        val animationSpec = remember(motion) {
+            tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
+        }
+
+        CartesianChartHost(
+            chart = chart,
+            modelProducer = modelProducer,
+            modifier = modifier
+                .fillMaxWidth()
+                .height(height)
+                .semantics(mergeDescendants = true) { this.contentDescription = description },
+            scrollState = rememberVicoScrollState(scrollEnabled = false),
+            animationSpec = animationSpec,
+            initialAnimationSpec = animationSpec,
+        )
+    }
+}
