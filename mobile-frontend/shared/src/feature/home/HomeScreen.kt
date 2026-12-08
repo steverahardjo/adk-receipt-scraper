@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
@@ -60,6 +62,7 @@ fun HomeScreen(
     onLogExpense: () -> Unit,
     onAskSakuAi: () -> Unit,
     onSeeAllExpenses: () -> Unit,
+    onOpenBudgets: () -> Unit,
     modifier: Modifier = Modifier,
     /** Opens the first pocket's detail card on first composition — used by the screenshot harness. */
     openFirstDetail: Boolean = false,
@@ -156,6 +159,7 @@ fun HomeScreen(
                             value = "$790.00",
                             valueColor = SakuTheme.semantic.positive,
                             modifier = Modifier.weight(1f),
+                            onClick = onOpenBudgets,
                         )
                     }
                 }
@@ -287,11 +291,20 @@ private fun HomeStat(
     value: String,
     modifier: Modifier = Modifier,
     valueColor: Color = Color.Unspecified,
+    onClick: (() -> Unit)? = null,
 ) {
     val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    val clickModifier = if (onClick == null) {
+        Modifier
+    } else {
+        Modifier
+            .clip(SakuShapes.md)
+            .clickable(role = Role.Button, onClick = onClick)
+    }
     Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.xs),
+        modifier = modifier.then(clickModifier),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         SakuLabel(
             text = label,
@@ -299,13 +312,28 @@ private fun HomeStat(
             color = colors.onSurfaceVariant,
             maxLines = 1,
         )
-        SakuTitle(
-            text = value,
-            level = TitleLevel.Medium,
-            numeric = true,
-            color = if (valueColor == Color.Unspecified) colors.onSurface else valueColor,
-            maxLines = 1,
-        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SakuTitle(
+                text = value,
+                level = TitleLevel.Medium,
+                numeric = true,
+                color = if (valueColor == Color.Unspecified) colors.onSurface else valueColor,
+                maxLines = 1,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (onClick != null) {
+                // The cap stat doubles as the way into the budget & spending analytics screen.
+                Icon(
+                    imageVector = SakuIcons.ChevronRight,
+                    contentDescription = null,
+                    tint = colors.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
     }
 }
 

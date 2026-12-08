@@ -146,6 +146,7 @@ private fun SakuDestination(
                 onSelectTab = navigator::selectTab,
                 navigator = navigator,
                 openHomeDetail = openHomeDetail,
+                onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
             )
 
             SakuRoute.AddRecord -> AddRecordScreen(
@@ -176,6 +177,7 @@ private fun TabbedDestination(
     tab: SakuTab,
     onSelectTab: (SakuTab) -> Unit,
     navigator: SakuNavigator,
+    onOpenBudgets: () -> Unit,
     openHomeDetail: Boolean = false,
 ) {
     val spacing = SakuTheme.spacing
@@ -186,6 +188,7 @@ private fun TabbedDestination(
                 onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
                 onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
                 onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
+                onOpenBudgets = onOpenBudgets,
                 openFirstDetail = openHomeDetail,
             )
 
