@@ -51,6 +51,8 @@ fun renderScreenshots(outputDir: String) {
         ),
         Capture("add-record-dark", SakuThemeMode.Dark, SakuRoute.AddRecord),
         Capture("add-record-light", SakuThemeMode.Light, SakuRoute.AddRecord),
+        Capture("expenses-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Expenses), height = 1700),
+        Capture("expenses-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Expenses), height = 1700),
         Capture(
             name = "toast-dark",
             mode = SakuThemeMode.Dark,
@@ -83,6 +85,7 @@ fun renderScreenshots(outputDir: String) {
                 route = capture.route,
                 toast = capture.toast,
                 openHomeDetail = capture.openHomeDetail,
+                height = capture.height,
             ),
         )
         println("wrote ${file.path} (${file.length()} bytes)")
@@ -96,6 +99,7 @@ private data class Capture(
     val route: SakuRoute,
     val toast: SakuToastData? = null,
     val openHomeDetail: Boolean = false,
+    val height: Int = 884,
 )
 
 private fun renderRoute(
@@ -103,8 +107,9 @@ private fun renderRoute(
     route: SakuRoute,
     toast: SakuToastData? = null,
     openHomeDetail: Boolean = false,
+    height: Int = 884,
 ): ByteArray {
-    val scene = ImageComposeScene(width = 390, height = 884, density = Density(1f)) {
+    val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
         SakuPreviewApp(
             start = route,
             appearance = mode,
@@ -116,6 +121,12 @@ private fun renderRoute(
         // Settle composition, then advance well past every enter animation before capturing.
         scene.render(0L)
         scene.render(16_000_000L)
+        // Vico models are produced off the main thread; give the continuation a beat before
+        // advancing the frame clock again.
+        repeat(4) {
+            Thread.sleep(50)
+            scene.render(16_000_000L)
+        }
         scene.render(500_000_000L)
         val image = scene.render(2_000_000_000L)
         return image.encodeToData(EncodedImageFormat.PNG)?.bytes
