@@ -280,6 +280,10 @@ fun HomeScreen(
             SourceDetailOverlay(
                 source = source,
                 onDismiss = { detailSource = null },
+                onSetCap = {
+                    detailSource = null
+                    onOpenBudgets()
+                },
             )
         }
     }

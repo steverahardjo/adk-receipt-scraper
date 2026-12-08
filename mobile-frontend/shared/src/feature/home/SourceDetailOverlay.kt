@@ -56,7 +56,8 @@ import sjrah.saku.designsystem.SakuIcons
 
 /**
  * The long-press detail card for a pocket: balance, cap usage, this month's figures, the last two
- * transactions and the two actions the mockups leave implicit ("Open pocket", "Set cap").
+ * transactions and the two actions the mockups leave implicit. *Set cap* hands off to the budget
+ * screen, which owns the caps; *Open pocket* only dismisses while there is no pocket-ledger route yet.
  *
  * Rendered in its own [Popup] window so it floats above the tab bar and the scrolling page rather
  * than being clipped by the home layout.
@@ -65,6 +66,7 @@ import sjrah.saku.designsystem.SakuIcons
 fun SourceDetailOverlay(
     source: SakuSource,
     onDismiss: () -> Unit,
+    onSetCap: () -> Unit,
 ) {
     val colors = SakuTheme.colors
     var entered by remember { mutableStateOf(false) }
@@ -96,6 +98,7 @@ fun SourceDetailOverlay(
             SourceDetailCard(
                 source = source,
                 onDismiss = onDismiss,
+                onSetCap = onSetCap,
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(horizontal = 20.dp)
@@ -115,6 +118,7 @@ fun SourceDetailOverlay(
 fun SourceDetailCard(
     source: SakuSource,
     onDismiss: () -> Unit,
+    onSetCap: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = SakuTheme.colors
@@ -329,7 +333,7 @@ fun SourceDetailCard(
             )
             SakuButton(
                 text = "Set cap",
-                onClick = onDismiss,
+                onClick = onSetCap,
                 variant = SakuButtonVariant.Tonal,
             )
         }
