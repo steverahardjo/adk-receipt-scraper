@@ -56,6 +56,9 @@ fun SakuListCard(
  * trailing content (usually a mono amount).
  *
  * @param showDivider draws the hairline above the row — pass `true` for every row but the first.
+ * @param iconContainerColor icon-tile background; defaults to `surfaceContainer`.
+ * @param iconContentColor glyph tint; defaults to `onSurfaceVariant`. Used by the expenses feed for
+ *   positive (income) and primary (transfer) rows.
  */
 @Composable
 fun SakuListRow(
@@ -66,6 +69,8 @@ fun SakuListRow(
     trailing: (@Composable () -> Unit)? = null,
     showDivider: Boolean = false,
     onClick: (() -> Unit)? = null,
+    iconContainerColor: Color = Color.Unspecified,
+    iconContentColor: Color = Color.Unspecified,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
@@ -112,8 +117,16 @@ fun SakuListRow(
                 contentDescription = null,
                 size = 36.dp,
                 iconSize = 16.dp,
-                containerColor = colors.surfaceContainer,
-                contentColor = colors.onSurfaceVariant,
+                containerColor = if (iconContainerColor == Color.Unspecified) {
+                    colors.surfaceContainer
+                } else {
+                    iconContainerColor
+                },
+                contentColor = if (iconContentColor == Color.Unspecified) {
+                    colors.onSurfaceVariant
+                } else {
+                    iconContentColor
+                },
             )
             Column(
                 modifier = Modifier.weight(1f),
