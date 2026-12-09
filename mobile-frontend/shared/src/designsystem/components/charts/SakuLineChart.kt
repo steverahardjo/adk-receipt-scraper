@@ -71,6 +71,8 @@ private val PlotInset = 6.dp
  *   once the finger lifts. Move [highlightIndex] to that index and the accent point becomes the scrub
  *   cursor, so the chart never has to guess the pixel the line passes through. `null` (the default)
  *   keeps the chart read-only.
+ * @param tightRange fits the vertical range to the data's own spread instead of holding a floor of a
+ *   fifth of the peak. Use it for series that do not start near zero, such as a net-worth balance.
  */
 @Composable
 fun SakuLineChart(
@@ -83,6 +85,7 @@ fun SakuLineChart(
     height: Dp = 148.dp,
     contentDescription: String? = null,
     onScrub: ((Int?) -> Unit)? = null,
+    tightRange: Boolean = false,
 ) {
     if (data.isEmpty()) return
 
@@ -146,10 +149,18 @@ fun SakuLineChart(
                 data[value.toInt().coerceIn(data.indices)].label
             }
         }
-        val span = remember(data) {
+        val span = remember(data, tightRange) {
             val minValue = data.minOf { it.value }
             val maxValue = data.maxOf { it.value }
-            (maxValue - minValue).coerceAtLeast(maxValue * 0.2f).coerceAtLeast(1f)
+            val spread = maxValue - minValue
+            // A spend series runs from near zero, so a floor of a fifth of its peak keeps the line
+            // from filling the plot with noise. A net-worth series never comes near zero, and that
+            // same floor would flatten it into a straight line; tightRange drops the floor.
+            if (tightRange) {
+                spread.coerceAtLeast(maxValue * 0.01f).coerceAtLeast(1f)
+            } else {
+                spread.coerceAtLeast(maxValue * 0.2f).coerceAtLeast(1f)
+            }
         }
         val rangeProvider = remember(data) {
             val minValue = data.minOf { it.value }

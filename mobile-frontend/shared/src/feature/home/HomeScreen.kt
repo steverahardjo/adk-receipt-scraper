@@ -1,7 +1,9 @@
 package sjrah.saku.feature.home
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuBrandIcons
@@ -55,7 +58,9 @@ import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
+import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.SampleUser
+import sjrah.saku.domain.sampleNetWorth
 
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
@@ -63,6 +68,9 @@ import sjrah.saku.domain.SampleUser
  * Header + hero sit on the darkest surface; everything below rides on an elevated sheet that overlaps
  * it, exactly like the mockup's "bottom 70%" overlay. The sheet holds the Sources & pockets
  * rolodex/grid and the recent expenses.
+ *
+ * The hero itself pages: the stat grid, then this week's net worth, then the run since tracking
+ * started. The net worth figure and the two actions stay put across all three.
  */
 @Composable
 fun HomeScreen(
@@ -74,13 +82,21 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     /** Opens the first pocket's detail card on first composition — used by the screenshot harness. */
     openFirstDetail: Boolean = false,
+    /** Hero page to start on, as an index into [HeroPage]; the screenshot harness opens the charts. */
+    initialHeroPage: Int = 0,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val motion = SakuTheme.motion
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState)
     var gridView by remember { mutableStateOf(false) }
+    var heroPage by remember {
+        mutableStateOf(HeroPage.entries[initialHeroPage.coerceIn(0, HeroPage.entries.lastIndex)])
+    }
+    // The point under the finger, or null while the chart is only being read.
+    var scrubIndex by remember { mutableStateOf<Int?>(null) }
     var detailSource by remember {
         mutableStateOf(if (openFirstDetail) sampleSources.first() else null)
     }
@@ -154,32 +170,64 @@ fun HomeScreen(
                             .height(1.dp)
                             .background(colors.outlineVariant),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-                        HomeStat(
-                            label = "Total expenses",
-                            value = "$2,210.00",
-                            modifier = Modifier.weight(1f),
-                        )
-                        HomeStat(
-                            label = "Liquid pockets",
-                            value = "$14,250.00",
-                            modifier = Modifier.weight(1f),
-                        )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            // Swipe the hero the way the pocket deck swipes: stats, this week, since
+                            // start. The chart's own scrub layer eats drags inside its plot, so the
+                            // page dots below stay the honest way out of it.
+                            .pointerInput(HeroPage.entries.size) {
+                                var travelled = 0f
+                                detectHorizontalDragGestures(
+                                    onDragStart = { travelled = 0f },
+                                    onHorizontalDrag = { _, delta -> travelled += delta },
+                                    onDragEnd = {
+                                        val threshold = 48.dp.toPx()
+                                        val pageCount = HeroPage.entries.size
+                                        val current = heroPage.ordinal
+                                        when {
+                                            travelled <= -threshold ->
+                                                heroPage = HeroPage.entries[(current + 1) % pageCount]
+
+                                            travelled >= threshold ->
+                                                heroPage = HeroPage.entries[(current - 1 + pageCount) % pageCount]
+                                        }
+                                    },
+                                )
+                            },
+                    ) {
+                        AnimatedContent(
+                            targetState = heroPage,
+                            transitionSpec = { heroPageTransition(motion) },
+                            label = "HeroPage",
+                            modifier = Modifier.fillMaxWidth(),
+                        ) { page ->
+                            when (page) {
+                                HeroPage.Stats -> HeroStats(
+                                    onOpenBudgets = onOpenBudgets,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+
+                                else -> NetWorthTrendPage(
+                                    trend = sampleNetWorth,
+                                    range = page.range ?: NetWorthRange.Week,
+                                    scrubIndex = scrubIndex,
+                                    onScrub = { scrubIndex = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-                        HomeStat(
-                            label = "Invested funds",
-                            value = "$28,600.00",
-                            modifier = Modifier.weight(1f),
-                        )
-                        HomeStat(
-                            label = "December cap left",
-                            value = "$790.00",
-                            valueColor = SakuTheme.semantic.positive,
-                            modifier = Modifier.weight(1f),
-                            onClick = onOpenBudgets,
-                        )
-                    }
+
+                    HeroPageDots(
+                        pages = HeroPage.entries,
+                        selectedIndex = heroPage.ordinal,
+                        onSelect = { index ->
+                            scrubIndex = null
+                            heroPage = HeroPage.entries[index]
+                        },
+                    )
                 }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
@@ -304,6 +352,42 @@ fun HomeScreen(
                     detailSource = null
                     onOpenBudgets()
                 },
+            )
+        }
+    }
+}
+
+@Composable
+private fun HeroStats(
+    onOpenBudgets: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val spacing = SakuTheme.spacing
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+            HomeStat(
+                label = "Total expenses",
+                value = "$2,210.00",
+                modifier = Modifier.weight(1f),
+            )
+            HomeStat(
+                label = "Liquid pockets",
+                value = "$14,250.00",
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
+            HomeStat(
+                label = "Invested funds",
+                value = "$28,600.00",
+                modifier = Modifier.weight(1f),
+            )
+            HomeStat(
+                label = "December cap left",
+                value = "$790.00",
+                valueColor = SakuTheme.semantic.positive,
+                modifier = Modifier.weight(1f),
+                onClick = onOpenBudgets,
             )
         }
     }

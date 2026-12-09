@@ -67,12 +67,13 @@ fun SakuApp(
     modifier: Modifier = Modifier,
     appearance: SakuThemeMode = SakuThemeMode.System,
     openHomeDetail: Boolean = false,
+    homeHeroPage: Int = 0,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
 
     SakuTheme(darkTheme = appearanceState.isDark) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
-            SakuAppContent(modifier, openHomeDetail = openHomeDetail)
+            SakuAppContent(modifier, openHomeDetail = openHomeDetail, homeHeroPage = homeHeroPage)
         }
     }
 }
@@ -82,6 +83,7 @@ fun SakuApp(
 private fun SakuAppContent(
     modifier: Modifier = Modifier,
     openHomeDetail: Boolean = false,
+    homeHeroPage: Int = 0,
 ) {
     val navigator = rememberSakuNavigator()
     val toastState = rememberSakuToastState()
@@ -101,7 +103,12 @@ private fun SakuAppContent(
                     .fillMaxSize()
                     .safeDrawingPadding(),
             ) {
-                SakuDestination(navigator, toastState, openHomeDetail = openHomeDetail)
+                SakuDestination(
+                    navigator,
+                    toastState,
+                    openHomeDetail = openHomeDetail,
+                    homeHeroPage = homeHeroPage,
+                )
 
                 SakuToastHost(
                     state = toastState,
@@ -118,6 +125,7 @@ private fun SakuDestination(
     navigator: SakuNavigator,
     toastState: SakuToastState,
     openHomeDetail: Boolean = false,
+    homeHeroPage: Int = 0,
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
@@ -156,6 +164,7 @@ private fun SakuDestination(
                 onSelectTab = navigator::selectTab,
                 navigator = navigator,
                 openHomeDetail = openHomeDetail,
+                homeHeroPage = homeHeroPage,
                 onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
             )
 
@@ -196,6 +205,7 @@ private fun TabbedDestination(
     navigator: SakuNavigator,
     onOpenBudgets: () -> Unit,
     openHomeDetail: Boolean = false,
+    homeHeroPage: Int = 0,
 ) {
     val spacing = SakuTheme.spacing
     // The shell owns the chrome state so the nav bar it draws and the header each screen draws
@@ -214,6 +224,7 @@ private fun TabbedDestination(
                     onOpenBudgets = onOpenBudgets,
                     onOpenSettings = { navigator.navigateTo(SakuRoute.Settings) },
                     openFirstDetail = openHomeDetail,
+                    initialHeroPage = homeHeroPage,
                 )
 
                 SakuTab.Funds -> FundsScreen()
@@ -250,6 +261,7 @@ fun SakuPreviewApp(
     appearance: SakuThemeMode = SakuThemeMode.System,
     initialToast: SakuToastData? = null,
     openHomeDetail: Boolean = false,
+    homeHeroPage: Int = 0,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -261,7 +273,12 @@ fun SakuPreviewApp(
             }
             SakuToastProvider(toastState) {
                 Box(Modifier.fillMaxSize()) {
-                    SakuDestination(navigator, toastState, openHomeDetail = openHomeDetail)
+                    SakuDestination(
+                        navigator,
+                        toastState,
+                        openHomeDetail = openHomeDetail,
+                        homeHeroPage = homeHeroPage,
+                    )
                     SakuToastHost(
                         state = toastState,
                         modifier = Modifier.align(Alignment.BottomCenter),

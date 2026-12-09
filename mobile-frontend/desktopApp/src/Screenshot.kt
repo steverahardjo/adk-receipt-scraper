@@ -49,6 +49,30 @@ fun renderScreenshots(outputDir: String) {
             route = SakuRoute.Tab(SakuTab.Home),
             openHomeDetail = true,
         ),
+        Capture(
+            name = "home-trend-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Home),
+            homeHeroPage = 1,
+        ),
+        Capture(
+            name = "home-trend-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Home),
+            homeHeroPage = 1,
+        ),
+        Capture(
+            name = "home-trend-history-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Home),
+            homeHeroPage = 2,
+        ),
+        Capture(
+            name = "home-trend-history-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Home),
+            homeHeroPage = 2,
+        ),
         Capture("add-record-dark", SakuThemeMode.Dark, SakuRoute.AddRecord),
         Capture("add-record-light", SakuThemeMode.Light, SakuRoute.AddRecord),
         Capture("expenses-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Expenses), height = 1700),
@@ -89,6 +113,7 @@ fun renderScreenshots(outputDir: String) {
                 route = capture.route,
                 toast = capture.toast,
                 openHomeDetail = capture.openHomeDetail,
+                homeHeroPage = capture.homeHeroPage,
                 height = capture.height,
             ),
         )
@@ -103,6 +128,7 @@ private data class Capture(
     val route: SakuRoute,
     val toast: SakuToastData? = null,
     val openHomeDetail: Boolean = false,
+    val homeHeroPage: Int = 0,
     val height: Int = 884,
 )
 
@@ -111,6 +137,7 @@ private fun renderRoute(
     route: SakuRoute,
     toast: SakuToastData? = null,
     openHomeDetail: Boolean = false,
+    homeHeroPage: Int = 0,
     height: Int = 884,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
@@ -119,6 +146,7 @@ private fun renderRoute(
             appearance = mode,
             initialToast = toast,
             openHomeDetail = openHomeDetail,
+            homeHeroPage = homeHeroPage,
         )
     }
     try {
