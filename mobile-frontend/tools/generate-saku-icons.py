@@ -94,6 +94,12 @@ ICONS: dict[str, str] = {
     "LocalGasStation": "local_gas_station",
     "SouthWest": "south_west",
     "NorthEast": "north_east",
+    # settings / profile
+    "Mail": "mail",
+    "ContentCopy": "content_copy",
+    "Fingerprint": "fingerprint",
+    "VisibilityOff": "visibility_off",
+    "Logout": "logout",
 }
 
 
