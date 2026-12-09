@@ -266,7 +266,8 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                                 }
                             }
                         }
-                        // The badge row sits last: where the figures above came from.
+                        // The badge row sits last: where the figures above came from. Tapping one
+                        // asks the planner about that piece of evidence.
                         SakuChatSources(
                             sources = answer.sources.map { source ->
                                 SakuChatSource(
@@ -275,6 +276,9 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                                     detail = source.detail,
                                     kind = source.kind.toSakuKind(),
                                 )
+                            },
+                            onSourceClick = { source ->
+                                send("Where does the ${source.label} figure come from?")
                             },
                         )
                     }
@@ -588,6 +592,21 @@ private fun replyTo(prompt: String): ChatMessage.Assistant = when {
                 sources = listOf(
                     ChatSource("jago", "Bank Jago", "30d alerts", ChatSourceKind.Alert),
                     ChatSource("bca", "BCA Savings", "$12,400", ChatSourceKind.Pocket),
+                ),
+            ),
+        )
+
+    prompt.contains("come from", ignoreCase = true) || prompt.contains("source", ignoreCase = true) ->
+        ChatMessage.Assistant(
+            ChatAnswer(
+                reasoning = "Traced the figure back to its source",
+                body = "The **$4,120** projection is built from your **Vanguard** cost basis and the " +
+                    "**6.5%** savings yield on BCA, over the same 5-year window. Neither figure is " +
+                    "estimated: one is quoted, one is your own balance.",
+                sources = listOf(
+                    ChatSource("vanguard", "Vanguard", "12 Dec quote", ChatSourceKind.Quote),
+                    ChatSource("bca", "BCA Savings", "$12,400", ChatSourceKind.Pocket),
+                    ChatSource("tariff", "BCA tariff", "bca.co.id", ChatSourceKind.Web),
                 ),
             ),
         )

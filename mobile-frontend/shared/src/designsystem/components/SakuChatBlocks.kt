@@ -392,7 +392,8 @@ enum class SakuChatSourceKind {
  * The badge row under an answer that says where its numbers came from.
  *
  * Sits last in the bubble, under the figures it backs. Chips rather than a list: sources are a
- * footnote, and a footnote that takes four lines stops being one.
+ * footnote, and a footnote that takes four lines stops being one. With [onSourceClick] each badge is
+ * a button — the evidence behind a figure should be interrogable, not just decorative.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -400,6 +401,7 @@ fun SakuChatSources(
     sources: List<SakuChatSource>,
     modifier: Modifier = Modifier,
     label: String = "Sources",
+    onSourceClick: ((SakuChatSource) -> Unit)? = null,
 ) {
     if (sources.isEmpty()) return
     val colors = SakuTheme.colors
@@ -425,14 +427,14 @@ fun SakuChatSources(
                 maxLines = 1,
             )
             sources.forEach { source ->
-                SourceChip(source)
+                SourceChip(source = source, onClick = onSourceClick?.let { { it(source) } })
             }
         }
     }
 }
 
 @Composable
-private fun SourceChip(source: SakuChatSource) {
+private fun SourceChip(source: SakuChatSource, onClick: (() -> Unit)? = null) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val tint = when (source.kind) {
@@ -450,10 +452,17 @@ private fun SourceChip(source: SakuChatSource) {
         SakuChatSourceKind.Web -> SakuIcons.Link
     }
 
+    val clickModifier = if (onClick == null) {
+        Modifier
+    } else {
+        Modifier.clickable(role = Role.Button, onClick = onClick)
+    }
+
     Row(
         modifier = Modifier
             .clip(SakuShapes.pill)
             .background(colors.surfaceContainerHigh)
+            .then(clickModifier)
             .padding(horizontal = spacing.sm, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
