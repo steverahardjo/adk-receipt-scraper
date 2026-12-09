@@ -104,6 +104,12 @@ ICONS: dict[str, str] = {
     "Link": "link",
     "Key": "vpn_key",
     "Logout": "logout",
+    # account, automation and preference sections
+    "Lock": "lock",
+    "Dialpad": "dialpad",
+    "CurrencyExchange": "currency_exchange",
+    "ShowChart": "show_chart",
+    "Schedule": "schedule",
 }
 
 
