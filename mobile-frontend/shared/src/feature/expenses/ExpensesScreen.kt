@@ -25,12 +25,14 @@ import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuBody
+import sjrah.saku.designsystem.components.SakuCalendar
+import sjrah.saku.designsystem.components.SakuCalendarIntensity
 import sjrah.saku.designsystem.components.SakuCard
 import sjrah.saku.designsystem.components.SakuCardVariant
-import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuChromeEdge
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
+import sjrah.saku.designsystem.components.SakuChip
+import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuListCard
@@ -38,32 +40,43 @@ import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuTextField
 import sjrah.saku.designsystem.components.SakuThemeToggle
-import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.SakuTitle
+import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
-import sjrah.saku.designsystem.components.charts.SakuBarChart
-import sjrah.saku.designsystem.components.charts.SakuChartDatum
-import sjrah.saku.designsystem.components.charts.SakuChartLegend
-import sjrah.saku.designsystem.components.charts.SakuChartLegendItem
-import sjrah.saku.designsystem.components.charts.SakuChartSlice
-import sjrah.saku.designsystem.components.charts.SakuDonutChart
-import sjrah.saku.designsystem.components.charts.SakuLineChart
+import sjrah.saku.domain.CalendarDay
+import sjrah.saku.domain.CalendarMonth
+import sjrah.saku.domain.DaySpend
+import sjrah.saku.domain.PeriodSelection
+import sjrah.saku.domain.Transaction
+import sjrah.saku.domain.TransactionKind
+import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.sampleLedger
+import sjrah.saku.domain.sampleToday
 
 /**
- * Transaction history with search, type filters, the monthly inflow/outflow summary and the
- * spending-analytics charts.
+ * Transactions, led by a calendar (design: `design/screens/transaction_history_filter` for the ledger,
+ * with the calendar and the period model added on top).
  *
- * Source of truth: `design/screens/transaction_history_filter`, with the chart cards from
- * `design/screens/budget_spending_analytics` (bar, line, donut) recreated on Vico so the page reads
- * as one continuous story: what came in, what went out, how it is trending, where it went, then the
- * ledger itself.
+ * The page is one question — what happened in this period — so it has one state: what the calendar
+ * has selected. Everything below it is derived: the cashflow totals, the day groups, the CSV of the
+ * rows on screen. Tapping a day shows that day; dragging across days shows the span; the ledger,
+ * totals and export follow without any of them being told separately.
+ *
+ * The chart cards that used to sit here are gone: Budgets already plots velocity and the six-month
+ * trend from its own fixture, and the category donut moved into the spend-stats sheet where "where
+ * did it go" is the question being asked.
+ *
+ * @param initialSelection the period to open on — the screenshot harness starts on a dragged range.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ExpensesScreen(modifier: Modifier = Modifier) {
+fun ExpensesScreen(
+    modifier: Modifier = Modifier,
+    initialSelection: PeriodSelection = PeriodSelection.Day(sampleToday),
+) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
@@ -71,9 +84,22 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState)
 
+    var month by remember { mutableStateOf(CalendarMonth.of(sampleToday)) }
+    var selection by remember { mutableStateOf(initialSelection) }
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(TxFilter.All) }
-    val groups = remember(query, filter) { sampleGroups.forFilters(query, filter) }
+    // The day a drag started on; the span grows from it while the finger moves.
+    var rangeAnchor by remember { mutableStateOf<CalendarDay?>(null) }
+
+    val heat = remember(month) { sampleLedger.spentByDay(PeriodSelection.Month(month)) }
+    val hottestDay = heat.values.maxOrNull() ?: 0
+    val selectedDays = remember(selection, month) {
+        month.days().filter { it in selection }.map { it.day }.toSet()
+    }
+    val days = remember(selection, query, filter) { sampleLedger.days(selection).filtered(query, filter) }
+    val income = sampleLedger.incomeIn(selection)
+    val outflow = sampleLedger.outflowIn(selection)
+    val rowCount = days.sumOf { it.count }
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
@@ -123,59 +149,137 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
                 }
             }
 
+            SakuCard(variant = SakuCardVariant.Action) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                    SakuCalendar(
+                        monthLabel = month.label,
+                        daysInMonth = month.daysInMonth,
+                        leadingBlanks = month.leadingBlanks,
+                        selected = selectedDays,
+                        today = if (sampleToday in month) sampleToday.day else null,
+                        intensityOf = { day ->
+                            intensity(
+                                spend = heat[CalendarDay(month.year, month.month, day)] ?: 0,
+                                hottest = hottestDay,
+                            )
+                        },
+                        enabledOf = { day ->
+                            CalendarDay(month.year, month.month, day) <= sampleToday
+                        },
+                        onDayTap = { day ->
+                            rangeAnchor = null
+                            selection = PeriodSelection.Day(CalendarDay(month.year, month.month, day))
+                        },
+                        onRangeStart = { day ->
+                            val anchored = CalendarDay(month.year, month.month, day)
+                            rangeAnchor = anchored
+                            selection = PeriodSelection.Day(anchored)
+                        },
+                        onRangeExtend = { day ->
+                            val anchor = rangeAnchor
+                            if (anchor != null) {
+                                selection = PeriodSelection.Range.of(
+                                    anchor,
+                                    CalendarDay(month.year, month.month, day),
+                                )
+                            }
+                        },
+                        onRangeEnd = { rangeAnchor = null },
+                        onPreviousMonth = { month = month.previous() },
+                        onNextMonth = { month = month.next() },
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        SakuMono(
+                            text = "${selection.label} · ${formatUsd(outflow)} · $rowCount tx",
+                            level = MonoLevel.Small,
+                            color = colors.onSurfaceVariant,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1,
+                        )
+                        SakuChip(
+                            text = "Today",
+                            onClick = {
+                                month = CalendarMonth.of(sampleToday)
+                                selection = PeriodSelection.Day(sampleToday)
+                            },
+                            containerColor = colors.surfaceContainerHigh,
+                            contentColor = colors.onSurface,
+                        )
+                    }
+                }
+            }
+
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                 CashflowCard(
-                    label = "December inflow",
-                    amount = "+\$5,400.00",
+                    label = "${selection.label} inflow",
+                    amount = "+${formatUsd(income)}",
                     amountColor = semantic.positive,
                     modifier = Modifier.weight(1f),
                 )
                 CashflowCard(
-                    label = "December outflow",
-                    amount = "-\$2,210.00",
+                    label = "${selection.label} outflow",
+                    amount = "-${formatUsd(outflow)}",
                     amountColor = colors.onSurface,
                     modifier = Modifier.weight(1f),
                 )
             }
 
-            SpendVelocityCard()
-
-            SpendTrendCard()
-
-            CategoryBreakdownCard()
-
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                if (groups.isEmpty()) {
-                    SakuCard(variant = SakuCardVariant.Action) {
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                            SakuTitle(text = "Nothing matches yet", level = TitleLevel.Small)
-                            SakuBody(
-                                text = if (query.isBlank()) {
-                                    "No ${filter.label.lowercase()} in this period."
-                                } else {
-                                    "No transactions match \"$query\"."
-                                },
-                                level = BodyLevel.Medium,
-                                color = colors.onSurfaceVariant,
-                            )
-                        }
-                    }
-                } else {
-                    groups.forEach { group ->
-                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                            SakuLabel(
-                                text = group.heading,
-                                level = LabelLevel.Medium,
-                                color = colors.onSurfaceVariant,
-                            )
-                            SakuListCard {
-                                group.rows.forEachIndexed { index, row ->
-                                    TransactionRow(row = row, showDivider = index > 0)
-                                }
-                            }
-                        }
+            if (days.isEmpty()) {
+                SakuCard(variant = SakuCardVariant.Action) {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                        SakuTitle(text = "Nothing matches yet", level = TitleLevel.Small)
+                        SakuBody(
+                            text = when {
+                                query.isNotBlank() -> "No transactions match \"$query\"."
+                                filter != TxFilter.All -> "No ${filter.label.lowercase()} in ${selection.label}."
+                                else -> "Nothing was recorded in ${selection.label}."
+                            },
+                            level = BodyLevel.Medium,
+                            color = colors.onSurfaceVariant,
+                        )
                     }
                 }
+            } else {
+                days.forEach { day ->
+                    DaySection(day)
+                }
+            }
+        }
+    }
+}
+
+/** One day's rows: the day and what it took, then the rows themselves. */
+@Composable
+private fun DaySection(day: DaySpend) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SakuLabel(
+                text = day.day.label,
+                level = LabelLevel.Medium,
+                color = colors.onSurfaceVariant,
+            )
+            SakuMono(
+                text = if (day.spentCents > 0) "-${formatUsd(day.spentCents)}" else "",
+                level = MonoLevel.Small,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+        SakuListCard {
+            day.transactions.forEachIndexed { index, row ->
+                TransactionRow(row = row, showDivider = index > 0)
             }
         }
     }
@@ -198,7 +302,7 @@ private fun CashflowCard(
                 text = label,
                 level = LabelLevel.Medium,
                 color = colors.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
             )
             SakuTitle(
                 text = amount,
@@ -212,156 +316,60 @@ private fun CashflowCard(
 }
 
 @Composable
-private fun SpendVelocityCard() {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    SakuCard(variant = SakuCardVariant.Action) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SakuLabel(
-                    text = "Daily spend velocity",
-                    level = LabelLevel.Medium,
-                    color = colors.onSurfaceVariant,
-                )
-                SakuMono(
-                    text = "Avg \$${dailySpend.averageSpend()}/day",
-                    level = MonoLevel.Small,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            SakuBarChart(
-                data = dailySpend,
-                highlightIndex = dailySpend.lastIndex - 1,
-            )
-        }
-    }
-}
-
-@Composable
-private fun SpendTrendCard() {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    SakuCard(variant = SakuCardVariant.Action) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SakuTitle(text = "6-month spend trend", level = TitleLevel.Medium)
-                SakuMono(
-                    text = "-8.2% Jul–Dec",
-                    level = MonoLevel.Small,
-                    color = SakuTheme.semantic.positive,
-                )
-            }
-            SakuLineChart(data = monthlySpend)
-        }
-    }
-}
-
-@Composable
-private fun CategoryBreakdownCard() {
-    val colors = SakuTheme.colors
-    val semantic = SakuTheme.semantic
-    val spacing = SakuTheme.spacing
-
-    val slices = remember(colors, semantic) {
-        listOf(
-            SakuChartSlice("Groceries", 42f, colors.primaryContainer),
-            SakuChartSlice("Dining", 30f, colors.primary),
-            SakuChartSlice("Transport", 18f, semantic.success),
-            SakuChartSlice("Subscriptions", 10f, semantic.warning),
-        )
-    }
-    val legend = remember(slices) {
-        slices.map { slice ->
-            SakuChartLegendItem(
-                label = slice.label,
-                value = "${slice.value.toInt()}%",
-                color = slice.color,
-            )
-        }
-    }
-
-    SakuCard(variant = SakuCardVariant.Action) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SakuTitle(text = "Category breakdown", level = TitleLevel.Medium)
-                SakuMono(
-                    text = "${slices.size} pockets",
-                    level = MonoLevel.Small,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SakuDonutChart(
-                    slices = slices,
-                    diameter = 120.dp,
-                    ringThickness = 16.dp,
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        SakuMono(text = "\$2.2k", level = MonoLevel.Medium)
-                        SakuLabel(
-                            text = "Total",
-                            level = LabelLevel.Small,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
-                }
-                SakuChartLegend(
-                    items = legend,
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun TransactionRow(
-    row: TxRow,
+    row: Transaction,
     showDivider: Boolean,
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
-    val amountColor = when (row.type) {
-        TxType.Expense -> colors.onSurface
-        TxType.Income -> semantic.positive
-        TxType.Transfer -> colors.primary
+    val amountColor = when (row.kind) {
+        TransactionKind.Expense -> colors.onSurface
+        TransactionKind.Income -> semantic.positive
+        TransactionKind.Transfer -> colors.primary
     }
-    val iconColor = when (row.type) {
-        TxType.Expense -> colors.onSurfaceVariant
-        TxType.Income -> semantic.positive
-        TxType.Transfer -> colors.primary
+    val iconColor = when (row.kind) {
+        TransactionKind.Expense -> colors.onSurfaceVariant
+        TransactionKind.Income -> semantic.positive
+        TransactionKind.Transfer -> colors.primary
     }
 
     SakuListRow(
-        title = row.title,
-        subtitle = row.subtitle,
-        icon = row.icon,
+        title = row.merchant,
+        subtitle = "${row.pocket} · ${row.time}",
+        icon = row.pocket.icon(),
         showDivider = showDivider,
         iconContentColor = iconColor,
         trailing = {
             SakuMono(
-                text = row.amount,
+                text = signed(row),
                 level = MonoLevel.Medium,
                 color = amountColor,
                 maxLines = 1,
             )
         },
     )
+}
+
+private fun signed(row: Transaction): String = when {
+    row.amountCents > 0 -> "+${formatUsd(row.amountCents)}"
+    else -> "-${formatUsd(-row.amountCents)}"
+}
+
+/** Four buckets is as much shape as a 34dp cell can carry. */
+private fun intensity(spend: Int, hottest: Int): SakuCalendarIntensity = when {
+    spend <= 0 || hottest <= 0 -> SakuCalendarIntensity.None
+    spend <= hottest / 3 -> SakuCalendarIntensity.Low
+    spend <= hottest * 2 / 3 -> SakuCalendarIntensity.Medium
+    else -> SakuCalendarIntensity.High
+}
+
+private fun String.icon(): ImageVector = when (this) {
+    "Groceries" -> SakuIcons.ShoppingBag
+    "Dining" -> SakuIcons.Restaurant
+    "Transport" -> SakuIcons.LocalGasStation
+    "Subs" -> SakuIcons.SmartToy
+    "Income" -> SakuIcons.SouthWest
+    else -> SakuIcons.SwapHoriz
 }
 
 private enum class TxFilter(val label: String) {
@@ -371,117 +379,25 @@ private enum class TxFilter(val label: String) {
     Transfer("Transfers"),
 }
 
-private enum class TxType { Expense, Income, Transfer }
-
-private data class TxRow(
-    val title: String,
-    val subtitle: String,
-    val amount: String,
-    val type: TxType,
-    val icon: ImageVector,
-)
-
-private data class TxGroup(val heading: String, val rows: List<TxRow>)
-
-private val sampleGroups = listOf(
-    TxGroup(
-        heading = "Today · Dec 7",
-        rows = listOf(
-            TxRow(
-                title = "Blue Bottle Coffee",
-                subtitle = "Daily spend · 08:15",
-                amount = "-\$6.75",
-                type = TxType.Expense,
-                icon = SakuIcons.LocalCafe,
-            ),
-            TxRow(
-                title = "S&P 500 Auto-Invest",
-                subtitle = "Pocket transfer · 06:00",
-                amount = "\$400.00",
-                type = TxType.Transfer,
-                icon = SakuIcons.SwapHoriz,
-            ),
-        ),
-    ),
-    TxGroup(
-        heading = "Yesterday · Dec 6",
-        rows = listOf(
-            TxRow(
-                title = "Whole Foods Market",
-                subtitle = "Groceries · 18:40",
-                amount = "-\$84.20",
-                type = TxType.Expense,
-                icon = SakuIcons.ShoppingBag,
-            ),
-            TxRow(
-                title = "Stripe Payroll",
-                subtitle = "Income · 09:00",
-                amount = "+\$5,400.00",
-                type = TxType.Income,
-                icon = SakuIcons.SouthWest,
-            ),
-        ),
-    ),
-    TxGroup(
-        heading = "Dec 5",
-        rows = listOf(
-            TxRow(
-                title = "AI Research Pro",
-                subtitle = "Subscriptions · 14:12",
-                amount = "-\$20.00",
-                type = TxType.Expense,
-                icon = SakuIcons.SmartToy,
-            ),
-            TxRow(
-                title = "Shell Station",
-                subtitle = "Transport · 11:05",
-                amount = "-\$46.10",
-                type = TxType.Expense,
-                icon = SakuIcons.LocalGasStation,
-            ),
-        ),
-    ),
-)
-
-private fun List<TxGroup>.forFilters(query: String, filter: TxFilter): List<TxGroup> {
+/** The visible rows: the calendar's period, narrowed by the chips and the search field. */
+private fun List<DaySpend>.filtered(query: String, filter: TxFilter): List<DaySpend> {
     val needle = query.trim()
-    val matchesType = { row: TxRow ->
+    val matchesType = { row: Transaction ->
         when (filter) {
             TxFilter.All -> true
-            TxFilter.Expense -> row.type == TxType.Expense
-            TxFilter.Income -> row.type == TxType.Income
-            TxFilter.Transfer -> row.type == TxType.Transfer
+            TxFilter.Expense -> row.kind == TransactionKind.Expense
+            TxFilter.Income -> row.kind == TransactionKind.Income
+            TxFilter.Transfer -> row.kind == TransactionKind.Transfer
         }
     }
-    val matchesQuery = { row: TxRow ->
+    val matchesQuery = { row: Transaction ->
         needle.isEmpty() ||
-            row.title.contains(needle, ignoreCase = true) ||
-            row.subtitle.contains(needle, ignoreCase = true)
+            row.merchant.contains(needle, ignoreCase = true) ||
+            row.pocket.contains(needle, ignoreCase = true) ||
+            row.note.contains(needle, ignoreCase = true)
     }
-    return mapNotNull { group ->
-        val rows = group.rows.filter { matchesType(it) && matchesQuery(it) }
-        if (rows.isEmpty()) null else group.copy(rows = rows)
+    return mapNotNull { day ->
+        val rows = day.transactions.filter { matchesType(it) && matchesQuery(it) }
+        if (rows.isEmpty()) null else day.copy(transactions = rows)
     }
 }
-
-private val dailySpend = listOf(
-    SakuChartDatum("M", 40f),
-    SakuChartDatum("T", 56f),
-    SakuChartDatum("W", 32f),
-    SakuChartDatum("T", 64f),
-    SakuChartDatum("F", 48f),
-    SakuChartDatum("S", 80f),
-    SakuChartDatum("S", 24f),
-)
-
-private val monthlySpend = listOf(
-    SakuChartDatum("Jul", 2290f),
-    SakuChartDatum("Aug", 2180f),
-    SakuChartDatum("Sep", 2420f),
-    SakuChartDatum("Oct", 2050f),
-    SakuChartDatum("Nov", 2180f),
-    SakuChartDatum("Dec", 2210f),
-)
-
-private fun List<SakuChartDatum>.averageSpend(): Int =
-    if (isEmpty()) 0 else (sumOf { it.value.toDouble() } / size).toInt()

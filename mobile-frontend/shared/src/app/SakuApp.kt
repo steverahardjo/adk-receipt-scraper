@@ -44,8 +44,11 @@ import sjrah.saku.feature.budgets.BudgetsScreen
 import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
+import sjrah.saku.domain.CalendarDay
+import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.newInbox
+import sjrah.saku.domain.sampleToday
 import sjrah.saku.feature.onboarding.OnboardingScreen
 import sjrah.saku.feature.settings.DaemonAppsScreen
 import sjrah.saku.feature.settings.SettingsScreen
@@ -69,12 +72,18 @@ fun SakuApp(
     appearance: SakuThemeMode = SakuThemeMode.System,
     openHomeDetail: Boolean = false,
     homeHeroPage: Int = 0,
+    openExpensesRange: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
 
     SakuTheme(darkTheme = appearanceState.isDark) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
-            SakuAppContent(modifier, openHomeDetail = openHomeDetail, homeHeroPage = homeHeroPage)
+            SakuAppContent(
+                modifier,
+                openHomeDetail = openHomeDetail,
+                homeHeroPage = homeHeroPage,
+                openExpensesRange = openExpensesRange,
+            )
         }
     }
 }
@@ -85,6 +94,7 @@ private fun SakuAppContent(
     modifier: Modifier = Modifier,
     openHomeDetail: Boolean = false,
     homeHeroPage: Int = 0,
+    openExpensesRange: Boolean = false,
 ) {
     val navigator = rememberSakuNavigator()
     val toastState = rememberSakuToastState()
@@ -109,6 +119,7 @@ private fun SakuAppContent(
                     toastState,
                     openHomeDetail = openHomeDetail,
                     homeHeroPage = homeHeroPage,
+                    openExpensesRange = openExpensesRange,
                 )
 
                 SakuToastHost(
@@ -127,6 +138,7 @@ private fun SakuDestination(
     toastState: SakuToastState,
     openHomeDetail: Boolean = false,
     homeHeroPage: Int = 0,
+    openExpensesRange: Boolean = false,
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
@@ -166,6 +178,7 @@ private fun SakuDestination(
                 navigator = navigator,
                 openHomeDetail = openHomeDetail,
                 homeHeroPage = homeHeroPage,
+                openExpensesRange = openExpensesRange,
                 onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
             )
 
@@ -213,6 +226,7 @@ private fun TabbedDestination(
     onOpenBudgets: () -> Unit,
     openHomeDetail: Boolean = false,
     homeHeroPage: Int = 0,
+    openExpensesRange: Boolean = false,
 ) {
     val spacing = SakuTheme.spacing
     // The shell owns the chrome state so the nav bar it draws and the header each screen draws
@@ -235,7 +249,13 @@ private fun TabbedDestination(
                 )
 
                 SakuTab.Funds -> FundsScreen()
-                SakuTab.Expenses -> ExpensesScreen()
+                SakuTab.Expenses -> ExpensesScreen(
+                    initialSelection = if (openExpensesRange) {
+                        PeriodSelection.Range.of(CalendarDay(2026, 12, 7), CalendarDay(2026, 12, 12))
+                    } else {
+                        PeriodSelection.Day(sampleToday)
+                    },
+                )
                 SakuTab.AiPlanner -> AiPlannerScreen()
             }
 
@@ -269,6 +289,7 @@ fun SakuPreviewApp(
     initialToast: SakuToastData? = null,
     openHomeDetail: Boolean = false,
     homeHeroPage: Int = 0,
+    openExpensesRange: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -285,6 +306,7 @@ fun SakuPreviewApp(
                         toastState,
                         openHomeDetail = openHomeDetail,
                         homeHeroPage = homeHeroPage,
+                        openExpensesRange = openExpensesRange,
                     )
                     SakuToastHost(
                         state = toastState,

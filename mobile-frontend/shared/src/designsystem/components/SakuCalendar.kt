@@ -215,11 +215,13 @@ private fun DayCell(
     val spacing = SakuTheme.spacing
     val interaction = remember { MutableInteractionSource() }
 
+    // Neutral → accent → filled: a low day is a quiet tile, not a faint wash of the accent, because
+    // a 12% indigo on a near-black surface reads as grey and collapses into its neighbour.
     val fill = when {
         isSelected -> colors.primary
         intensity == SakuCalendarIntensity.High -> colors.primaryContainer
-        intensity == SakuCalendarIntensity.Medium -> colors.primary.copy(alpha = 0.24f)
-        intensity == SakuCalendarIntensity.Low -> colors.primary.copy(alpha = 0.12f)
+        intensity == SakuCalendarIntensity.Medium -> colors.primary.copy(alpha = 0.34f)
+        intensity == SakuCalendarIntensity.Low -> colors.surfaceContainerHighest
         else -> Color.Transparent
     }
     val ink = when {

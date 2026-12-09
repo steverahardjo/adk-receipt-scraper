@@ -75,8 +75,22 @@ fun renderScreenshots(outputDir: String) {
         ),
         Capture("add-record-dark", SakuThemeMode.Dark, SakuRoute.AddRecord),
         Capture("add-record-light", SakuThemeMode.Light, SakuRoute.AddRecord),
-        Capture("expenses-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Expenses), height = 1700),
-        Capture("expenses-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Expenses), height = 1700),
+        Capture("expenses-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Expenses), height = 1500),
+        Capture("expenses-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Expenses), height = 1500),
+        Capture(
+            name = "expenses-range-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesRange = true,
+            height = 1500,
+        ),
+        Capture(
+            name = "expenses-range-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesRange = true,
+            height = 1500,
+        ),
         Capture("budgets-dark", SakuThemeMode.Dark, SakuRoute.Budgets, height = 1380),
         Capture("budgets-light", SakuThemeMode.Light, SakuRoute.Budgets, height = 1380),
         Capture("daemon-apps-dark", SakuThemeMode.Dark, SakuRoute.DaemonApps, height = 1240),
@@ -116,6 +130,7 @@ fun renderScreenshots(outputDir: String) {
                 toast = capture.toast,
                 openHomeDetail = capture.openHomeDetail,
                 homeHeroPage = capture.homeHeroPage,
+                openExpensesRange = capture.openExpensesRange,
                 height = capture.height,
             ),
         )
@@ -131,6 +146,7 @@ private data class Capture(
     val toast: SakuToastData? = null,
     val openHomeDetail: Boolean = false,
     val homeHeroPage: Int = 0,
+    val openExpensesRange: Boolean = false,
     val height: Int = 884,
 )
 
@@ -140,6 +156,7 @@ private fun renderRoute(
     toast: SakuToastData? = null,
     openHomeDetail: Boolean = false,
     homeHeroPage: Int = 0,
+    openExpensesRange: Boolean = false,
     height: Int = 884,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
@@ -149,6 +166,7 @@ private fun renderRoute(
             initialToast = toast,
             openHomeDetail = openHomeDetail,
             homeHeroPage = homeHeroPage,
+            openExpensesRange = openExpensesRange,
         )
     }
     try {
