@@ -24,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.LocalSakuAppearance
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
+import sjrah.saku.designsystem.components.LocalSakuChrome
+import sjrah.saku.designsystem.components.SakuChromeEdge
 import sjrah.saku.designsystem.components.SakuNavItem
 import sjrah.saku.designsystem.components.SakuNavigationBar
 import sjrah.saku.designsystem.components.SakuToastData
@@ -33,6 +35,8 @@ import sjrah.saku.designsystem.components.SakuToastProvider
 import sjrah.saku.designsystem.components.SakuToastState
 import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.rememberSakuToastState
+import sjrah.saku.designsystem.components.rememberSakuChromeState
+import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.feature.addrecord.AddRecordScreen
 import sjrah.saku.feature.aiplanner.AiPlannerScreen
 import sjrah.saku.feature.budgets.BudgetsScreen
@@ -181,32 +185,42 @@ private fun TabbedDestination(
     openHomeDetail: Boolean = false,
 ) {
     val spacing = SakuTheme.spacing
+    // The shell owns the chrome state so the nav bar it draws and the header each screen draws
+    // collapse together; screens reach it through LocalSakuChrome.
+    val chrome = rememberSakuChromeState()
+    // A tab switch is a fresh page: it should never open with the chrome already retracted.
+    LaunchedEffect(tab) { chrome.expand() }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        when (tab) {
-            SakuTab.Home -> HomeScreen(
-                onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
-                onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
-                onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
-                onOpenBudgets = onOpenBudgets,
-                openFirstDetail = openHomeDetail,
+    CompositionLocalProvider(LocalSakuChrome provides chrome) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            when (tab) {
+                SakuTab.Home -> HomeScreen(
+                    onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
+                    onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
+                    onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
+                    onOpenBudgets = onOpenBudgets,
+                    openFirstDetail = openHomeDetail,
+                )
+
+                SakuTab.Funds -> FundsScreen()
+                SakuTab.Expenses -> ExpensesScreen()
+                SakuTab.AiPlanner -> AiPlannerScreen()
+            }
+
+            // Floating pill nav: sits over the scrolling content, matching the mockups' shadowed
+            // capsule. It rides the same collapse as the header, so a reading scroll gets the full
+            // height of the page back and an upward gesture brings the bar straight back.
+            SakuNavigationBar(
+                items = SakuTab.entries.map { SakuNavItem(label = it.label, icon = it.icon) },
+                selectedIndex = SakuTab.entries.indexOf(tab),
+                onSelect = { index -> onSelectTab(SakuTab.entries[index]) },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
+                    .sakuChrome(chrome, SakuChromeEdge.Bottom),
             )
-
-            SakuTab.Funds -> FundsScreen()
-            SakuTab.Expenses -> ExpensesScreen()
-            SakuTab.AiPlanner -> AiPlannerScreen()
         }
-
-        // Floating pill nav: sits over the scrolling content, matching the mockups' shadowed capsule.
-        SakuNavigationBar(
-            items = SakuTab.entries.map { SakuNavItem(label = it.label, icon = it.icon) },
-            selectedIndex = SakuTab.entries.indexOf(tab),
-            onSelect = { index -> onSelectTab(SakuTab.entries[index]) },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
-        )
     }
 }
 

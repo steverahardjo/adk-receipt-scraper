@@ -51,12 +51,16 @@ import sjrah.saku.designsystem.components.SakuChatRole
 import sjrah.saku.designsystem.components.SakuChatStat
 import sjrah.saku.designsystem.components.SakuChatStatGrid
 import sjrah.saku.designsystem.components.SakuChip
+import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuHeaderAction
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuLogo
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuText
+import sjrah.saku.designsystem.components.rememberSakuChrome
+import sjrah.saku.designsystem.components.sakuChrome
 
 /**
  * Saku AI (design: `design/screens/ai_financial_planner_chat`).
@@ -70,12 +74,14 @@ import sjrah.saku.designsystem.components.SakuText
 fun AiPlannerScreen(modifier: Modifier = Modifier) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val chrome = rememberSakuChrome()
 
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(SampleThread) } }
     var draft by remember { mutableStateOf("") }
     val attachments = remember { mutableStateListOf<SakuChatAttachment>() }
     var nextAttachmentId by remember { mutableStateOf(1L) }
     val listState = rememberLazyListState()
+    SakuChromeScrollDriver(listState)
     val thumbnail = remember { receiptThumbnail() }
 
     val send: (String) -> Unit = { prompt ->
@@ -98,7 +104,9 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
         SakuFloatingHeader(
             title = "Saku AI",
             subtitle = "Planner & research",
-            modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+            modifier = Modifier
+                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
+                .sakuChrome(chrome, SakuChromeEdge.Top),
             leading = { BrandBadge() },
             actions = {
                 SakuHeaderAction(

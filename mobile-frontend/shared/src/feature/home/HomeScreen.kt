@@ -36,6 +36,8 @@ import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
 import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipVariant
+import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuDeltaBadge
 import sjrah.saku.designsystem.components.SakuDisplay
 import sjrah.saku.designsystem.components.SakuIconButton
@@ -49,6 +51,8 @@ import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.TitleLevel
+import sjrah.saku.designsystem.components.rememberSakuChrome
+import sjrah.saku.designsystem.components.sakuChrome
 
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
@@ -69,6 +73,9 @@ fun HomeScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val chrome = rememberSakuChrome()
+    val scrollState = rememberScrollState()
+    SakuChromeScrollDriver(scrollState)
     var gridView by remember { mutableStateOf(false) }
     var detailSource by remember {
         mutableStateOf(if (openFirstDetail) sampleSources.first() else null)
@@ -83,11 +90,14 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize(),
     ) {
-        // Floating header stays put while the page scrolls.
+        // Floating header rides the shell's chrome state: it slides away as the page scrolls down
+        // and comes back on the way up, rather than covering the pockets it is summarising.
         SakuTopBar(
             title = "Saku",
             subtitle = "Net worth & pockets",
-            modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+            modifier = Modifier
+                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
+                .sakuChrome(chrome, SakuChromeEdge.Top),
             actions = {
                 SakuThemeToggle()
                 SakuIconButton(
@@ -101,7 +111,7 @@ fun HomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState()),
+                .verticalScroll(scrollState),
         ) {
             Column(
                 modifier = Modifier.padding(

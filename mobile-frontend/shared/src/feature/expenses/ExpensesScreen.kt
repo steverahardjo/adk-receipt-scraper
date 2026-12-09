@@ -29,6 +29,8 @@ import sjrah.saku.designsystem.components.SakuCard
 import sjrah.saku.designsystem.components.SakuCardVariant
 import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipVariant
+import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuListCard
@@ -40,6 +42,8 @@ import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.BodyLevel
+import sjrah.saku.designsystem.components.rememberSakuChrome
+import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.designsystem.components.charts.SakuBarChart
 import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.charts.SakuChartLegend
@@ -63,6 +67,9 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val chrome = rememberSakuChrome()
+    val scrollState = rememberScrollState()
+    SakuChromeScrollDriver(scrollState)
 
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(TxFilter.All) }
@@ -72,7 +79,9 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
         SakuTopBar(
             title = "Saku",
             subtitle = "Transactions",
-            modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+            modifier = Modifier
+                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
+                .sakuChrome(chrome, SakuChromeEdge.Top),
             actions = {
                 SakuThemeToggle()
                 SakuIconButton(
@@ -86,7 +95,7 @@ fun ExpensesScreen(modifier: Modifier = Modifier) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
                 .padding(top = spacing.lg, bottom = 72.dp),
             verticalArrangement = Arrangement.spacedBy(spacing.section),
