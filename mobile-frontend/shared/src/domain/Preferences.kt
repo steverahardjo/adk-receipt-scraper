@@ -7,7 +7,19 @@ import androidx.compose.runtime.setValue
 import kotlin.random.Random
 
 /**
- * The preferences the settings screen owns.
+ * Where the automatic FX rates come from, and how often they land.
+ *
+ * Saku converts foreign-currency spending into the base currency; those rates can be fetched on a
+ * schedule or pinned by hand. The source is a preference because a bank-grade rate and a free
+ * reference rate differ enough to move a budget.
+ */
+enum class FxRateSource(val label: String, val cadence: String) {
+    Ecb("European Central Bank", "Daily · 16:00 CET"),
+    OpenExchangeRates("Open Exchange Rates", "Hourly"),
+}
+
+/**
+ * The preferences the settings screen owns, in the four groups the page presents them under.
  *
  * In memory for now: the app has no persistence layer yet, so these hold for the session and are the
  * seam where a real store plugs in. Appearance is deliberately *not* here — it already lives in
@@ -17,26 +29,61 @@ import kotlin.random.Random
 @Stable
 class SakuPreferences(
     inbox: SakuInbox = newInbox(),
-    language: SakuLanguage = SakuLanguage.English,
-    capAlerts: Boolean = true,
-    weeklyDigest: Boolean = true,
-    billReminders: Boolean = false,
-    hideBalances: Boolean = false,
+    // Account & security
     biometricUnlock: Boolean = false,
+    // Automation
+    autoFileStatements: Boolean = true,
+    autoFetchRates: Boolean = true,
+    autoRefreshAssets: Boolean = true,
+    rateSource: FxRateSource = FxRateSource.Ecb,
+    // Preferences
+    language: SakuLanguage = SakuLanguage.English,
+    obfuscateNumbers: Boolean = false,
+    rolloverUnusedCap: Boolean = false,
+    // Notifications
+    billDateAlerts: Boolean = false,
+    budgetAlerts: Boolean = true,
+    dailyReminder: Boolean = false,
+    weeklyCheck: Boolean = true,
 ) {
     /** The user's own provider key, if they have added one. */
     val ai = AiKeyState()
 
-    var language by mutableStateOf(language)
+    /** The lock code; empty until the user turns the PIN on. */
+    val pin = AppPin()
+
+    // Account & security
+
+    var biometricUnlock by mutableStateOf(biometricUnlock)
+
+    // Automation
 
     var inbox by mutableStateOf(inbox)
         private set
 
-    var capAlerts by mutableStateOf(capAlerts)
-    var weeklyDigest by mutableStateOf(weeklyDigest)
-    var billReminders by mutableStateOf(billReminders)
-    var hideBalances by mutableStateOf(hideBalances)
-    var biometricUnlock by mutableStateOf(biometricUnlock)
+    /** Whether documents forwarded to the inbox are filed into pockets without asking. */
+    var autoFileStatements by mutableStateOf(autoFileStatements)
+
+    var autoFetchRates by mutableStateOf(autoFetchRates)
+    var autoRefreshAssets by mutableStateOf(autoRefreshAssets)
+    var rateSource by mutableStateOf(rateSource)
+
+    // Preferences
+
+    var language by mutableStateOf(language)
+
+    /** Masks balances behind dots until the figure is tapped — for over-the-shoulder moments. */
+    var obfuscateNumbers by mutableStateOf(obfuscateNumbers)
+
+    /** Whether a month that ends under its cap should roll the remainder into the next one. */
+    var rolloverUnusedCap by mutableStateOf(rolloverUnusedCap)
+
+    // Notifications
+
+    var billDateAlerts by mutableStateOf(billDateAlerts)
+    var budgetAlerts by mutableStateOf(budgetAlerts)
+    var dailyReminder by mutableStateOf(dailyReminder)
+    var weeklyCheck by mutableStateOf(weeklyCheck)
 
     /**
      * Replaces the forwarding address. The previous one is dropped rather than kept as an alias: a
