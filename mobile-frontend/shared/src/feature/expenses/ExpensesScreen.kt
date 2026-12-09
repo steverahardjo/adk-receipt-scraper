@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +34,11 @@ import sjrah.saku.designsystem.components.SakuChromeEdge
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipVariant
+import sjrah.saku.designsystem.components.SakuMerchantSpend
+import sjrah.saku.designsystem.components.SakuSheet
+import sjrah.saku.designsystem.components.SakuSpendStats
+import sjrah.saku.designsystem.components.charts.SakuChartDatum
+import sjrah.saku.designsystem.components.charts.SakuChartSlice
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuListCard
@@ -56,6 +62,7 @@ import sjrah.saku.domain.TransactionKind
 import sjrah.saku.domain.csvFileName
 import sjrah.saku.domain.transactionsToCsv
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.expenseStats
 import sjrah.saku.domain.sampleLedger
 import sjrah.saku.domain.sampleToday
 
@@ -79,6 +86,8 @@ import sjrah.saku.domain.sampleToday
 fun ExpensesScreen(
     modifier: Modifier = Modifier,
     initialSelection: PeriodSelection = PeriodSelection.Day(sampleToday),
+    /** Opens the stats sheet on first composition — used by the screenshot harness. */
+    openStats: Boolean = false,
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
@@ -94,6 +103,7 @@ fun ExpensesScreen(
     // The day a drag started on; the span grows from it while the finger moves.
     var rangeAnchor by remember { mutableStateOf<CalendarDay?>(null) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
+    var statsOpen by remember { mutableStateOf(openStats) }
 
     val heat = remember(month) { sampleLedger.spentByDay(PeriodSelection.Month(month)) }
     val hottestDay = heat.values.maxOrNull() ?: 0
@@ -104,6 +114,39 @@ fun ExpensesScreen(
     val income = sampleLedger.incomeIn(selection)
     val outflow = sampleLedger.outflowIn(selection)
     val rowCount = days.sumOf { it.count }
+    val stats = remember(selection) { sampleLedger.expenseStats(selection) }
+    // The rail under each merchant is relative to the leader, so a quiet period still shows a
+    // ranking instead of five near-empty bars.
+    val merchantRows = remember(stats) {
+        val leader = stats.merchants.firstOrNull()?.cents ?: 0
+        stats.merchants.take(MerchantRows).map { merchant ->
+            SakuMerchantSpend(
+                name = merchant.merchant,
+                countLabel = "${merchant.count}\u00D7",
+                amountLabel = formatUsd(merchant.cents),
+                share = if (leader > 0) merchant.cents.toFloat() / leader else 0f,
+            )
+        }
+    }
+    val categorySlices = remember(stats, colors, semantic) {
+        val palette = listOf(colors.primaryContainer, colors.primary, semantic.success, semantic.warning)
+        stats.categories.mapIndexed { index, category ->
+            SakuChartSlice(
+                label = category.pocket,
+                value = category.share * 100f,
+                color = palette[index % palette.size],
+            )
+        }
+    }
+
+    // A different period is a different report; leaving the old one open would lie about it.
+    var reportedSelection by remember { mutableStateOf(selection) }
+    LaunchedEffect(selection) {
+        if (selection != reportedSelection) {
+            reportedSelection = selection
+            statsOpen = false
+        }
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
@@ -214,6 +257,13 @@ fun ExpensesScreen(
                             containerColor = colors.surfaceContainerHigh,
                             contentColor = colors.onSurface,
                         )
+                        SakuChip(
+                            text = "Stats",
+                            onClick = { statsOpen = true },
+                            leadingIcon = SakuIcons.ShowChart,
+                            containerColor = colors.primaryContainer,
+                            contentColor = colors.onPrimaryContainer,
+                        )
                     }
                 }
             }
@@ -285,7 +335,30 @@ fun ExpensesScreen(
             }
         }
     }
+
+    if (statsOpen) {
+        SakuSheet(onDismiss = { statsOpen = false }) {
+            SakuSpendStats(
+                periodLabel = selection.label,
+                totalLabel = formatUsd(stats.totalCents),
+                summaryLabel = if (stats.dayCount == 0) {
+                    "no spending"
+                } else {
+                    "${stats.dayCount} days \u00B7 ${formatUsd(stats.averagePerDayCents)}/day"
+                },
+                biggestDayLabel = stats.biggestDay?.let { day ->
+                    "biggest \u00B7 ${day.day.label} \u00B7 ${formatUsd(day.spentCents)}"
+                }.orEmpty(),
+                merchants = merchantRows,
+                slices = categorySlices,
+                rhythm = stats.byWeekday.map { SakuChartDatum(it.label, it.value) },
+            )
+        }
+    }
 }
+
+/** How many ranked merchants fit in a sheet before it becomes a list you scroll past. */
+private const val MerchantRows = 5
 
 /** One day's rows: the day and what it took, then the rows themselves. */
 @Composable

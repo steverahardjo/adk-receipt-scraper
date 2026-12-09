@@ -78,6 +78,9 @@ fun SakuSheet(
         properties = PopupProperties(focusable = true, dismissOnClickOutside = true, dismissOnBackPress = true),
     ) {
         Box(
+            // The popup's content is a full-size box, so the sheet has to be told to sit at the
+            // bottom edge of it — a box aligns its children top-start by default.
+            contentAlignment = Alignment.BottomCenter,
             modifier = Modifier
                 .fillMaxSize()
                 .onSizeChanged { hostHeight = it.height },

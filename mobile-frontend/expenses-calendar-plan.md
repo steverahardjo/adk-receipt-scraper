@@ -1,6 +1,7 @@
 # Calendar-first Expenses + spend stats — implementation plan
 
-Status: planned, not started.
+Status: shipped. The date primitives landed first (commit 2's content), because a transaction
+cannot carry a date before dates exist; everything else shipped in the order below.
 Scope: `shared/src/domain/Transaction.kt`, `shared/src/domain/Period.kt`, `shared/src/domain/ExpenseStats.kt`,
 `shared/src/domain/Csv.kt` (new), `shared/src/feature/expenses`, `shared/src/designsystem/components`
 (`SakuCalendar.kt`, `SakuSheet.kt`, `SakuSpendStats.kt`), `shared/src@jvm|android|ios/Export.*.kt`,

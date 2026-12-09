@@ -91,6 +91,22 @@ fun renderScreenshots(outputDir: String) {
             openExpensesRange = true,
             height = 1500,
         ),
+        Capture(
+            name = "expenses-stats-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesRange = true,
+            openExpensesStats = true,
+            height = 1500,
+        ),
+        Capture(
+            name = "expenses-stats-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesRange = true,
+            openExpensesStats = true,
+            height = 1500,
+        ),
         Capture("budgets-dark", SakuThemeMode.Dark, SakuRoute.Budgets, height = 1380),
         Capture("budgets-light", SakuThemeMode.Light, SakuRoute.Budgets, height = 1380),
         Capture("daemon-apps-dark", SakuThemeMode.Dark, SakuRoute.DaemonApps, height = 1240),
@@ -131,6 +147,7 @@ fun renderScreenshots(outputDir: String) {
                 openHomeDetail = capture.openHomeDetail,
                 homeHeroPage = capture.homeHeroPage,
                 openExpensesRange = capture.openExpensesRange,
+                openExpensesStats = capture.openExpensesStats,
                 height = capture.height,
             ),
         )
@@ -147,6 +164,7 @@ private data class Capture(
     val openHomeDetail: Boolean = false,
     val homeHeroPage: Int = 0,
     val openExpensesRange: Boolean = false,
+    val openExpensesStats: Boolean = false,
     val height: Int = 884,
 )
 
@@ -157,6 +175,7 @@ private fun renderRoute(
     openHomeDetail: Boolean = false,
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
+    openExpensesStats: Boolean = false,
     height: Int = 884,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
@@ -167,6 +186,7 @@ private fun renderRoute(
             openHomeDetail = openHomeDetail,
             homeHeroPage = homeHeroPage,
             openExpensesRange = openExpensesRange,
+            openExpensesStats = openExpensesStats,
         )
     }
     try {
