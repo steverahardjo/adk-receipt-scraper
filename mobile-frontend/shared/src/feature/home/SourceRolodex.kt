@@ -11,6 +11,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,8 +42,6 @@ import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuHeadline
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuCardFace
@@ -314,41 +313,34 @@ fun SourceRolodex(
                     source = sources[current],
                     position = current + 1,
                     total = sources.size,
+                    // Tap the card to bring the next pocket forward; hold it to open the detail.
+                    onAdvance = { index = (current + 1) % sources.size },
                     onLongPress = { onSourceLongPress(sources[current]) },
                 )
             }
         }
 
+        // The position dots double as the way back: tapping one jumps to that pocket.
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SakuChip(
-                text = "Prev source",
-                onClick = { index = (index - 1 + sources.size) % sources.size },
-                leadingIcon = SakuIcons.ChevronLeft,
-                contentColor = colors.onSurface,
-            )
-
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                sources.indices.forEach { dot ->
+            sources.indices.forEach { dot ->
+                Box(
+                    modifier = Modifier
+                        .clip(SakuShapes.pill)
+                        .clickable { index = dot }
+                        .padding(horizontal = spacing.xs, vertical = spacing.xs),
+                ) {
                     Box(
                         modifier = Modifier
-                            .size(8.dp)
+                            .size(width = if (dot == index) 18.dp else 8.dp, height = 8.dp)
                             .clip(SakuShapes.pill)
                             .background(if (dot == index) colors.primary else colors.outlineVariant),
                     )
                 }
             }
-
-            SakuChip(
-                text = "Next source",
-                onClick = { index = (index + 1) % sources.size },
-                trailingIcon = SakuIcons.ChevronRight,
-                containerColor = colors.primaryContainer,
-                contentColor = colors.onPrimaryContainer,
-            )
         }
     }
 }
@@ -385,6 +377,7 @@ private fun SourceCard(
     source: SakuSource,
     position: Int,
     total: Int,
+    onAdvance: () -> Unit,
     onLongPress: () -> Unit,
 ) {
     val colors = SakuTheme.colors
@@ -395,8 +388,8 @@ private fun SourceCard(
             .fillMaxWidth()
             .clip(SakuShapes.lg)
             .background(colors.surfaceContainer)
-            // Hold the card to open the pocket's detail overlay.
-            .combinedClickable(onClick = {}, onLongClick = onLongPress)
+            // Tap anywhere on the pocket to bring the next one forward; hold for its detail.
+            .combinedClickable(onClick = onAdvance, onLongClick = onLongPress)
             .padding(spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
