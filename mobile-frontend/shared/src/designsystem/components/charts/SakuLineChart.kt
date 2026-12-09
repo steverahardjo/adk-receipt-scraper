@@ -1,6 +1,9 @@
 package sjrah.saku.designsystem.components.charts
 
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
@@ -10,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -35,7 +39,11 @@ import com.patrykandpatrick.vico.compose.common.Fill
 import com.patrykandpatrick.vico.compose.common.Insets
 import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
+import kotlin.math.roundToInt
 import sjrah.saku.designsystem.SakuTheme
+
+/** Horizontal breathing room between the plot and the chart edges; the scrub mapping shares it. */
+private val PlotInset = 6.dp
 
 /**
  * `line-chart` — a trend line over dashed horizontal gridlines.
@@ -44,6 +52,9 @@ import sjrah.saku.designsystem.SakuTheme
  * emphasised final point in the positive (emerald) hue. The vertical axis is label-less — gridlines
  * only — so the line carries the story, and the value range is padded to the data instead of
  * starting at zero, which would flatten the shape.
+ *
+ * Pass [onScrub] to let a finger walk the line instead: the caller moves [highlightIndex] to the
+ * reported index, so the accent point follows the finger and reads as a cursor.
  *
  * ```kotlin
  * SakuLineChart(
@@ -56,6 +67,10 @@ import sjrah.saku.designsystem.SakuTheme
  * @param highlightIndex index of the accent marker, or `null` for uniform markers.
  * @param showGrid draws three dashed horizontal guidelines when true.
  * @param height total chart height including the x-label row.
+ * @param onScrub when set, dragging across the chart reports the index under the finger, and `null`
+ *   once the finger lifts. Move [highlightIndex] to that index and the accent point becomes the scrub
+ *   cursor, so the chart never has to guess the pixel the line passes through. `null` (the default)
+ *   keeps the chart read-only.
  */
 @Composable
 fun SakuLineChart(
@@ -67,6 +82,7 @@ fun SakuLineChart(
     showGrid: Boolean = true,
     height: Dp = 148.dp,
     contentDescription: String? = null,
+    onScrub: ((Int?) -> Unit)? = null,
 ) {
     if (data.isEmpty()) return
 
@@ -170,23 +186,54 @@ fun SakuLineChart(
                 itemPlacer = remember { HorizontalAxis.ItemPlacer.aligned() },
                 valueFormatter = xFormatter,
             ),
-            layerPadding = { CartesianLayerPadding(scalableStart = 6.dp, scalableEnd = 6.dp) },
+            layerPadding = { CartesianLayerPadding(scalableStart = PlotInset, scalableEnd = PlotInset) },
             getXStep = { _, _, _ -> 1.0 },
         )
         val animationSpec = remember(motion) {
             tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
         }
 
-        CartesianChartHost(
-            chart = chart,
-            modelProducer = modelProducer,
+        Box(
             modifier = modifier
                 .fillMaxWidth()
                 .height(height)
                 .semantics(mergeDescendants = true) { this.contentDescription = description },
-            scrollState = rememberVicoScrollState(scrollEnabled = false),
-            animationSpec = animationSpec,
-            initialAnimationSpec = animationSpec,
-        )
+        ) {
+            CartesianChartHost(
+                chart = chart,
+                modelProducer = modelProducer,
+                modifier = Modifier.fillMaxSize(),
+                scrollState = rememberVicoScrollState(scrollEnabled = false),
+                animationSpec = animationSpec,
+                initialAnimationSpec = animationSpec,
+            )
+
+            if (onScrub != null) {
+                // The chart itself does not take touches (scrolling is off), so the scrub layer owns
+                // the horizontal drag and reports which point the finger is nearest to.
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .pointerInput(data, onScrub) {
+                            val insets = PlotInset.toPx()
+                            val span = (size.width - insets * 2).coerceAtLeast(1f)
+                            fun indexAt(x: Float): Int {
+                                val fraction = ((x - insets) / span).coerceIn(0f, 1f)
+                                return (fraction * data.lastIndex).roundToInt()
+                            }
+
+                            detectDragGestures(
+                                onDragStart = { offset -> onScrub(indexAt(offset.x)) },
+                                onDragEnd = { onScrub(null) },
+                                onDragCancel = { onScrub(null) },
+                                onDrag = { change, _ ->
+                                    change.consume()
+                                    onScrub(indexAt(change.position.x))
+                                },
+                            )
+                        },
+                )
+            }
+        }
     }
 }
