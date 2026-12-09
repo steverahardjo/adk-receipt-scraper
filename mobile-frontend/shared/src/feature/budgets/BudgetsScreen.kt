@@ -31,6 +31,8 @@ import sjrah.saku.designsystem.components.SakuCard
 import sjrah.saku.designsystem.components.SakuCardVariant
 import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipVariant
+import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuDeltaBadge
 import sjrah.saku.designsystem.components.SakuDisplay
 import sjrah.saku.designsystem.components.SakuFloatingHeader
@@ -43,6 +45,8 @@ import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
+import sjrah.saku.designsystem.components.rememberSakuChromeState
+import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.designsystem.components.charts.SakuBarChart
 import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.charts.SakuChartLegend
@@ -80,6 +84,10 @@ fun BudgetsScreen(
 
     var period by remember { mutableStateOf(BudgetPeriod.December) }
     var editingCaps by remember { mutableStateOf(false) }
+    // This is a pushed route with no tab bar, so it owns its chrome rather than sharing the shell's.
+    val chrome = rememberSakuChromeState()
+    val scrollState = rememberScrollState()
+    SakuChromeScrollDriver(scrollState, chrome)
     // Cap edits are kept per period, so flipping back to November shows November's caps again.
     val capOverrides = remember { mutableStateMapOf<String, Int>() }
 
@@ -129,7 +137,9 @@ fun BudgetsScreen(
             title = "Saku",
             subtitle = "Budget & spending",
             onBack = onBack,
-            modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+            modifier = Modifier
+                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
+                .sakuChrome(chrome, SakuChromeEdge.Top),
             actions = {
                 SakuThemeToggle()
                 SakuIconButton(
@@ -143,7 +153,7 @@ fun BudgetsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
                 .padding(top = spacing.lg, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.section),
