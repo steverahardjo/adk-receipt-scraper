@@ -33,7 +33,6 @@ ICONS: dict[str, str] = {
     "Home": "home",
     "Wallet": "account_balance_wallet",
     "ReceiptLong": "receipt_long",
-    "ChatBubble": "chat_bubble",
     # header / chrome
     "Notifications": "notifications",
     "Search": "search",
@@ -41,7 +40,6 @@ ICONS: dict[str, str] = {
     "Menu": "menu",
     # actions
     "Add": "add",
-    "AutoAwesome": "auto_awesome",
     "Edit": "edit",
     "Delete": "delete",
     "Send": "send",

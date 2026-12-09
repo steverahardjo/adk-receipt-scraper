@@ -6,6 +6,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
+import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
 
 /** The four primary destinations of the bottom navigation bar. */
@@ -14,7 +15,7 @@ enum class SakuTab(val label: String, val icon: ImageVector) {
     Home("Home", SakuIcons.Home),
     Funds("Funds", SakuIcons.Wallet),
     Expenses("Expenses", SakuIcons.ReceiptLong),
-    AiPlanner("AI Plan", SakuIcons.ChatBubble),
+    AiPlanner("AI Plan", SakuBrandIcons.Gemini),
 }
 
 /** Everything the app can show. Tabs are siblings on one back-stack level. */

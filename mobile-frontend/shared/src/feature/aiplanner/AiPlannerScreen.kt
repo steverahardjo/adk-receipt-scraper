@@ -35,6 +35,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuPalette
 import sjrah.saku.designsystem.SakuShapes
@@ -56,7 +57,6 @@ import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuHeaderAction
 import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuLogo
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.rememberSakuChrome
@@ -130,7 +130,7 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = SakuIcons.AutoAwesome,
+                    imageVector = SakuBrandIcons.Gemini,
                     contentDescription = null,
                     tint = colors.primary,
                     modifier = Modifier.size(18.dp),
@@ -267,7 +267,7 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
     }
 }
 
-/** The brand badge that opens the header: the mark in a soft circle. */
+/** The badge that opens the header: the Gemini mark in a soft circle. */
 @Composable
 private fun BrandBadge(size: androidx.compose.ui.unit.Dp = 36.dp) {
     Box(
@@ -277,7 +277,12 @@ private fun BrandBadge(size: androidx.compose.ui.unit.Dp = 36.dp) {
             .background(SakuTheme.colors.surfaceContainerLowest),
         contentAlignment = Alignment.Center,
     ) {
-        SakuLogo(size = size * 0.62f)
+        Icon(
+            imageVector = SakuBrandIcons.Gemini,
+            contentDescription = "Saku AI",
+            tint = SakuTheme.colors.primary,
+            modifier = Modifier.size(size * 0.56f),
+        )
     }
 }
 
@@ -355,7 +360,7 @@ private data class ChatAction(val label: String, val prompt: String, val primary
 private data class Prompt(val label: String, val prompt: String, val icon: androidx.compose.ui.graphics.vector.ImageVector? = null)
 
 private val SuggestedPrompts = listOf(
-    Prompt("Simulate runway", "Simulate 12-month burn rate", SakuIcons.AutoAwesome),
+    Prompt("Simulate runway", "Simulate 12-month burn rate", SakuBrandIcons.Gemini),
     Prompt("Audit wallet fees", "Audit GoPay & Bank Jago fees"),
 )
 

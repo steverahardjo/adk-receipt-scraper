@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
@@ -192,7 +193,7 @@ fun HomeScreen(
                         text = "Ask Saku AI",
                         onClick = onAskSakuAi,
                         variant = SakuButtonVariant.Tonal,
-                        icon = SakuIcons.AutoAwesome,
+                        icon = SakuBrandIcons.Gemini,
                         modifier = Modifier.weight(1f),
                     )
                 }

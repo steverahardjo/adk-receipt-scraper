@@ -25,6 +25,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Icon
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
@@ -108,7 +109,7 @@ fun OnboardingScreen(
                 badge = "AI chat",
                 description = "Start in Saku AI to map your pockets, monthly budget and linked " +
                     "accounts conversationally.",
-                icon = SakuIcons.AutoAwesome,
+                icon = SakuBrandIcons.Gemini,
                 selected = agenticSelected,
                 onClick = { agenticSelected = true },
             )
@@ -126,7 +127,7 @@ fun OnboardingScreen(
         SakuButton(
             text = if (agenticSelected) "Continue to Saku AI chat" else "Go to my workspace",
             onClick = { onFinish(agenticSelected) },
-            icon = if (agenticSelected) SakuIcons.AutoAwesome else SakuIcons.ArrowForward,
+            icon = if (agenticSelected) SakuBrandIcons.Gemini else SakuIcons.ArrowForward,
             modifier = Modifier.fillMaxWidth(),
         )
     }

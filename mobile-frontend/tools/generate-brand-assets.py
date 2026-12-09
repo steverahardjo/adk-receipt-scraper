@@ -9,7 +9,7 @@ on individual shapes. Filters, gradients, text and nested transforms would need 
 
 Outputs:
     shared/src/designsystem/SakuLogoMark.kt      the mark + backdrop watermark, per theme
-    shared/src/designsystem/SakuBrandIcons.kt    sign-in provider marks
+    shared/src/designsystem/SakuBrandIcons.kt    sign-in providers and the Saku AI mark
 
 Usage:
     python3 tools/generate-brand-assets.py
@@ -35,6 +35,10 @@ LOGO_SOURCES: dict[str, tuple[Path, str]] = {
 BRAND_SOURCES: dict[str, tuple[Path, str]] = {
     "GitHub": ("design/brand/provider-github.svg", "GitHub sign-in mark"),
     "Google": ("design/brand/provider-google.svg", "Google sign-in mark (brand colours)"),
+    "Gemini": (
+        "design/brand/provider-gemini.svg",
+        "Gemini mark for Saku AI — monochrome, so `Icon(tint = ...)` can colour it",
+    ),
 }
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
@@ -227,7 +231,10 @@ def write_brand_icons() -> None:
         "import androidx.compose.ui.graphics.vector.addPathNodes",
         "import androidx.compose.ui.unit.dp",
         "",
-        "/** Sign-in provider marks. Multi-colour marks keep their brand fills (do not tint them). */",
+        "/**",
+        " * Provider and AI marks. Multi-colour marks keep their brand fills (do not tint them);",
+        " * monochrome marks are drawn through `Icon(tint = ...)`.",
+        " */",
         "object SakuBrandIcons {",
     ]
     for name, (path, doc) in BRAND_SOURCES.items():

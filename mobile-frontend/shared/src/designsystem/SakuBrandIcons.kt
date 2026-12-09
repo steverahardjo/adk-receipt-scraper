@@ -8,7 +8,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
-/** Sign-in provider marks. Multi-colour marks keep their brand fills (do not tint them). */
+/**
+ * Provider and AI marks. Multi-colour marks keep their brand fills (do not tint them);
+ * monochrome marks are drawn through `Icon(tint = ...)`.
+ */
 object SakuBrandIcons {
     /** GitHub sign-in mark — `/home/holyknight101/Documents/Projects/Personal/cofferage/mobile-frontend/design/brand/provider-github.svg` */
     val GitHub: ImageVector by lazy {
@@ -51,6 +54,23 @@ object SakuBrandIcons {
             builder.addPath(
                 pathData = addPathNodes("M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.73-2.9c-1.08.72-2.45 1.15-4.2 1.15-3.24 0-5.99-2.19-6.97-5.14L1.48 17.5C3.41 21.35 7.39 24 12 24z"),
                 fill = SolidColor(Color(0xFF34A853)),
+            )
+            builder.build()
+        }
+    }
+
+    /** Gemini mark for Saku AI — monochrome, so `Icon(tint = ...)` can colour it — `/home/holyknight101/Documents/Projects/Personal/cofferage/mobile-frontend/design/brand/provider-gemini.svg` */
+    val Gemini: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "SakuBrandIcons.Gemini",
+            defaultWidth = 48.dp,
+            defaultHeight = 48.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).let { builder ->
+            builder.addPath(
+                pathData = addPathNodes("M11.04 19.32Q12 21.51 12 24q0-2.49.93-4.68.96-2.19 2.58-3.81t3.81-2.55Q21.51 12 24 12q-2.49 0-4.68-.93a12.3 12.3 0 0 1-3.81-2.58 12.3 12.3 0 0 1-2.58-3.81Q12 2.49 12 0q0 2.49-.96 4.68-.93 2.19-2.55 3.81a12.3 12.3 0 0 1-3.81 2.58Q2.49 12 0 12q2.49 0 4.68.96 2.19.93 3.81 2.55t2.55 3.81"),
+                fill = SolidColor(Color.Black),
             )
             builder.build()
         }
