@@ -46,12 +46,15 @@ import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
+import sjrah.saku.saveExport
 import sjrah.saku.domain.CalendarDay
 import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.DaySpend
 import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.Transaction
 import sjrah.saku.domain.TransactionKind
+import sjrah.saku.domain.csvFileName
+import sjrah.saku.domain.transactionsToCsv
 import sjrah.saku.domain.formatUsd
 import sjrah.saku.domain.sampleLedger
 import sjrah.saku.domain.sampleToday
@@ -90,6 +93,7 @@ fun ExpensesScreen(
     var filter by remember { mutableStateOf(TxFilter.All) }
     // The day a drag started on; the span grows from it while the finger moves.
     var rangeAnchor by remember { mutableStateOf<CalendarDay?>(null) }
+    var exportMessage by remember { mutableStateOf<String?>(null) }
 
     val heat = remember(month) { sampleLedger.spentByDay(PeriodSelection.Month(month)) }
     val hottestDay = heat.values.maxOrNull() ?: 0
@@ -227,6 +231,36 @@ fun ExpensesScreen(
                     amountColor = colors.onSurface,
                     modifier = Modifier.weight(1f),
                 )
+            }
+
+            if (days.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                    SakuChip(
+                        text = "Download CSV · $rowCount rows",
+                        onClick = {
+                            // What is on screen, not the whole month: a filtered export is the one
+                            // people regret.
+                            val name = csvFileName(selection)
+                            val visible = days.flatMap { it.transactions }
+                            exportMessage = if (saveExport(name, transactionsToCsv(visible))) {
+                                "Saved $name"
+                            } else {
+                                "Could not save the file on this device"
+                            }
+                        },
+                        leadingIcon = SakuIcons.Description,
+                        containerColor = colors.surfaceContainerHigh,
+                        contentColor = colors.onSurface,
+                    )
+                    exportMessage?.let { message ->
+                        SakuMono(
+                            text = message,
+                            level = MonoLevel.Small,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 2,
+                        )
+                    }
+                }
             }
 
             if (days.isEmpty()) {
