@@ -36,6 +36,9 @@ class SakuPreferences(
     autoFetchRates: Boolean = true,
     autoRefreshAssets: Boolean = true,
     rateSource: FxRateSource = FxRateSource.Ecb,
+    notificationDaemon: Boolean = false,
+    notificationAccessGranted: Boolean = false,
+    watchedApps: Set<String> = defaultWatchedAppIds,
     // Preferences
     language: SakuLanguage = SakuLanguage.English,
     obfuscateNumbers: Boolean = false,
@@ -67,6 +70,31 @@ class SakuPreferences(
     var autoFetchRates by mutableStateOf(autoFetchRates)
     var autoRefreshAssets by mutableStateOf(autoRefreshAssets)
     var rateSource by mutableStateOf(rateSource)
+
+    /**
+     * Whether the mobile daemon reads the payment notifications the listed apps post.
+     *
+     * Off until asked for: it is the one automation that looks at another app's screens.
+     */
+    var notificationDaemon by mutableStateOf(notificationDaemon)
+
+    /**
+     * Whether Android has been told to hand Saku the notifications. The daemon reads nothing without
+     * it, so the card offers it as the first step rather than a footnote.
+     */
+    var notificationAccessGranted by mutableStateOf(notificationAccessGranted)
+
+    /** The ids of the apps the daemon may read; see [sampleWatchedApps]. */
+    var watchedApps by mutableStateOf(watchedApps)
+        private set
+
+    /**
+     * Turns one app on or off in the watch list. Switching the last app off leaves the list empty
+     * rather than resetting it: the user emptied it on purpose.
+     */
+    fun setWatchedApp(id: String, watched: Boolean) {
+        watchedApps = if (watched) watchedApps + id else watchedApps - id
+    }
 
     // Preferences
 
