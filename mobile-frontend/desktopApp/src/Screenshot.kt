@@ -55,8 +55,8 @@ fun renderScreenshots(outputDir: String) {
         Capture("expenses-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Expenses), height = 1700),
         Capture("budgets-dark", SakuThemeMode.Dark, SakuRoute.Budgets, height = 1380),
         Capture("budgets-light", SakuThemeMode.Light, SakuRoute.Budgets, height = 1380),
-        Capture("settings-dark", SakuThemeMode.Dark, SakuRoute.Settings, height = 2400),
-        Capture("settings-light", SakuThemeMode.Light, SakuRoute.Settings, height = 2400),
+        Capture("settings-dark", SakuThemeMode.Dark, SakuRoute.Settings, height = 3500),
+        Capture("settings-light", SakuThemeMode.Light, SakuRoute.Settings, height = 3500),
         Capture(
             name = "toast-dark",
             mode = SakuThemeMode.Dark,

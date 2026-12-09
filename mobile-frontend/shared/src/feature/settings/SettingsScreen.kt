@@ -4,12 +4,14 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -20,8 +22,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -57,6 +62,8 @@ import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.designsystem.icon
 import sjrah.saku.domain.AiKeyStatus
 import sjrah.saku.domain.AiProvider
+import sjrah.saku.domain.AppPin
+import sjrah.saku.domain.AppPinLength
 import sjrah.saku.domain.MinApiKeyLength
 import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.domain.SakuPreferences
@@ -66,10 +73,18 @@ import sjrah.saku.domain.SampleUser
 /**
  * Profile & settings (design: `design/screens/settings_profile`).
  *
+ * One scrolling page under four section headers, so a switch sits next to the switches it belongs
+ * with instead of in one undifferentiated list:
+ *
+ *  - **Account & security** — who is signed in, the app PIN, biometrics, sign-out.
+ *  - **Automation** — the statement parser, Saku AI, and the automatic pricing it reads from.
+ *  - **Preferences** — appearance, language, foreign exchange, obfuscated amounts, budgeting.
+ *  - **Notifications** — the four things Saku is allowed to interrupt you about.
+ *
  * Everything here writes into the shell-owned [SakuPreferences] (and the ambient appearance state
  * for the theme), so flipping a switch or connecting a key takes effect immediately and survives
- * navigating away and back. The page is a pushed route with no tab bar, so it owns its chrome
- * state like Budgets does.
+ * navigating away and back. The page is a pushed route with no tab bar, so it owns its chrome state
+ * like Budgets does.
  */
 @Composable
 fun SettingsScreen(
@@ -117,32 +132,787 @@ fun SettingsScreen(
         ) {
             ProfileCard(user)
 
-            AppearanceSection()
+            AccountSecuritySection(preferences, user, onSignOut)
 
-            LanguageSection(preferences)
+            AutomationSection(preferences)
 
-            InboxSection(preferences)
-
-            AiSection(preferences)
-
-            BudgetsSection(onOpenBudgets)
+            PreferencesSection(preferences, onOpenBudgets)
 
             NotificationsSection(preferences)
 
-            PrivacySection(preferences)
-
             AboutSection()
+        }
+    }
+}
 
+// region Account & security
+
+/** The PIN prompt currently open under the security card. */
+private enum class PinPrompt {
+    /** No code yet — set the first one. */
+    Enable,
+
+    /** A code is set — replace it. */
+    Change,
+
+    /** A code is set — remove it, which needs the code itself. */
+    Disable,
+}
+
+@Composable
+private fun AccountSecuritySection(
+    preferences: SakuPreferences,
+    user: SakuUser,
+    onSignOut: () -> Unit,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    val pin = preferences.pin
+
+    // The card's last unhandled choice: `null` while no PIN editor is open.
+    var prompt by remember { mutableStateOf<PinPrompt?>(null) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+        SakuSectionHeader(title = "Account & security")
+        SakuText(
+            text = "Who is signed in, and what Saku asks for before it shows your balances.",
+            style = SakuTheme.type.bodyMedium,
+            color = colors.onSurfaceVariant,
+        )
+
+        SakuListCard {
+            SakuListRow(
+                title = "Signed in as",
+                subtitle = user.email,
+                icon = SakuIcons.Mail,
+            )
+            SwitchRow(
+                title = "App PIN",
+                subtitle = if (pin.isEnabled) {
+                    "$AppPinLength digits, asked for on open"
+                } else {
+                    "Ask for a code when Saku opens"
+                },
+                icon = SakuIcons.Lock,
+                checked = pin.isEnabled,
+                // The switch only moves once the code is saved or confirmed, so it opens the
+                // editor rather than flipping straight away.
+                onCheckedChange = { enabling ->
+                    prompt = if (enabling) PinPrompt.Enable else PinPrompt.Disable
+                },
+                showDivider = true,
+            )
+            if (pin.isEnabled) {
+                SakuListRow(
+                    title = "Change PIN",
+                    subtitle = "Pick a different code",
+                    icon = SakuIcons.Dialpad,
+                    showDivider = true,
+                    trailing = { ChevronTrailing() },
+                    onClick = { prompt = PinPrompt.Change },
+                )
+            }
+            SwitchRow(
+                title = "Biometric unlock",
+                subtitle = if (pin.isEnabled) {
+                    "Face or fingerprint instead of the code"
+                } else {
+                    "Face or fingerprint on open"
+                },
+                icon = SakuIcons.Fingerprint,
+                checked = preferences.biometricUnlock,
+                onCheckedChange = { preferences.biometricUnlock = it },
+                showDivider = true,
+            )
+        }
+
+        if (prompt != null) {
+            PinCard(
+                mode = prompt!!,
+                pin = pin,
+                onDismiss = { prompt = null },
+                onDone = { prompt = null },
+            )
+        }
+
+        SakuButton(
+            text = "Sign out",
+            onClick = {
+                pin.forget()
+                onSignOut()
+            },
+            variant = SakuButtonVariant.Tonal,
+            icon = SakuIcons.Logout,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+/**
+ * The inline editor for the app PIN: two fields when setting a code (choose, then confirm) and one
+ * when turning the lock off, which also has to match.
+ */
+@Composable
+private fun PinCard(
+    mode: PinPrompt,
+    pin: AppPin,
+    onDismiss: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    val locking = mode != PinPrompt.Disable
+
+    // Keyed on the mode so switching from "enable" to "change" starts from empty fields.
+    var first by remember(mode) { mutableStateOf("") }
+    var second by remember(mode) { mutableStateOf("") }
+    var error by remember(mode) { mutableStateOf<String?>(null) }
+
+    val title = when (mode) {
+        PinPrompt.Enable -> "Set an app PIN"
+        PinPrompt.Change -> "Change your PIN"
+        PinPrompt.Disable -> "Turn off the app PIN"
+    }
+    val blurb = when (mode) {
+        PinPrompt.Disable ->
+            "Enter your current $AppPinLength-digit code to remove it. Saku will open without " +
+                "asking, so keep the phone's own lock screen on."
+
+        else ->
+            "Choose $AppPinLength digits. Saku asks for them when it opens, and again after a " +
+                "minute in the background."
+    }
+
+    SakuCard(variant = SakuCardVariant.Elevated) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            SakuTitle(text = title, level = TitleLevel.Small)
+            SakuText(
+                text = blurb,
+                style = SakuTheme.type.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+
+            PinField(
+                label = if (locking) "New PIN" else "Current PIN",
+                value = first,
+                onValueChange = {
+                    first = it
+                    error = null
+                },
+            )
+            if (locking) {
+                PinField(
+                    label = "Confirm PIN",
+                    value = second,
+                    onValueChange = {
+                        second = it
+                        error = null
+                    },
+                )
+            }
+
+            error?.let { message ->
+                SakuLabel(text = message, level = LabelLevel.Medium, color = colors.error)
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                SakuButton(
+                    text = if (locking) "Save PIN" else "Turn off PIN",
+                    onClick = {
+                        val done = if (locking) {
+                            when {
+                                !pin.isWellFormed(first) -> {
+                                    error = "Use exactly $AppPinLength digits."
+                                    false
+                                }
+
+                                first != second -> {
+                                    error = "The two codes don't match."
+                                    false
+                                }
+
+                                else -> pin.enable(first)
+                            }
+                        } else {
+                            if (pin.disable(first)) {
+                                true
+                            } else {
+                                error = "That code doesn't match."
+                                false
+                            }
+                        }
+                        if (done) onDone()
+                    },
+                    enabled = first.length == AppPinLength && (!locking || second.isNotEmpty()),
+                    modifier = Modifier.weight(1f),
+                )
+                SakuButton(
+                    text = "Cancel",
+                    onClick = onDismiss,
+                    variant = SakuButtonVariant.Ghost,
+                )
+            }
+        }
+    }
+}
+
+/** A masked, digit-only [SakuTextField] that can never hold more (or other) than a PIN. */
+@Composable
+private fun PinField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+) {
+    SakuTextField(
+        value = value,
+        onValueChange = { raw ->
+            onValueChange(raw.filter { it in '0'..'9' }.take(AppPinLength))
+        },
+        placeholder = "\u2022".repeat(AppPinLength),
+        label = label,
+        leadingIcon = SakuIcons.Dialpad,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.NumberPassword,
+            imeAction = ImeAction.Next,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+// endregion
+
+// region Automation
+
+@Composable
+private fun AutomationSection(preferences: SakuPreferences) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            SakuSectionHeader(title = "Automation")
+            SakuText(
+                text = "The work Saku does without being asked: file what arrives, read it, and " +
+                    "keep the numbers it converts with current.",
+                style = SakuTheme.type.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+        SettingsBlock(title = "Statement parser") {
+            StatementParserCard(preferences)
+        }
+
+        SettingsBlock(title = "Saku AI") {
+            AiCard(preferences)
+        }
+
+        SettingsBlock(title = "Automatic pricing") {
+            SakuListCard {
+                Column(
+                    modifier = Modifier.padding(
+                        start = spacing.lg,
+                        top = spacing.md,
+                        end = spacing.lg,
+                        bottom = spacing.sm,
+                    ),
+                ) {
+                    SakuText(
+                        text = "Stale rates move every converted figure on the home page. Saku " +
+                            "refreshes the ones it uses in the background.",
+                        style = SakuTheme.type.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                SwitchRow(
+                    title = "Auto-fetch FX rates",
+                    subtitle = "${preferences.rateSource.label} \u00B7 " +
+                        preferences.rateSource.cadence,
+                    icon = SakuIcons.CurrencyExchange,
+                    checked = preferences.autoFetchRates,
+                    onCheckedChange = { preferences.autoFetchRates = it },
+                    showDivider = true,
+                )
+                SwitchRow(
+                    title = "Auto-refresh asset prices",
+                    subtitle = "Quotes for the shares and funds you track",
+                    icon = SakuIcons.ShowChart,
+                    checked = preferences.autoRefreshAssets,
+                    onCheckedChange = { preferences.autoRefreshAssets = it },
+                    showDivider = true,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatementParserCard(preferences: SakuPreferences) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    val clipboard = LocalClipboardManager.current
+    val inbox = preferences.inbox
+
+    SakuCard(variant = SakuCardVariant.Elevated) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(SakuShapes.pill)
+                        .background(SakuTheme.semantic.success),
+                )
+                SakuLabel(
+                    text = "Active",
+                    level = LabelLevel.Medium,
+                    color = SakuTheme.semantic.success,
+                )
+            }
+            SakuText(
+                text = "Point another app at this address. Statements, invoices and receipts " +
+                    "that arrive here are parsed into transactions and filed into your pockets " +
+                    "\u2014 no integration, no password to hand over.",
+                style = SakuTheme.type.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(SakuShapes.md)
+                    .background(colors.surfaceContainer)
+                    .padding(horizontal = spacing.md, vertical = spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SakuMono(
+                    text = inbox.address,
+                    level = MonoLevel.Small,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                )
+                SakuIconButton(
+                    icon = SakuIcons.ContentCopy,
+                    contentDescription = "Copy inbox address",
+                    onClick = { clipboard.setText(AnnotatedString(inbox.address)) },
+                )
+            }
+            SakuLabel(
+                text = "${inbox.storedCount} documents read so far",
+                level = LabelLevel.Medium,
+                color = colors.onSurfaceVariant,
+            )
+            InlineSwitch(
+                title = "File documents automatically",
+                subtitle = "Skip the review step for documents Saku is sure about",
+                checked = preferences.autoFileStatements,
+                onCheckedChange = { preferences.autoFileStatements = it },
+            )
             SakuButton(
-                text = "Sign out",
-                onClick = onSignOut,
+                text = "Generate new address",
+                onClick = { preferences.regenerateInbox() },
                 variant = SakuButtonVariant.Tonal,
-                icon = SakuIcons.Logout,
+                icon = SakuIcons.Autorenew,
                 modifier = Modifier.fillMaxWidth(),
+            )
+            SakuText(
+                text = "Generating a new address retires the current one immediately. Anything " +
+                    "sent to the old address is dropped.",
+                style = SakuTheme.type.bodySmall,
+                color = colors.onSurfaceVariant,
             )
         }
     }
 }
+
+@Composable
+private fun AiCard(preferences: SakuPreferences) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    val ai = preferences.ai
+    var keyInput by remember { mutableStateOf("") }
+    var keyVisible by remember { mutableStateOf(false) }
+    val connected = ai.status == AiKeyStatus.Connected
+
+    SakuCard(variant = SakuCardVariant.Elevated) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(SakuShapes.pill)
+                        .background(
+                            if (connected) SakuTheme.semantic.success
+                            else colors.onSurfaceVariant,
+                        ),
+                )
+                SakuLabel(
+                    text = if (connected) {
+                        "Connected \u00B7 ${ai.provider.label}"
+                    } else {
+                        "Bundled model"
+                    },
+                    level = LabelLevel.Medium,
+                    color = if (connected) SakuTheme.semantic.success
+                    else colors.onSurfaceVariant,
+                )
+            }
+            SakuText(
+                text = "Run the planner on your own model. Add an API key and every prompt Saku " +
+                    "AI sends is billed to your provider account, not to a Saku plan.",
+                style = SakuTheme.type.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+
+            SakuLabel(
+                text = "Provider",
+                level = LabelLevel.Medium,
+                color = colors.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                AiProvider.entries.forEach { option ->
+                    SakuChip(
+                        text = option.label,
+                        variant = SakuChipVariant.Filter,
+                        selected = ai.provider == option,
+                        onClick = { ai.selectProvider(option) },
+                    )
+                }
+            }
+
+            if (connected) {
+                SakuText(
+                    text = "Your key is stored on this device only and is never shown again. " +
+                        "Disconnect to remove it.",
+                    style = SakuTheme.type.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+                SakuButton(
+                    text = "Disconnect key",
+                    onClick = {
+                        ai.forget()
+                        keyInput = ""
+                    },
+                    variant = SakuButtonVariant.Tonal,
+                    icon = SakuIcons.Close,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else {
+                SakuTextField(
+                    value = keyInput,
+                    onValueChange = { keyInput = it },
+                    placeholder = ai.provider.keyPlaceholder,
+                    label = "API key",
+                    leadingIcon = SakuIcons.Key,
+                    visualTransformation = if (keyVisible) {
+                        VisualTransformation.None
+                    } else {
+                        PasswordVisualTransformation()
+                    },
+                    trailingContent = {
+                        SakuIconButton(
+                            icon = if (keyVisible) SakuIcons.VisibilityOff else SakuIcons.Visibility,
+                            contentDescription = if (keyVisible) "Hide API key" else "Show API key",
+                            onClick = { keyVisible = !keyVisible },
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                SakuButton(
+                    text = "Connect key",
+                    onClick = {
+                        if (ai.submitKey(keyInput)) keyInput = ""
+                    },
+                    icon = SakuIcons.Link,
+                    enabled = keyInput.trim().length >= MinApiKeyLength,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                SakuText(
+                    text = "The key is stored on this device only and never leaves it except in " +
+                        "calls to your provider. Saku AI keeps working with bundled models when " +
+                        "no key is set.",
+                    style = SakuTheme.type.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+// endregion
+
+// region Preferences
+
+@Composable
+private fun PreferencesSection(
+    preferences: SakuPreferences,
+    onOpenBudgets: () -> Unit,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            SakuSectionHeader(title = "Preferences")
+            SakuText(
+                text = "How Saku looks, reads and converts \u2014 on this device.",
+                style = SakuTheme.type.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+        SettingsBlock(title = "Appearance") {
+            AppearanceCard()
+        }
+
+        SettingsBlock(title = "Language & region") {
+            LanguageCard(preferences)
+        }
+
+        SettingsBlock(title = "Foreign exchange") {
+            ForeignExchangeCard(preferences)
+        }
+
+        SettingsBlock(title = "Amounts") {
+            SakuListCard {
+                SwitchRow(
+                    title = "Obfuscate numbers",
+                    subtitle = "Mask every balance until you tap it",
+                    icon = SakuIcons.VisibilityOff,
+                    checked = preferences.obfuscateNumbers,
+                    onCheckedChange = { preferences.obfuscateNumbers = it },
+                )
+            }
+        }
+
+        SettingsBlock(title = "Budgeting") {
+            BudgetingCard(preferences, onOpenBudgets)
+        }
+    }
+}
+
+@Composable
+private fun AppearanceCard() {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    val appearance = LocalSakuAppearance.current
+    val selected = appearance?.mode ?: SakuThemeMode.System
+
+    SakuCard(variant = SakuCardVariant.Elevated) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+            SakuText(
+                text = "Dark is the designed default; every screen holds up in light.",
+                style = SakuTheme.type.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                SakuThemeMode.entries.forEach { option ->
+                    SakuChip(
+                        text = option.label,
+                        variant = SakuChipVariant.Filter,
+                        selected = selected == option,
+                        onClick = { appearance?.selectMode(option) },
+                        leadingIcon = option.icon,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageCard(preferences: SakuPreferences) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+
+    SakuListCard {
+        Column(
+            modifier = Modifier.padding(
+                start = spacing.lg,
+                top = spacing.md,
+                end = spacing.lg,
+                bottom = spacing.sm,
+            ),
+        ) {
+            SakuText(
+                text = "The app language also sets how dates and numbers are formatted.",
+                style = SakuTheme.type.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        SakuLanguage.entries.forEachIndexed { index, language ->
+            SakuListRow(
+                title = language.label,
+                subtitle = language.tag,
+                icon = SakuIcons.Translate,
+                showDivider = index > 0,
+                trailing = {
+                    if (preferences.language == language) {
+                        Icon(
+                            imageVector = SakuIcons.Check,
+                            contentDescription = "Selected",
+                            tint = colors.primary,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                },
+                onClick = { preferences.language = language },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ForeignExchangeCard(preferences: SakuPreferences) {
+    val spacing = SakuTheme.spacing
+
+    SakuListCard {
+        SakuListRow(
+            title = "Base currency",
+            subtitle = "USD \u00B7 $",
+            icon = SakuIcons.Payments,
+        )
+        SakuListRow(
+            title = "Rate source",
+            subtitle = "${preferences.rateSource.label} \u00B7 ${preferences.rateSource.cadence}",
+            icon = SakuIcons.CurrencyExchange,
+            showDivider = true,
+        )
+        Column(
+            modifier = Modifier.padding(
+                start = spacing.lg,
+                top = spacing.sm,
+                end = spacing.lg,
+                bottom = spacing.md,
+            ),
+        ) {
+            SakuText(
+                text = "Foreign spending is converted at the rate of the day it was recorded.",
+                style = SakuTheme.type.bodySmall,
+                color = SakuTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BudgetingCard(
+    preferences: SakuPreferences,
+    onOpenBudgets: () -> Unit,
+) {
+    val spacing = SakuTheme.spacing
+
+    SakuListCard {
+        SakuListRow(
+            title = "Pocket caps",
+            subtitle = "Adjust this month's limits",
+            icon = SakuIcons.Tune,
+            trailing = { ChevronTrailing() },
+            onClick = onOpenBudgets,
+        )
+        SwitchRow(
+            title = "Roll over unused cap",
+            subtitle = "Carry the remainder into January",
+            icon = SakuIcons.Savings,
+            checked = preferences.rolloverUnusedCap,
+            onCheckedChange = { preferences.rolloverUnusedCap = it },
+            showDivider = true,
+        )
+        SakuListRow(
+            title = "Monthly cap",
+            subtitle = "December 2026",
+            icon = SakuIcons.AccountBalance,
+            showDivider = true,
+            trailing = {
+                SakuMono(
+                    text = "$3,000.00",
+                    level = MonoLevel.Medium,
+                    color = SakuTheme.colors.onSurface,
+                )
+            },
+        )
+        Column(
+            modifier = Modifier.padding(
+                start = spacing.lg,
+                top = spacing.sm,
+                end = spacing.lg,
+                bottom = spacing.md,
+            ),
+        ) {
+            SakuLabel(
+                text = "Unused cap rolls into January only when the switch is on.",
+                level = LabelLevel.Small,
+                color = SakuTheme.colors.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+// endregion
+
+// region Notifications
+
+@Composable
+private fun NotificationsSection(preferences: SakuPreferences) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            SakuSectionHeader(title = "Notifications")
+            SakuText(
+                text = "The only four reasons Saku will interrupt you. Anything else stays in " +
+                    "the app.",
+                style = SakuTheme.type.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
+        }
+
+        SakuListCard {
+            SwitchRow(
+                title = "Bill dates",
+                subtitle = "Three days before a recurring charge",
+                icon = SakuIcons.CalendarMonth,
+                checked = preferences.billDateAlerts,
+                onCheckedChange = { preferences.billDateAlerts = it },
+            )
+            SwitchRow(
+                title = "Budget & limit",
+                subtitle = "When a pocket passes 90% of its cap",
+                icon = SakuIcons.Warning,
+                checked = preferences.budgetAlerts,
+                onCheckedChange = { preferences.budgetAlerts = it },
+                showDivider = true,
+            )
+            SwitchRow(
+                title = "Daily reminder",
+                subtitle = "An evening nudge to log the day's spending",
+                icon = SakuIcons.Schedule,
+                checked = preferences.dailyReminder,
+                onCheckedChange = { preferences.dailyReminder = it },
+                showDivider = true,
+            )
+            SwitchRow(
+                title = "Weekly check",
+                subtitle = "Sunday recap of the week's spend",
+                icon = SakuIcons.Mail,
+                checked = preferences.weeklyCheck,
+                onCheckedChange = { preferences.weeklyCheck = it },
+                showDivider = true,
+            )
+        }
+    }
+}
+
+// endregion
+
+// region Shared pieces
 
 @Composable
 private fun ProfileCard(user: SakuUser) {
@@ -215,361 +985,6 @@ private fun ProfileCard(user: SakuUser) {
 }
 
 @Composable
-private fun AppearanceSection() {
-    val spacing = SakuTheme.spacing
-    val appearance = LocalSakuAppearance.current
-    val selected = appearance?.mode ?: SakuThemeMode.System
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "Appearance")
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            SakuThemeMode.entries.forEach { option ->
-                SakuChip(
-                    text = option.label,
-                    variant = SakuChipVariant.Filter,
-                    selected = selected == option,
-                    onClick = { appearance?.selectMode(option) },
-                    leadingIcon = option.icon,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LanguageSection(preferences: SakuPreferences) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "Language & region")
-        SakuText(
-            text = "App language. Also sets date and number formats.",
-            style = SakuTheme.type.bodyMedium,
-            color = colors.onSurfaceVariant,
-        )
-        SakuListCard {
-            SakuLanguage.entries.forEachIndexed { index, language ->
-                SakuListRow(
-                    title = language.label,
-                    subtitle = language.tag,
-                    icon = SakuIcons.Translate,
-                    showDivider = index > 0,
-                    trailing = {
-                        if (preferences.language == language) {
-                            Icon(
-                                imageVector = SakuIcons.Check,
-                                contentDescription = "Selected",
-                                tint = colors.primary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    },
-                    onClick = { preferences.language = language },
-                )
-            }
-            SakuListRow(
-                title = "Base currency",
-                subtitle = "USD \u00B7 $",
-                icon = SakuIcons.Payments,
-                showDivider = true,
-            )
-        }
-    }
-}
-
-@Composable
-private fun InboxSection(preferences: SakuPreferences) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    val clipboard = LocalClipboardManager.current
-    val inbox = preferences.inbox
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "Saku inbox")
-        SakuCard(variant = SakuCardVariant.Elevated) {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(SakuShapes.pill)
-                            .background(SakuTheme.semantic.success),
-                    )
-                    SakuLabel(
-                        text = "Active",
-                        level = LabelLevel.Medium,
-                        color = SakuTheme.semantic.success,
-                    )
-                }
-                SakuText(
-                    text = "Point another app at this address. Statements, invoices and receipts " +
-                        "that arrive here are filed into your pockets automatically \u2014 no " +
-                        "integration, no password to hand over.",
-                    style = SakuTheme.type.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SakuMono(
-                        text = inbox.address,
-                        level = MonoLevel.Small,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1,
-                    )
-                    SakuIconButton(
-                        icon = SakuIcons.ContentCopy,
-                        contentDescription = "Copy inbox address",
-                        onClick = { clipboard.setText(AnnotatedString(inbox.address)) },
-                    )
-                }
-                SakuLabel(
-                    text = "${inbox.storedCount} items stored so far",
-                    level = LabelLevel.Medium,
-                    color = colors.onSurfaceVariant,
-                )
-                SakuButton(
-                    text = "Generate new address",
-                    onClick = { preferences.regenerateInbox() },
-                    variant = SakuButtonVariant.Tonal,
-                    icon = SakuIcons.Autorenew,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SakuText(
-                    text = "Generating a new address retires the current one immediately. " +
-                        "Anything sent to the old address is dropped.",
-                    style = SakuTheme.type.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AiSection(preferences: SakuPreferences) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    val ai = preferences.ai
-    var keyInput by remember { mutableStateOf("") }
-    var keyVisible by remember { mutableStateOf(false) }
-    val connected = ai.status == AiKeyStatus.Connected
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "Saku AI")
-        SakuCard(variant = SakuCardVariant.Elevated) {
-            Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(SakuShapes.pill)
-                            .background(
-                                if (connected) SakuTheme.semantic.success
-                                else colors.onSurfaceVariant,
-                            ),
-                    )
-                    SakuLabel(
-                        text = if (connected) "Connected \u00B7 ${ai.provider.label}" else "Not connected",
-                        level = LabelLevel.Medium,
-                        color = if (connected) SakuTheme.semantic.success
-                        else colors.onSurfaceVariant,
-                    )
-                }
-                SakuText(
-                    text = "Run the planner on your own model. Add an API key and every prompt " +
-                        "Saku AI sends is billed to your provider account, not to a Saku plan.",
-                    style = SakuTheme.type.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
-
-                SakuLabel(
-                    text = "Provider",
-                    level = LabelLevel.Medium,
-                    color = colors.onSurfaceVariant,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                    AiProvider.entries.forEach { option ->
-                        SakuChip(
-                            text = option.label,
-                            variant = SakuChipVariant.Filter,
-                            selected = ai.provider == option,
-                            onClick = { ai.selectProvider(option) },
-                        )
-                    }
-                }
-
-                if (connected) {
-                    SakuText(
-                        text = "Your key is stored on this device only and is never shown again. " +
-                            "Disconnect to remove it.",
-                        style = SakuTheme.type.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                    SakuButton(
-                        text = "Disconnect key",
-                        onClick = {
-                            ai.forget()
-                            keyInput = ""
-                        },
-                        variant = SakuButtonVariant.Tonal,
-                        icon = SakuIcons.Close,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                } else {
-                    SakuTextField(
-                        value = keyInput,
-                        onValueChange = { keyInput = it },
-                        placeholder = ai.provider.keyPlaceholder,
-                        label = "API key",
-                        leadingIcon = SakuIcons.Key,
-                        visualTransformation = if (keyVisible) {
-                            VisualTransformation.None
-                        } else {
-                            PasswordVisualTransformation()
-                        },
-                        trailingContent = {
-                            SakuIconButton(
-                                icon = if (keyVisible) SakuIcons.VisibilityOff else SakuIcons.Visibility,
-                                contentDescription = if (keyVisible) "Hide API key" else "Show API key",
-                                onClick = { keyVisible = !keyVisible },
-                            )
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    SakuButton(
-                        text = "Connect key",
-                        onClick = {
-                            if (ai.submitKey(keyInput)) keyInput = ""
-                        },
-                        icon = SakuIcons.Link,
-                        enabled = keyInput.trim().length >= MinApiKeyLength,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    SakuText(
-                        text = "The key is stored on this device only and never leaves it except " +
-                            "in calls to your provider. Saku AI keeps working with bundled models " +
-                            "when no key is set.",
-                        style = SakuTheme.type.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun BudgetsSection(onOpenBudgets: () -> Unit) {
-    val spacing = SakuTheme.spacing
-    // No domain field for rollover yet; it lives here until SakuPreferences gains one.
-    var rollover by remember { mutableStateOf(false) }
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "Budgets")
-        SakuListCard {
-            SakuListRow(
-                title = "Pocket caps",
-                subtitle = "Adjust this month's limits",
-                icon = SakuIcons.Tune,
-                trailing = { ChevronTrailing() },
-                onClick = onOpenBudgets,
-            )
-            SwitchRow(
-                title = "Roll over unused cap",
-                subtitle = "Carry the remainder into January",
-                icon = SakuIcons.Savings,
-                checked = rollover,
-                onCheckedChange = { rollover = it },
-                showDivider = true,
-            )
-            SakuListRow(
-                title = "Monthly cap",
-                subtitle = "December 2026",
-                icon = SakuIcons.AccountBalance,
-                showDivider = true,
-                trailing = {
-                    SakuMono(
-                        text = "$3,000.00",
-                        level = MonoLevel.Medium,
-                        color = SakuTheme.colors.onSurface,
-                    )
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun NotificationsSection(preferences: SakuPreferences) {
-    val spacing = SakuTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "Notifications")
-        SakuListCard {
-            SwitchRow(
-                title = "Cap alerts",
-                subtitle = "When a pocket passes 90%",
-                icon = SakuIcons.Warning,
-                checked = preferences.capAlerts,
-                onCheckedChange = { preferences.capAlerts = it },
-            )
-            SwitchRow(
-                title = "Weekly digest",
-                subtitle = "Sunday recap of the week's spend",
-                icon = SakuIcons.Mail,
-                checked = preferences.weeklyDigest,
-                onCheckedChange = { preferences.weeklyDigest = it },
-                showDivider = true,
-            )
-            SwitchRow(
-                title = "Bill reminders",
-                subtitle = "Three days before a recurring charge",
-                icon = SakuIcons.CalendarMonth,
-                checked = preferences.billReminders,
-                onCheckedChange = { preferences.billReminders = it },
-                showDivider = true,
-            )
-        }
-    }
-}
-
-@Composable
-private fun PrivacySection(preferences: SakuPreferences) {
-    val spacing = SakuTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "Privacy & security")
-        SakuListCard {
-            SwitchRow(
-                title = "Hide balances",
-                subtitle = "Mask figures until you tap them",
-                icon = SakuIcons.VisibilityOff,
-                checked = preferences.hideBalances,
-                onCheckedChange = { preferences.hideBalances = it },
-            )
-            SwitchRow(
-                title = "Biometric unlock",
-                subtitle = "Face or fingerprint on open",
-                icon = SakuIcons.Fingerprint,
-                checked = preferences.biometricUnlock,
-                onCheckedChange = { preferences.biometricUnlock = it },
-                showDivider = true,
-            )
-        }
-    }
-}
-
-@Composable
 private fun AboutSection() {
     val spacing = SakuTheme.spacing
 
@@ -599,12 +1014,25 @@ private fun AboutSection() {
     }
 }
 
+/** A titled sub-group inside a section, so each header can carry more than one card. */
+@Composable
+private fun SettingsBlock(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val spacing = SakuTheme.spacing
+    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+        SakuTitle(text = title, level = TitleLevel.Small)
+        content()
+    }
+}
+
 /** A settings row whose trailing control is a [SakuSwitch] bound to a preference. */
 @Composable
 private fun SwitchRow(
     title: String,
     subtitle: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     showDivider: Boolean = false,
@@ -620,6 +1048,37 @@ private fun SwitchRow(
     )
 }
 
+/** The same switch pairing as [SwitchRow], for cards that hold prose rather than a list. */
+@Composable
+private fun InlineSwitch(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(spacing.xs),
+        ) {
+            SakuLabel(text = title, level = LabelLevel.Large)
+            SakuLabel(
+                text = subtitle,
+                level = LabelLevel.Small,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        SakuSwitch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
 @Composable
 private fun ChevronTrailing() {
     Icon(
@@ -629,3 +1088,5 @@ private fun ChevronTrailing() {
         modifier = Modifier.size(20.dp),
     )
 }
+
+// endregion
