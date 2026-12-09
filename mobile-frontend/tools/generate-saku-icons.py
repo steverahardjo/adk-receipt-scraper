@@ -99,6 +99,10 @@ ICONS: dict[str, str] = {
     "ContentCopy": "content_copy",
     "Fingerprint": "fingerprint",
     "VisibilityOff": "visibility_off",
+    "Visibility": "visibility",
+    "Translate": "translate",
+    "Link": "link",
+    "Key": "vpn_key",
     "Logout": "logout",
 }
 

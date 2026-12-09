@@ -36,6 +36,9 @@ sealed interface SakuRoute {
 
     /** Budgets & spending analytics. */
     data object Budgets : SakuRoute
+
+    /** Profile & settings, opened from the avatar in the home header. */
+    data object Settings : SakuRoute
 }
 
 /**

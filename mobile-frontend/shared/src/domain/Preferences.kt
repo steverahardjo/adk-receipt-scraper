@@ -17,12 +17,18 @@ import kotlin.random.Random
 @Stable
 class SakuPreferences(
     inbox: SakuInbox = newInbox(),
+    language: SakuLanguage = SakuLanguage.English,
     capAlerts: Boolean = true,
     weeklyDigest: Boolean = true,
     billReminders: Boolean = false,
     hideBalances: Boolean = false,
     biometricUnlock: Boolean = false,
 ) {
+    /** The user's own provider key, if they have added one. */
+    val ai = AiKeyState()
+
+    var language by mutableStateOf(language)
+
     var inbox by mutableStateOf(inbox)
         private set
 

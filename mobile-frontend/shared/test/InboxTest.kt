@@ -3,7 +3,9 @@ package sjrah.saku.domain
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class InboxTest {
@@ -63,5 +65,57 @@ class SakuUserTest {
     fun `a single name yields two letters and an empty name a placeholder`() {
         assertEquals("SA", SakuUser(name = "Saku").initials)
         assertEquals("?", SakuUser(name = "   ").initials)
+    }
+}
+
+class AiKeyStateTest {
+
+    @Test
+    fun `a short string is not accepted as a key`() {
+        val state = AiKeyState()
+        assertFalse(state.submitKey("sk-123"))
+        assertEquals(AiKeyStatus.NotConnected, state.status)
+        assertNull(state.apiKey)
+    }
+
+    @Test
+    fun `whitespace around a key is trimmed and the key is stored`() {
+        val state = AiKeyState()
+        assertTrue(state.submitKey("  sk-abcdefgh1234  "))
+        assertEquals(AiKeyStatus.Connected, state.status)
+        assertEquals("sk-abcdefgh1234", state.apiKey)
+    }
+
+    @Test
+    fun `switching provider drops the previous key`() {
+        val state = AiKeyState().apply { submitKey("sk-abcdefgh1234") }
+        state.selectProvider(AiProvider.Anthropic)
+
+        assertEquals(AiProvider.Anthropic, state.provider)
+        assertEquals(AiKeyStatus.NotConnected, state.status)
+        assertNull(state.apiKey)
+    }
+
+    @Test
+    fun `re-selecting the same provider keeps the key`() {
+        val state = AiKeyState().apply { submitKey("sk-abcdefgh1234") }
+        state.selectProvider(AiProvider.OpenAi)
+        assertEquals(AiKeyStatus.Connected, state.status)
+    }
+
+    @Test
+    fun `forget clears the key`() {
+        val state = AiKeyState().apply { submitKey("sk-abcdefgh1234") }
+        state.forget()
+        assertNull(state.apiKey)
+        assertEquals(AiKeyStatus.NotConnected, state.status)
+    }
+
+    @Test
+    fun `every provider advertises a model and a key shape`() {
+        AiProvider.entries.forEach { provider ->
+            assertTrue(provider.model.isNotBlank(), provider.name)
+            assertTrue(provider.keyPlaceholder.isNotBlank(), provider.name)
+        }
     }
 }

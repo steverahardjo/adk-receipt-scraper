@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -43,7 +44,10 @@ import sjrah.saku.feature.budgets.BudgetsScreen
 import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
+import sjrah.saku.domain.SakuPreferences
+import sjrah.saku.domain.newInbox
 import sjrah.saku.feature.onboarding.OnboardingScreen
+import sjrah.saku.feature.settings.SettingsScreen
 import sjrah.saku.feature.splash.SplashScreen
 import sjrah.saku.feature.welcome.WelcomeScreen
 import sjrah.saku.navigation.SakuNavigator
@@ -116,6 +120,8 @@ private fun SakuDestination(
     openHomeDetail: Boolean = false,
 ) {
     val motion = SakuTheme.motion
+    // Settings state lives in the shell so switches and the AI key survive navigating away.
+    val preferences = remember { SakuPreferences(inbox = newInbox().copy(storedCount = 3)) }
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
@@ -172,6 +178,13 @@ private fun SakuDestination(
             )
 
             SakuRoute.Budgets -> BudgetsScreen(onBack = { navigator.back() })
+
+            SakuRoute.Settings -> SettingsScreen(
+                preferences = preferences,
+                onBack = { navigator.back() },
+                onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
+                onSignOut = { navigator.resetTo(SakuRoute.Welcome) },
+            )
         }
     }
 }
@@ -199,6 +212,7 @@ private fun TabbedDestination(
                     onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
                     onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
                     onOpenBudgets = onOpenBudgets,
+                    onOpenSettings = { navigator.navigateTo(SakuRoute.Settings) },
                     openFirstDetail = openHomeDetail,
                 )
 

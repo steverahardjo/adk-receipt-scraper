@@ -16,6 +16,7 @@ Source material exported from Stitch (`stitch_linear_finance_tracker_app (6).zip
 | Home — net worth & pockets | `screens/home_net_worth_overview/index.html` | `feature/home` |
 | Expenses — history & filters | `screens/transaction_history_filter/index.html` | `feature/expenses` |
 | Budgets — spending analytics | `screens/budget_spending_analytics/index.html` | `feature/budgets` |
+| Settings — profile, appearance & Saku inbox | `screens/settings_profile/index.html` | `feature/settings` |
 | Add record — OCR & manual | `screens/add_record_ocr_manual/index.html` | `feature/addrecord` |
 | AI planner chat | `screens/ai_financial_planner_chat/index.html` | `feature/aiplanner` |
 

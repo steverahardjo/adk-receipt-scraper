@@ -1,0 +1,645 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Saku — Profile &amp; Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'linear-indigo': '#5E6AD2',
+        'success': '#10B981',
+        'on-success': '#393939',
+        'warning': '#F59E0B',
+        'on-warning': '#1B1B22',
+        'light-primary': '#4450B7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#5E6AD2',
+        'light-on-primary-container': '#FDFAFF',
+        'light-secondary': '#575B84',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CBCEFE',
+        'light-on-secondary-container': '#52577F',
+        'light-tertiary': '#834F00',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#A56500',
+        'light-on-tertiary-container': '#FFFAF8',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FBF8FF',
+        'light-on-background': '#1B1B22',
+        'light-surface': '#FBF8FF',
+        'light-surface-dim': '#DBD9E2',
+        'light-surface-bright': '#FBF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F2FC',
+        'light-surface-container': '#EFECF6',
+        'light-surface-container-high': '#E9E7F0',
+        'light-surface-container-highest': '#E4E1EB',
+        'light-on-surface': '#1B1B22',
+        'light-surface-variant': '#E2E1F1',
+        'light-on-surface-variant': '#454652',
+        'light-outline': '#767684',
+        'light-outline-variant': '#C6C5D5',
+        'light-inverse-surface': '#303037',
+        'light-inverse-on-surface': '#F2EFF9',
+        'light-inverse-primary': '#BDC2FF',
+        'dark-primary': '#BDC2FF',
+        'dark-on-primary': '#121F8B',
+        'dark-primary-container': '#5E6AD2',
+        'dark-on-primary-container': '#FDFAFF',
+        'dark-secondary': '#C0C3F2',
+        'dark-on-secondary': '#292D53',
+        'dark-secondary-container': '#42466E',
+        'dark-on-secondary-container': '#B1B5E3',
+        'dark-tertiary': '#FFB867',
+        'dark-on-tertiary': '#482900',
+        'dark-tertiary-container': '#A56500',
+        'dark-on-tertiary-container': '#FFFAF8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121319',
+        'dark-on-background': '#E4E1EB',
+        'dark-surface': '#121319',
+        'dark-surface-dim': '#121319',
+        'dark-surface-bright': '#393840',
+        'dark-surface-container-lowest': '#0D0E14',
+        'dark-surface-container-low': '#1B1B22',
+        'dark-surface-container': '#1F1F26',
+        'dark-surface-container-high': '#292930',
+        'dark-surface-container-highest': '#34343B',
+        'dark-on-surface': '#E4E1EB',
+        'dark-surface-variant': '#454652',
+        'dark-on-surface-variant': '#C6C5D5',
+        'dark-outline': '#908F9E',
+        'dark-outline-variant': '#454652',
+        'dark-inverse-surface': '#E4E1EB',
+        'dark-inverse-on-surface': '#303037',
+        'dark-inverse-primary': '#4854BB',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.35px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=Geist:wght@400;500;600&amp;family=Space+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto bg-dark-surface flex flex-col relative">
+
+    <!-- Floating Header -->
+    <div class="sticky top-gutter-sm z-20 px-page-margin pt-gutter-sm">
+      <header class="bg-dark-surface-container-high rounded-full px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md shadow-lg">
+        <div class="flex items-center gap-gutter-md">
+          <!-- COMPONENT: button-icon -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container text-dark-on-surface transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+          </button>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-md" class="font-body text-title-md text-dark-on-surface">Saku</span>
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Profile &amp; settings</span>
+          </div>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open notifications" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-dark-surface-container text-dark-on-surface transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">notifications</span>
+        </button>
+      </header>
+    </div>
+
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-gutter-lg flex flex-col gap-section">
+
+      <!-- Identity -->
+      <section aria-labelledby="identity-heading">
+        <article class="p-gutter-lg rounded-lg bg-dark-surface-container-low flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-dark-secondary-container font-body text-title-md text-dark-on-secondary-container">SR</span>
+            <div class="flex-1 flex flex-col gap-gutter-xs">
+              <h1 id="identity-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Sara Rahmawati</h1>
+              <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">sara.rahmawati@gmail.com</span>
+            </div>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container font-body text-label-md text-dark-on-surface-variant">Personal</span>
+          </div>
+          <div class="pt-gutter-md border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">Member since Mar 2024</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">$42,850.00 net worth</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Appearance -->
+      <section aria-labelledby="appearance-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="appearance-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Appearance</h2>
+        <div class="grid grid-cols-3 gap-gutter-xs p-gutter-xs rounded-full bg-dark-surface-container-low" role="tablist" aria-label="Appearance">
+          <button type="button" role="tab" aria-selected="false" onclick="setAppearance(this)" class="appearance-tab inline-flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-full font-body text-label-md text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">brightness_auto</span>
+            <span data-design-text-token="label-md">System</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="setAppearance(this)" class="appearance-tab inline-flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-full font-body text-label-md text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-dark-on-surface">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">light_mode</span>
+            <span data-design-text-token="label-md">Light</span>
+          </button>
+          <button type="button" role="tab" aria-selected="true" onclick="setAppearance(this)" class="appearance-tab inline-flex items-center justify-center gap-gutter-xs py-gutter-sm rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">dark_mode</span>
+            <span data-design-text-token="label-md">Dark</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Language & region -->
+      <section aria-labelledby="language-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="language-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Language &amp; region</h2>
+        <article class="p-gutter-lg rounded-lg bg-dark-surface-container-low flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">translate</span>
+            </span>
+            <div class="flex flex-col flex-1">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">App language</span>
+              <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Also sets date and number formats</span>
+            </div>
+            <span id="language-current" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface tabular-nums">EN-US</span>
+          </div>
+
+          <div class="flex flex-wrap gap-gutter-sm" role="radiogroup" aria-label="App language">
+            <button type="button" role="radio" aria-checked="true" onclick="setLanguage(this, 'English (US)', 'EN-US')" class="language-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-md transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-md">English (US)</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="setLanguage(this, 'Bahasa Indonesia', 'ID-ID')" class="language-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface font-body text-label-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest">
+              <span data-design-text-token="label-md">Bahasa Indonesia</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" onclick="setLanguage(this, 'Español', 'ES-ES')" class="language-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface font-body text-label-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest">
+              <span data-design-text-token="label-md">Español</span>
+            </button>
+          </div>
+
+          <div class="pt-gutter-md border-t border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Base currency</span>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">USD · $</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Saku inbox: the address you hand to other apps -->
+      <section aria-labelledby="inbox-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <h2 id="inbox-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Saku inbox</h2>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">● Active</span>
+        </div>
+
+        <article class="p-gutter-lg rounded-lg bg-dark-surface-container-low flex flex-col gap-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+            Point another app at this address. Statements, invoices and receipts that arrive here are filed into your pockets automatically — no integration, no password to hand over.
+          </p>
+
+          <!-- The generated address -->
+          <div class="flex items-center gap-gutter-sm p-gutter-md rounded-md bg-dark-surface-container">
+            <span class="material-symbols-outlined text-body-md text-dark-primary" aria-hidden="true">mail</span>
+            <span id="inbox-address" data-design-text-token="mono-md" class="flex-1 font-mono text-mono-md text-dark-on-surface tabular-nums truncate">saku-8f42c1@in.saku.app</span>
+            <button id="inbox-copy" type="button" aria-label="Copy address" onclick="copyAddress()" class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-dark-surface-container-high text-dark-on-surface transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest">
+              <span id="inbox-copy-icon" class="material-symbols-outlined text-body-md" aria-hidden="true">content_copy</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant tabular-nums">3 items stored so far</span>
+            <button type="button" onclick="regenerateAddress()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-dark-surface-container-high text-dark-on-surface font-body text-label-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-highest">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">autorenew</span>
+              <span data-design-text-token="label-md">Generate new address</span>
+            </button>
+          </div>
+
+          <p data-design-text-token="label-sm" class="font-body text-label-sm text-warning">
+            Generating a new address retires the current one immediately. Anything sent to the old address is dropped.
+          </p>
+        </article>
+      </section>
+
+      <!-- Saku AI: bring your own key -->
+      <section aria-labelledby="ai-heading" class="flex flex-col gap-gutter-md">
+        <div class="flex items-baseline justify-between gap-gutter-sm">
+          <h2 id="ai-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Saku AI</h2>
+          <span id="ai-status" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">○ Not connected</span>
+        </div>
+
+        <article class="p-gutter-lg rounded-lg bg-dark-surface-container-low flex flex-col gap-gutter-md">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant">
+            Run the planner on your own model. Add an API key and every prompt Saku AI sends is billed to your provider account, not to a Saku plan.
+          </p>
+
+          <!-- Provider -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Provider</span>
+            <div class="grid grid-cols-3 gap-gutter-sm" role="radiogroup" aria-label="AI provider">
+              <button type="button" role="radio" aria-checked="true" onclick="setProvider(this, 'openai')" class="provider-chip px-gutter-sm py-gutter-sm rounded-md bg-dark-secondary-container text-dark-on-secondary-container font-body text-label-md transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">OpenAI</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" onclick="setProvider(this, 'anthropic')" class="provider-chip px-gutter-sm py-gutter-sm rounded-md bg-dark-surface-container-low text-dark-on-surface font-body text-label-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container">
+                <span data-design-text-token="label-md">Anthropic</span>
+              </button>
+              <button type="button" role="radio" aria-checked="false" onclick="setProvider(this, 'google')" class="provider-chip px-gutter-sm py-gutter-sm rounded-md bg-dark-surface-container-low text-dark-on-surface font-body text-label-md transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container">
+                <span data-design-text-token="label-md">Google</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- API key -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs w-full">
+            <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">API key</span>
+            <span class="flex items-center gap-gutter-sm px-gutter-md rounded-md bg-dark-surface-container">
+              <span class="material-symbols-outlined text-body-md text-dark-primary" aria-hidden="true">key</span>
+              <input id="ai-key" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" oninput="markAiDirty()" class="flex-1 bg-transparent border-0 py-gutter-sm font-mono text-mono-md text-dark-on-surface placeholder:text-dark-outline focus:ring-0">
+              <button id="ai-key-reveal" type="button" aria-label="Show API key" aria-pressed="false" onclick="toggleKeyVisibility()" class="inline-flex items-center justify-center w-8 h-8 rounded-full text-dark-on-surface-variant transition-colors duration-state-change ease-state-change hover:text-dark-on-surface">
+                <span id="ai-key-reveal-icon" class="material-symbols-outlined text-body-md" aria-hidden="true">visibility</span>
+              </button>
+            </span>
+          </label>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span id="ai-model" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">gpt-4o-mini</span>
+            <button id="ai-save" type="button" onclick="saveAiKey()" disabled class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-linear-indigo text-light-on-primary font-body text-label-md opacity-40 transition-colors duration-state-change ease-state-change">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">link</span>
+              <span data-design-text-token="label-md">Connect key</span>
+            </button>
+          </div>
+
+          <p data-design-text-token="label-sm" class="font-body text-label-sm text-dark-on-surface-variant">
+            The key is stored on this device only and never leaves it except in calls to your provider. Saku AI keeps working with bundled models when no key is set.
+          </p>
+        </article>
+      </section>
+
+      <!-- Budgets -->
+      <section aria-labelledby="budgets-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="budgets-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Budgets</h2>
+        <div class="rounded-lg bg-dark-surface-container-low divide-y divide-dark-outline-variant">
+          <button type="button" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">tune</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Pocket caps</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Adjust this month's limits</span>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-body-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">savings</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Roll over unused cap</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Carry the remainder into January</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Roll over unused cap" onclick="toggleSwitch(this)" class="switch inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+              <span class="thumb h-5 w-5 rounded-full bg-dark-outline transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Monthly cap</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">December 2026</span>
+              </div>
+            </div>
+            <span data-design-text-token="mono-md" class="font-mono text-mono-md text-dark-on-surface tabular-nums">$3,000.00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Notifications -->
+      <section aria-labelledby="notifications-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="notifications-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Notifications</h2>
+        <div class="rounded-lg bg-dark-surface-container-low divide-y divide-dark-outline-variant">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">warning</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Cap alerts</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">When a pocket passes 90%</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Cap alerts" onclick="toggleSwitch(this)" class="switch inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 bg-linear-indigo transition-colors duration-state-change ease-state-change">
+              <span class="thumb h-5 w-5 rounded-full bg-dark-on-primary transition-transform duration-state-change ease-state-change" style="transform: translateX(20px)"></span>
+            </button>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">mail</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Weekly digest</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Sunday recap of the week's spend</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="true" aria-label="Weekly digest" onclick="toggleSwitch(this)" class="switch inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 bg-linear-indigo transition-colors duration-state-change ease-state-change">
+              <span class="thumb h-5 w-5 rounded-full bg-dark-on-primary transition-transform duration-state-change ease-state-change" style="transform: translateX(20px)"></span>
+            </button>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Bill reminders</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Three days before a recurring charge</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Bill reminders" onclick="toggleSwitch(this)" class="switch inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+              <span class="thumb h-5 w-5 rounded-full bg-dark-outline transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Privacy -->
+      <section aria-labelledby="privacy-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="privacy-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">Privacy &amp; security</h2>
+        <div class="rounded-lg bg-dark-surface-container-low divide-y divide-dark-outline-variant">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility_off</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Hide balances</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Mask figures until you tap them</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Hide balances" onclick="toggleSwitch(this)" class="switch inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+              <span class="thumb h-5 w-5 rounded-full bg-dark-outline transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </div>
+
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md">
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-dark-surface-container text-dark-primary">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">fingerprint</span>
+              </span>
+              <div class="flex flex-col">
+                <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Biometric unlock</span>
+                <span data-design-text-token="label-md" class="font-body text-label-md text-dark-on-surface-variant">Face or fingerprint on open</span>
+              </div>
+            </div>
+            <button type="button" role="switch" aria-checked="false" aria-label="Biometric unlock" onclick="toggleSwitch(this)" class="switch inline-flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 bg-dark-surface-container-highest transition-colors duration-state-change ease-state-change">
+              <span class="thumb h-5 w-5 rounded-full bg-dark-outline transition-transform duration-state-change ease-state-change"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- About -->
+      <section aria-labelledby="about-heading" class="flex flex-col gap-gutter-md">
+        <h2 id="about-heading" data-design-text-token="title-lg" class="font-body text-title-lg text-dark-on-surface">About</h2>
+        <div class="rounded-lg bg-dark-surface-container-low divide-y divide-dark-outline-variant">
+          <div class="px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Version</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">1.4.0 · build 212</span>
+          </div>
+          <button type="button" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Design references</span>
+            <span class="material-symbols-outlined text-body-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+          <button type="button" class="w-full px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md text-left">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface">Licences</span>
+            <span class="material-symbols-outlined text-body-md text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+
+        <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs py-gutter-md rounded-full bg-dark-surface-container text-dark-error font-body text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-surface-container-high">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg">Sign out</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Floating Bottom Button Bar -->
+    <div class="sticky bottom-gutter-sm z-20 px-page-margin pb-gutter-sm">
+      <nav aria-label="Primary navigation" class="bg-dark-surface-container-high rounded-full px-gutter-sm py-gutter-xs shadow-xl">
+        <div class="grid grid-cols-4 gap-gutter-xs">
+          <a href="#home" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">home</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Home</span>
+          </a>
+          <a href="#funds" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_balance_wallet</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Funds</span>
+          </a>
+          <a href="#expenses" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">Expenses</span>
+          </a>
+          <a href="#ai-chat" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-dark-on-surface-variant hover:text-dark-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat_bubble</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-body text-label-md">AI Plan</span>
+          </a>
+        </div>
+      </nav>
+    </div>
+
+  </div>
+
+  <script>
+    const CHECKED_TRACK = ['bg-linear-indigo'];
+    const UNCHECKED_TRACK = ['bg-dark-surface-container-highest'];
+    const CHECKED_THUMB = ['bg-dark-on-primary'];
+    const UNCHECKED_THUMB = ['bg-dark-outline'];
+
+    function toggleSwitch(button) {
+      const checked = button.getAttribute('aria-checked') !== 'true';
+      button.setAttribute('aria-checked', String(checked));
+      const thumb = button.querySelector('.thumb');
+      button.classList.toggle(CHECKED_TRACK[0], checked);
+      button.classList.toggle(UNCHECKED_TRACK[0], !checked);
+      thumb.classList.toggle(CHECKED_THUMB[0], checked);
+      thumb.classList.toggle(UNCHECKED_THUMB[0], !checked);
+      thumb.style.transform = checked ? 'translateX(20px)' : 'translateX(0)';
+    }
+
+    function setAppearance(selected) {
+      document.querySelectorAll('.appearance-tab').forEach((tab) => {
+        const active = tab === selected;
+        tab.setAttribute('aria-selected', String(active));
+        tab.classList.toggle('bg-dark-secondary-container', active);
+        tab.classList.toggle('text-dark-on-secondary-container', active);
+        tab.classList.toggle('text-dark-on-surface-variant', !active);
+      });
+    }
+
+    const HEX = '0123456789abcdef';
+    function newAddress() {
+      let suffix = '';
+      for (let i = 0; i < 8; i += 1) suffix += HEX[Math.floor(Math.random() * HEX.length)];
+      return `saku-${suffix}@in.saku.app`;
+    }
+
+    function setLanguage(chip, label, code) {
+      document.querySelectorAll('.language-chip').forEach((other) => {
+        const active = other === chip;
+        other.setAttribute('aria-checked', String(active));
+        other.classList.toggle('bg-dark-secondary-container', active);
+        other.classList.toggle('text-dark-on-secondary-container', active);
+        other.classList.toggle('bg-dark-surface-container-high', !active);
+        other.classList.toggle('text-dark-on-surface', !active);
+      });
+      document.getElementById('language-current').textContent = code;
+    }
+
+    const AI_MODELS = { openai: 'gpt-4o-mini', anthropic: 'claude-sonnet-4', google: 'gemini-2.0-flash' };
+
+    function setProvider(chip, provider) {
+      document.querySelectorAll('.provider-chip').forEach((other) => {
+        const active = other === chip;
+        other.setAttribute('aria-checked', String(active));
+        other.classList.toggle('bg-dark-secondary-container', active);
+        other.classList.toggle('text-dark-on-secondary-container', active);
+        other.classList.toggle('bg-dark-surface-container-low', !active);
+        other.classList.toggle('text-dark-on-surface', !active);
+      });
+      document.getElementById('ai-model').textContent = AI_MODELS[provider];
+      // A key saved against one provider is not valid for another.
+      const key = document.getElementById('ai-key');
+      key.value = '';
+      key.placeholder = provider === 'anthropic' ? 'sk-ant-...' : provider === 'google' ? 'AIza...' : 'sk-...';
+      document.getElementById('ai-status').textContent = '\u25cb Not connected';
+      document.getElementById('ai-status').className = 'font-mono text-mono-sm text-dark-on-surface-variant tabular-nums';
+      markAiDirty();
+    }
+
+    function markAiDirty() {
+      const save = document.getElementById('ai-save');
+      const ready = document.getElementById('ai-key').value.trim().length >= 8;
+      save.disabled = !ready;
+      save.classList.toggle('opacity-40', !ready);
+    }
+
+    function toggleKeyVisibility() {
+      const input = document.getElementById('ai-key');
+      const revealed = input.type === 'password';
+      input.type = revealed ? 'text' : 'password';
+      document.getElementById('ai-key-reveal').setAttribute('aria-pressed', String(revealed));
+      document.getElementById('ai-key-reveal-icon').textContent = revealed ? 'visibility_off' : 'visibility';
+    }
+
+    function saveAiKey() {
+      const status = document.getElementById('ai-status');
+      status.textContent = '\u25cf Connected';
+      status.className = 'font-mono text-mono-sm text-success tabular-nums';
+      document.getElementById('ai-key').value = '';
+      document.getElementById('ai-key').placeholder = 'stored on device';
+      markAiDirty();
+    }
+
+    function regenerateAddress() {
+      document.getElementById('inbox-address').textContent = newAddress();
+    }
+
+    function copyAddress() {
+      const address = document.getElementById('inbox-address').textContent.trim();
+      navigator.clipboard?.writeText(address);
+      const icon = document.getElementById('inbox-copy-icon');
+      icon.textContent = 'check';
+      setTimeout(() => { icon.textContent = 'content_copy'; }, 1400);
+    }
+  </script>
+</body>
+</html>

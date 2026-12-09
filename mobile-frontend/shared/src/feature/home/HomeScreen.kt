@@ -45,6 +45,7 @@ import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuListCard
+import sjrah.saku.designsystem.components.SakuProfileButton
 import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuThemeToggle
@@ -53,6 +54,7 @@ import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
+import sjrah.saku.domain.SampleUser
 
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
@@ -67,6 +69,7 @@ fun HomeScreen(
     onAskSakuAi: () -> Unit,
     onSeeAllExpenses: () -> Unit,
     onOpenBudgets: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     /** Opens the first pocket's detail card on first composition — used by the screenshot harness. */
     openFirstDetail: Boolean = false,
@@ -104,6 +107,10 @@ fun HomeScreen(
                     icon = SakuIcons.Notifications,
                     contentDescription = "Open notifications",
                     onClick = {},
+                )
+                SakuProfileButton(
+                    initials = SampleUser.initials,
+                    onClick = onOpenSettings,
                 )
             },
         )
