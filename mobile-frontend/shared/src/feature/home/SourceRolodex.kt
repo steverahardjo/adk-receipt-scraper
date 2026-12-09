@@ -1,12 +1,16 @@
 package sjrah.saku.feature.home
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,6 +18,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +32,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
@@ -36,11 +45,31 @@ import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuHeadline
 import sjrah.saku.designsystem.components.SakuLabel
+import sjrah.saku.designsystem.components.SakuCardFace
+import sjrah.saku.designsystem.components.SakuCardFaces
+import sjrah.saku.designsystem.components.SakuCardNetwork
+import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuMono
+import sjrah.saku.designsystem.components.SakuPaymentCard
 import sjrah.saku.designsystem.components.SakuTag
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.HeadlineLevel
+
+/** How far one card behind the active one peeks above it. */
+private val DeckPeek = 8.dp
+
+/** What the account's card is printed with — the deck draws it exactly like the plastic. */
+@Immutable
+data class SakuCardVisual(
+    val product: String,
+    val number: String,
+    val expiry: String,
+    val network: SakuCardNetwork?,
+    val face: SakuCardFace,
+    val holder: String = "SARA RAHMAWATI",
+    val badge: String? = null,
+)
 
 /** One wallet, e-wallet or investment account in the Sources & pockets deck. */
 @Immutable
@@ -48,6 +77,7 @@ data class SakuSource(
     val brand: String,
     val initials: String,
     val type: String,
+    val card: SakuCardVisual,
     val account: String,
     val amount: String,
     val status: String,
@@ -79,6 +109,14 @@ internal val sampleSources = listOf(
     SakuSource(
         brand = "Bank Jago",
         initials = "JG",
+        card = SakuCardVisual(
+            product = "Everyday debit",
+            number = "•••• •••• •••• 4821",
+            expiry = "09/29",
+            network = SakuCardNetwork.Visa,
+            face = SakuCardFaces.Jago,
+            badge = "Debit",
+        ),
         type = "Bank",
         account = "Daily spend · •••• 4821",
         amount = "$1,850.00",
@@ -101,6 +139,14 @@ internal val sampleSources = listOf(
     SakuSource(
         brand = "GoPay",
         initials = "GP",
+        card = SakuCardVisual(
+            product = "GoPay wallet",
+            number = "•••• •••• •••• 9104",
+            expiry = "12/28",
+            network = SakuCardNetwork.Gpn,
+            face = SakuCardFaces.GoPay,
+            badge = "E-wallet",
+        ),
         type = "E-Wallet",
         account = "Quick pay · •••• 9104",
         amount = "$420.50",
@@ -123,6 +169,14 @@ internal val sampleSources = listOf(
     SakuSource(
         brand = "BCA Savings",
         initials = "BC",
+        card = SakuCardVisual(
+            product = "Runway savings",
+            number = "•••• •••• •••• 7732",
+            expiry = "03/30",
+            network = SakuCardNetwork.Mastercard,
+            face = SakuCardFaces.Bca,
+            badge = "Savings",
+        ),
         type = "Emergency",
         account = "Runway · •••• 7732",
         amount = "$12,400.00",
@@ -145,6 +199,14 @@ internal val sampleSources = listOf(
     SakuSource(
         brand = "Vanguard",
         initials = "VG",
+        card = SakuCardVisual(
+            product = "S&P 500 Core · 0.03% ER",
+            number = "AUTO-INVEST · $590/MO",
+            expiry = "",
+            network = null,
+            face = SakuCardFaces.Graphite,
+            badge = "Invested",
+        ),
         type = "S&P 500 Core",
         account = "Auto-invest · •••• 3019",
         amount = "$28,179.50",
@@ -187,21 +249,64 @@ fun SourceRolodex(
     val motion = SakuTheme.motion
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        Column {
-            // Stacked deck depth cue: a shorter card face peeking out above the active card.
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = spacing.lg)
-                    .fillMaxWidth()
-                    .height(12.dp)
-                    .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                    .background(colors.surfaceContainerHigh),
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                // The cards behind the active one lift above the pocket; reserve that bleed so the
+                // deck never collides with the section header sitting over it.
+                .padding(top = DeckPeek * 2)
+                // Swipe the deck like a stack of cards; the chips below stay for reachability.
+                .pointerInput(sources.size) {
+                    var travelled = 0f
+                    detectHorizontalDragGestures(
+                        onDragStart = { travelled = 0f },
+                        onHorizontalDrag = { _, delta -> travelled += delta },
+                        onDragEnd = {
+                            val threshold = 48.dp.toPx()
+                            when {
+                                travelled <= -threshold -> index = (index + 1) % sources.size
+                                travelled >= threshold -> index = (index - 1 + sources.size) % sources.size
+                            }
+                        },
+                    )
+                },
+        ) {
+            // The two cards behind: each shows its own lit edge, so the deck reads as a stack of
+            // differently branded cards instead of one outline.
+            DeckEdge(source = sources[(index + 2) % sources.size], inset = spacing.xl, peek = DeckPeek * 2)
+            DeckEdge(source = sources[(index + 1) % sources.size], inset = spacing.md, peek = DeckPeek)
+
             AnimatedContent(
                 targetState = index,
                 transitionSpec = {
-                    fadeIn(tween(motion.stateChangeDurationMillis)) togetherWith
-                        fadeOut(tween(motion.stateChangeDurationMillis))
+                    val forward = targetState > initialState
+                    val enterOffset: (Int) -> Int = if (forward) {
+                        { width -> width / 5 }
+                    } else {
+                        { width -> -width / 5 }
+                    }
+                    val exitOffset: (Int) -> Int = if (forward) {
+                        { width -> -width / 5 }
+                    } else {
+                        { width -> width / 5 }
+                    }
+                    (
+                        slideInHorizontally(
+                            animationSpec = tween(
+                                motion.surfaceEnterDurationMillis,
+                                easing = motion.surfaceEnterEasing,
+                            ),
+                            initialOffsetX = enterOffset,
+                        ) + fadeIn(tween(motion.stateChangeDurationMillis))
+                        ) togetherWith (
+                        slideOutHorizontally(
+                            animationSpec = tween(
+                                motion.surfaceExitDurationMillis,
+                                easing = motion.surfaceExitEasing,
+                            ),
+                            targetOffsetX = exitOffset,
+                        ) + fadeOut(tween(motion.stateChangeDurationMillis))
+                        ) using SizeTransform(clip = false)
                 },
                 label = "SourceCard",
             ) { current ->
@@ -248,6 +353,33 @@ fun SourceRolodex(
     }
 }
 
+/** One card behind the active one: only its lit top edge shows. */
+@Composable
+private fun DeckEdge(source: SakuSource, inset: Dp, peek: Dp) {
+    val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+    Box(
+        modifier = Modifier
+            .padding(horizontal = inset)
+            .fillMaxWidth()
+            .offset(y = -peek)
+            .height(peek + 10.dp)
+            .clip(shape)
+            .background(
+                Brush.linearGradient(
+                    listOf(source.card.face.top, source.card.face.bottom.copy(alpha = 0.9f)),
+                ),
+            )
+            .border(1.dp, source.card.face.edge.copy(alpha = 0.45f), shape),
+    )
+}
+
+/**
+ * One account in the deck: the card itself, printed with the brand's face, then its figure and
+ * pocket metadata underneath.
+ *
+ * The container is the same `surfaceContainer` pocket as before; the card inside is the physical
+ * object, so the hero is the plastic, not the text.
+ */
 @Composable
 private fun SourceCard(
     source: SakuSource,
@@ -265,40 +397,24 @@ private fun SourceCard(
             .background(colors.surfaceContainer)
             // Hold the card to open the pocket's detail overlay.
             .combinedClickable(onClick = {}, onLongClick = onLongPress)
-            .padding(spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(spacing.lg),
+            .padding(spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.md),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            BrandBadge(text = source.initials)
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SakuTitle(text = source.brand, level = TitleLevel.Medium, maxLines = 1)
-                    SakuTag(text = source.type)
-                }
-                SakuMono(
-                    text = source.account,
-                    level = sjrah.saku.designsystem.components.MonoLevel.Small,
-                    color = colors.onSurfaceVariant,
-                    maxLines = 1,
-                )
-            }
-            SakuMono(
-                text = "$position / $total",
-                level = sjrah.saku.designsystem.components.MonoLevel.Small,
-                color = colors.primary,
-                maxLines = 1,
-            )
-        }
+        SakuPaymentCard(
+            issuer = source.brand,
+            product = source.card.product,
+            number = source.card.number,
+            holder = source.card.holder,
+            expiry = source.card.expiry,
+            network = source.card.network,
+            face = source.card.face,
+            badge = source.card.badge,
+        )
 
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalAlignment = Alignment.Bottom,
         ) {
@@ -311,8 +427,31 @@ private fun SourceCard(
             )
             SakuMono(
                 text = source.status,
-                level = sjrah.saku.designsystem.components.MonoLevel.Small,
+                level = MonoLevel.Small,
                 color = if (source.statusIsPositive) SakuTheme.semantic.positive else colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SakuTag(text = source.type)
+            SakuMono(
+                text = source.account,
+                level = MonoLevel.Small,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+            SakuMono(
+                text = "$position / $total",
+                level = MonoLevel.Small,
+                color = source.card.face.edge,
                 maxLines = 1,
             )
         }
@@ -363,9 +502,10 @@ private fun SourceGridCard(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            BrandBadge(source = source)
             SakuLabel(
                 text = source.brand,
                 level = LabelLevel.Large,
@@ -397,20 +537,22 @@ private fun SourceGridCard(
     }
 }
 
+/** A pocket's initials, printed on its card's face rather than on a generic tile. */
 @Composable
-private fun BrandBadge(text: String) {
-    val colors = SakuTheme.colors
+private fun BrandBadge(source: SakuSource, size: Dp = 36.dp) {
+    val face = source.card.face
     Box(
         modifier = Modifier
-            .size(40.dp)
-            .clip(SakuShapes.md)
-            .background(colors.primaryContainer),
+            .size(size)
+            .clip(SakuShapes.sm)
+            .background(Brush.linearGradient(listOf(face.top, face.bottom)))
+            .border(1.dp, face.edge.copy(alpha = 0.55f), SakuShapes.sm),
         contentAlignment = Alignment.Center,
     ) {
         SakuLabel(
-            text = text,
+            text = source.initials,
             level = LabelLevel.Medium,
-            color = colors.onPrimaryContainer,
+            color = face.ink,
             maxLines = 1,
         )
     }

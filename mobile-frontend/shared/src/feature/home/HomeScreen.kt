@@ -247,9 +247,11 @@ fun HomeScreen(
                             onSourceLongPress = { detailSource = it },
                         )
                     } else {
+                        // Wider than the grid gap: the deck lifts two card edges into this space.
                         SourceRolodex(
                             sources = sampleSources,
                             onSourceLongPress = { detailSource = it },
+                            modifier = Modifier.padding(top = spacing.md),
                         )
                     }
                 }
