@@ -29,6 +29,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuShapes
@@ -38,7 +39,9 @@ import sjrah.saku.designsystem.SakuTheme
  * Input field from the sticker sheet (`input-field-text`, `input-field-icon`).
  *
  * Borderless by design: a `surfaceContainerLow` well that grows a 1dp indigo ring when focused. The
- * well is 52dp tall by default, comfortably above the 44dp touch minimum.
+ * well is 52dp tall by default, comfortably above the 44dp touch minimum. Callers that hold a
+ * secret (an API key) pass a [visualTransformation] mask and can put the reveal toggle in
+ * [trailingContent].
  *
  * ```kotlin
  * SakuTextField(
@@ -64,6 +67,7 @@ fun SakuTextField(
     singleLine: Boolean = true,
     enabled: Boolean = true,
     minHeight: Dp = 52.dp,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
@@ -93,6 +97,7 @@ fun SakuTextField(
                 singleLine = singleLine,
                 textStyle = resolvedTextStyle(textStyle),
                 cursorBrush = SolidColor(SakuTheme.colors.primary),
+                visualTransformation = visualTransformation,
                 keyboardOptions = keyboardOptions,
                 keyboardActions = keyboardActions,
                 interactionSource = interactionSource,
@@ -118,6 +123,7 @@ fun SakuTextField(
     singleLine: Boolean = true,
     enabled: Boolean = true,
     minHeight: Dp = 52.dp,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
@@ -147,6 +153,7 @@ fun SakuTextField(
                 singleLine = singleLine,
                 textStyle = resolvedTextStyle(textStyle),
                 cursorBrush = SolidColor(SakuTheme.colors.primary),
+                visualTransformation = visualTransformation,
                 keyboardOptions = keyboardOptions,
                 keyboardActions = keyboardActions,
                 interactionSource = interactionSource,
