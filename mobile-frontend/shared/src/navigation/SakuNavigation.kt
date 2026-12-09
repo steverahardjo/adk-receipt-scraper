@@ -38,6 +38,9 @@ sealed interface SakuRoute {
     /** Budgets & spending analytics. */
     data object Budgets : SakuRoute
 
+    /** The mobile daemon's consent list: which apps may hand Saku their notifications. */
+    data object DaemonApps : SakuRoute
+
     /** Profile & settings, opened from the avatar in the home header. */
     data object Settings : SakuRoute
 }

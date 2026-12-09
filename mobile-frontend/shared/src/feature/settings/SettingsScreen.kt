@@ -1,8 +1,6 @@
 package sjrah.saku.feature.settings
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,15 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -75,7 +70,6 @@ import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.SakuUser
 import sjrah.saku.domain.SampleUser
-import sjrah.saku.domain.WatchedApp
 import sjrah.saku.domain.sampleWatchedApps
 import sjrah.saku.domain.watchSummary
 
@@ -100,6 +94,7 @@ fun SettingsScreen(
     preferences: SakuPreferences,
     onBack: () -> Unit,
     onOpenBudgets: () -> Unit,
+    onOpenDaemonApps: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
     user: SakuUser = SampleUser,
@@ -143,7 +138,7 @@ fun SettingsScreen(
 
             AccountSecuritySection(preferences, user, onSignOut)
 
-            AutomationSection(preferences)
+            AutomationSection(preferences, onOpenDaemonApps)
 
             PreferencesSection(preferences, onOpenBudgets)
 
@@ -394,7 +389,10 @@ private fun PinField(
 // region Automation
 
 @Composable
-private fun AutomationSection(preferences: SakuPreferences) {
+private fun AutomationSection(
+    preferences: SakuPreferences,
+    onOpenDaemonApps: () -> Unit,
+) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
 
@@ -414,7 +412,7 @@ private fun AutomationSection(preferences: SakuPreferences) {
         }
 
         SettingsBlock(title = "Mobile daemon") {
-            NotificationDaemonCard(preferences)
+            NotificationDaemonCard(preferences, onOpenDaemonApps)
         }
 
         SettingsBlock(title = "Saku AI") {
@@ -545,18 +543,20 @@ private fun StatementParserCard(preferences: SakuPreferences) {
  * The mobile daemon: reads the payment notifications the banking apps post, so a spend is filed the
  * moment it lands instead of waiting for a statement.
  *
- * The app list is consent, not configuration, so it opens itself the moment the daemon is switched
- * on — that is the one moment the user has to answer "which apps". The row keeps it reachable
- * afterwards, and the list collapses with the daemon.
+ * The card only carries the switch and the current state. Choosing which apps may be read is a
+ * decision worth its own page, so switching the daemon on (or tapping the row afterwards) opens
+ * [DaemonAppsScreen] — that is the one moment the user has to answer "which apps".
  */
 @Composable
-private fun NotificationDaemonCard(preferences: SakuPreferences) {
+private fun NotificationDaemonCard(
+    preferences: SakuPreferences,
+    onOpenDaemonApps: () -> Unit,
+) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val semantic = SakuTheme.semantic
     val daemonOn = preferences.notificationDaemon
     val access = preferences.notificationAccessGranted
-    var appsOpen by rememberSaveable { mutableStateOf(false) }
     val watched = preferences.watchedApps
 
     SakuCard(variant = SakuCardVariant.Elevated) {
@@ -607,92 +607,41 @@ private fun NotificationDaemonCard(preferences: SakuPreferences) {
                 checked = daemonOn,
                 onCheckedChange = { enabled ->
                     preferences.notificationDaemon = enabled
-                    // First run: the app list is the point of switching this on.
-                    appsOpen = enabled
+                    // Switching it on is the consent moment: choose the apps straight away.
+                    if (enabled) onOpenDaemonApps()
                 },
             )
 
             if (daemonOn) {
-                if (!access) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(SakuShapes.md)
-                            .background(colors.surfaceContainer)
-                            .padding(horizontal = spacing.md, vertical = spacing.sm),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                SakuListRow(
+                    title = "Apps the daemon may read",
+                    subtitle = if (access) {
+                        "Tap to change which apps hand Saku their alerts"
+                    } else {
+                        "Notification access is still off"
+                    },
+                    icon = SakuIcons.FilterList,
+                    onClick = onOpenDaemonApps,
+                    trailing = {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            SakuLabel(text = "Notification access", level = LabelLevel.Medium)
-                            SakuLabel(
-                                text = "Android has to hand Saku the alerts before the daemon " +
-                                    "can read them.",
-                                level = LabelLevel.Small,
+                            SakuMono(
+                                text = watchSummary(sampleWatchedApps, watched),
+                                level = MonoLevel.Small,
                                 color = colors.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                            Icon(
+                                imageVector = SakuIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = colors.onSurfaceVariant,
+                                modifier = Modifier.size(20.dp),
                             )
                         }
-                        SakuButton(
-                            text = "Allow",
-                            onClick = { preferences.notificationAccessGranted = true },
-                            variant = SakuButtonVariant.Tonal,
-                        )
-                    }
-                }
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(SakuShapes.md)
-                        .clickable(role = Role.Button) { appsOpen = !appsOpen }
-                        .padding(vertical = spacing.xs),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SakuLabel(
-                        text = "Apps the daemon may read",
-                        level = LabelLevel.Large,
-                        modifier = Modifier.weight(1f),
-                    )
-                    SakuMono(
-                        text = watchSummary(sampleWatchedApps, watched),
-                        level = MonoLevel.Small,
-                        color = colors.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                    Icon(
-                        imageVector = SakuIcons.ChevronDown,
-                        contentDescription = if (appsOpen) "Hide apps" else "Show apps",
-                        tint = colors.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(20.dp)
-                            .rotate(if (appsOpen) 180f else 0f),
-                    )
-                }
-
-                AnimatedVisibility(visible = appsOpen) {
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                        SakuListCard {
-                            sampleWatchedApps.forEachIndexed { index, app ->
-                                WatchedAppRow(
-                                    app = app,
-                                    watched = app.id in watched,
-                                    onWatchedChange = { preferences.setWatchedApp(app.id, it) },
-                                    showDivider = index < sampleWatchedApps.lastIndex,
-                                )
-                            }
-                        }
-                        SakuText(
-                            text = "Switching an app off stops the daemon reading it, and " +
-                                "Android can revoke access at any time in system settings.",
-                            style = SakuTheme.type.bodySmall,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
-                }
+                    },
+                )
             } else {
                 SakuText(
                     text = "Off, and reading nothing. Turn it on to choose which apps it may read.",
@@ -702,25 +651,6 @@ private fun NotificationDaemonCard(preferences: SakuPreferences) {
             }
         }
     }
-}
-
-/** One app in the watch list: what it is, the package it filters on, and its own switch. */
-@Composable
-private fun WatchedAppRow(
-    app: WatchedApp,
-    watched: Boolean,
-    onWatchedChange: (Boolean) -> Unit,
-    showDivider: Boolean,
-) {
-    SakuListRow(
-        title = app.name,
-        subtitle = "${app.kind} \u00B7 ${app.packageName}",
-        icon = if (app.kind == "Bank") SakuIcons.AccountBalance else SakuIcons.Wallet,
-        showDivider = showDivider,
-        trailing = {
-            SakuSwitch(checked = watched, onCheckedChange = onWatchedChange)
-        },
-    )
 }
 
 @Composable
@@ -1254,37 +1184,6 @@ private fun SwitchRow(
             SakuSwitch(checked = checked, onCheckedChange = onCheckedChange)
         },
     )
-}
-
-/** The same switch pairing as [SwitchRow], for cards that hold prose rather than a list. */
-@Composable
-private fun InlineSwitch(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(spacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(spacing.xs),
-        ) {
-            SakuLabel(text = title, level = LabelLevel.Large)
-            SakuLabel(
-                text = subtitle,
-                level = LabelLevel.Small,
-                color = colors.onSurfaceVariant,
-            )
-        }
-        SakuSwitch(checked = checked, onCheckedChange = onCheckedChange)
-    }
 }
 
 @Composable
