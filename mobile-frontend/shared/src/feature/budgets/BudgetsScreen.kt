@@ -50,7 +50,11 @@ import sjrah.saku.designsystem.components.charts.SakuChartLegendItem
 import sjrah.saku.designsystem.components.charts.SakuChartSlice
 import sjrah.saku.designsystem.components.charts.SakuDonutChart
 import sjrah.saku.designsystem.components.charts.SakuLineChart
-import kotlin.math.abs
+import sjrah.saku.domain.BudgetPeriod
+import sjrah.saku.domain.BudgetSnapshot
+import sjrah.saku.domain.PocketBudget
+import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.sampleBudget
 import kotlin.math.roundToInt
 
 /**
@@ -79,10 +83,10 @@ fun BudgetsScreen(
     // Cap edits are kept per period, so flipping back to November shows November's caps again.
     val capOverrides = remember { mutableStateMapOf<String, Int>() }
 
-    val snapshot = remember(period) { snapshotFor(period) }
-    val overallCap = capOverrides[capKey(period, OverallCapKey)] ?: snapshot.cap
-    val remaining = overallCap - snapshot.spent
-    val overallProgress = snapshot.spent.toFloat() / overallCap
+    val snapshot = remember(period) { sampleBudget(period) }
+    val overallCap = capOverrides[capKey(period, OverallCapKey)] ?: snapshot.capCents
+    val remaining = overallCap - snapshot.spentCents
+    val overallProgress = snapshot.spentCents.toFloat() / overallCap
 
     val slices = remember(snapshot, colors, semantic) {
         val palette = listOf(
@@ -107,6 +111,13 @@ fun BudgetsScreen(
                 color = slice.color,
             )
         }
+    }
+    // The domain plots plain points; the design-system chart wants its own datum type.
+    val dailySpend = remember(snapshot) {
+        snapshot.dailySpend.map { SakuChartDatum(it.label, it.value) }
+    }
+    val trend = remember(snapshot) {
+        snapshot.trend.map { SakuChartDatum(it.label, it.value) }
     }
 
     Column(
@@ -164,7 +175,7 @@ fun BudgetsScreen(
                                 level = LabelLevel.Medium,
                                 color = colors.onSurfaceVariant,
                             )
-                            SakuDisplay(text = formatUsd(snapshot.spent))
+                            SakuDisplay(text = formatUsd(snapshot.spentCents))
                         }
                         SakuDeltaBadge(
                             text = snapshot.deltaLabel,
@@ -213,14 +224,14 @@ fun BudgetsScreen(
                                 color = colors.onSurfaceVariant,
                             )
                             SakuMono(
-                                text = "Avg \$${snapshot.averagePerDay}/day",
+                                text = "Avg ${formatUsd(snapshot.averagePerDayCents, compact = true)}/day",
                                 level = MonoLevel.Small,
                                 color = colors.onSurfaceVariant,
                             )
                         }
                         SakuBarChart(
-                            data = snapshot.dailySpend,
-                            highlightIndex = snapshot.dailySpend.lastIndex - 1,
+                            data = dailySpend,
+                            highlightIndex = dailySpend.lastIndex - 1,
                         )
                     }
                 }
@@ -245,7 +256,7 @@ fun BudgetsScreen(
                             maxLines = 1,
                         )
                     }
-                    SakuLineChart(data = snapshot.trend)
+                    SakuLineChart(data = trend)
                 }
             }
 
@@ -301,16 +312,16 @@ fun BudgetsScreen(
                 }
 
                 snapshot.pockets.forEach { pocket ->
-                    val key = capKey(period, pocket.name)
-                    val cap = capOverrides[key] ?: pocket.cap
-                    val ratio = pocket.spent.toFloat() / cap
+                    val cap = capOverrides[capKey(period, pocket.id)] ?: pocket.capCents
+                    val ratio = pocket.spentCents.toFloat() / cap
                     PocketBudgetCard(
                         pocket = pocket,
                         cap = cap,
                         ratio = ratio,
                         editing = editingCaps,
                         onCapChange = { cents ->
-                            capOverrides[key] = (cap + cents).coerceAtLeast(MinimumCapCents)
+                            capOverrides[capKey(period, pocket.id)] =
+                                (cap + cents).coerceAtLeast(MinimumCapCents)
                         },
                     )
                 }
@@ -344,9 +355,9 @@ private fun PocketBudgetCard(
         else -> colors.primaryContainer
     }
     val status = when {
-        overCap -> "${formatUsd(pocket.spent - cap)} over cap"
+        overCap -> "${formatUsd(pocket.spentCents - cap)} over cap"
         nearCap -> "${(ratio * 100).roundToInt()}% of monthly cap"
-        else -> "${formatUsd(cap - pocket.spent)} left"
+        else -> "${formatUsd(cap - pocket.spentCents)} left"
     }
 
     SakuCard(
@@ -360,7 +371,7 @@ private fun PocketBudgetCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SakuIconTile(
-                    icon = pocket.icon,
+                    icon = pocketIcon(pocket.id),
                     contentDescription = null,
                     containerColor = colors.surfaceContainer,
                     contentColor = accent,
@@ -381,7 +392,7 @@ private fun PocketBudgetCard(
                     )
                 }
                 SakuMono(
-                    text = "${formatUsd(pocket.spent, compact = true)} / " +
+                    text = "${formatUsd(pocket.spentCents, compact = true)} / " +
                         formatUsd(cap, compact = true),
                     level = MonoLevel.Medium,
                     maxLines = 1,
@@ -430,191 +441,27 @@ private fun Divider() {
     )
 }
 
-/** The period chips: a single month, or the whole quarter. */
-private enum class BudgetPeriod(val label: String) {
-    December("December"),
-    November("November"),
-    Q4("Q4 2026"),
-}
-
-private data class CategoryShare(val label: String, val percent: Float)
-
-private data class PocketBudget(
-    val name: String,
-    val icon: ImageVector,
-    val spent: Int,
-    val cap: Int,
-)
-
-private data class BudgetSnapshot(
-    /** All amounts in cents. */
-    val spent: Int,
-    val cap: Int,
-    val deltaLabel: String,
-    val deltaPositive: Boolean,
-    val averagePerDay: Int,
-    val dailySpend: List<SakuChartDatum>,
-    val trend: List<SakuChartDatum>,
-    val trendLabel: String,
-    val trendPositive: Boolean,
-    val categories: List<CategoryShare>,
-    val pockets: List<PocketBudget>,
-) {
-    /** Compact total for the donut hole: `$2.2k`, `$6.6k`. */
-    val spentShort: String
-        get() = if (spent >= 100_000) "\$${compactThousands(spent)}k" else formatUsd(spent, compact = true)
-}
-
-private const val OverallCapKey = "overall"
+/** A pocket that is this close to its cap switches to the warning tone. */
 private const val NearCapThreshold = 0.9f
+
+/** The overall cap is editable too, so it needs a key next to the per-pocket ones. */
+private const val OverallCapKey = "overall"
+
+/** One tap of the cap stepper, and the floor a cap can be stepped down to. */
 private const val CapStepCents = 2_500
 private const val MinimumCapCents = 2_500
 
-private fun capKey(period: BudgetPeriod, name: String) = "${period.name}:$name"
+/** Cap overrides are keyed by period and pocket, so each period keeps its own edits. */
+private fun capKey(period: BudgetPeriod, id: String) = "${period.name}:$id"
 
 /**
- * Grouped `$2,210.00` formatting; cents in, presentation out.
- *
- * @param compact drops a zero cent part, so caps and `spent / cap` pairs stay on one line:
- *   `$412 / $500` instead of `$412.00 / $500.00`.
+ * The domain models a pocket without an icon, so the mapping lives with the screen that draws it.
+ * Unknown ids fall back to a generic tag rather than failing the composition.
  */
-private fun formatUsd(cents: Int, compact: Boolean = false): String {
-    val sign = if (cents < 0) "-" else ""
-    val absolute = abs(cents)
-    val dollars = (absolute / 100).toString()
-        .reversed()
-        .chunked(3)
-        .joinToString(",")
-        .reversed()
-    val remainder = absolute % 100
-    if (compact && remainder == 0) return "$sign\$$dollars"
-    return "$sign\$$dollars.${remainder.toString().padStart(2, '0')}"
-}
-
-/** `221000` → `2.2`: one decimal below 10k, whole thousands above, for chart centres. */
-private fun compactThousands(cents: Int): String {
-    val thousands = cents / 100_000f
-    return if (thousands < 10f) {
-        val rounded = (thousands * 10).roundToInt()
-        if (rounded % 10 == 0) "${rounded / 10}" else "${rounded / 10}.${rounded % 10}"
-    } else {
-        thousands.roundToInt().toString()
-    }
-}
-
-private fun snapshotFor(period: BudgetPeriod): BudgetSnapshot = when (period) {
-    BudgetPeriod.December -> BudgetSnapshot(
-        spent = 221_000,
-        cap = 300_000,
-        deltaLabel = "-14% vs avg",
-        deltaPositive = true,
-        averagePerDay = 73,
-        dailySpend = listOf(
-            SakuChartDatum("M", 40f),
-            SakuChartDatum("T", 56f),
-            SakuChartDatum("W", 32f),
-            SakuChartDatum("T", 64f),
-            SakuChartDatum("F", 48f),
-            SakuChartDatum("S", 80f),
-            SakuChartDatum("S", 24f),
-        ),
-        trend = listOf(
-            SakuChartDatum("Jul", 2290f),
-            SakuChartDatum("Aug", 2180f),
-            SakuChartDatum("Sep", 2420f),
-            SakuChartDatum("Oct", 2050f),
-            SakuChartDatum("Nov", 2180f),
-            SakuChartDatum("Dec", 2210f),
-        ),
-        trendLabel = "-8.2% Jul–Dec",
-        trendPositive = true,
-        categories = listOf(
-            CategoryShare("Groceries", 42f),
-            CategoryShare("Dining", 30f),
-            CategoryShare("Transport", 18f),
-            CategoryShare("Subs", 10f),
-        ),
-        pockets = listOf(
-            PocketBudget("Dining & coffee", SakuIcons.Restaurant, spent = 41_250, cap = 50_000),
-            PocketBudget("Groceries", SakuIcons.ShoppingBag, spent = 58_420, cap = 75_000),
-            PocketBudget("Transport & fuel", SakuIcons.DirectionsCar, spent = 24_500, cap = 40_000),
-            PocketBudget("Subscriptions", SakuIcons.Autorenew, spent = 14_800, cap = 15_000),
-        ),
-    )
-
-    BudgetPeriod.November -> BudgetSnapshot(
-        spent = 218_000,
-        cap = 300_000,
-        deltaLabel = "-3% vs avg",
-        deltaPositive = true,
-        averagePerDay = 73,
-        dailySpend = listOf(
-            SakuChartDatum("M", 72f),
-            SakuChartDatum("T", 48f),
-            SakuChartDatum("W", 88f),
-            SakuChartDatum("T", 36f),
-            SakuChartDatum("F", 64f),
-            SakuChartDatum("S", 56f),
-            SakuChartDatum("S", 40f),
-        ),
-        trend = listOf(
-            SakuChartDatum("Jun", 2380f),
-            SakuChartDatum("Jul", 2290f),
-            SakuChartDatum("Aug", 2180f),
-            SakuChartDatum("Sep", 2420f),
-            SakuChartDatum("Oct", 2050f),
-            SakuChartDatum("Nov", 2180f),
-        ),
-        trendLabel = "-8.4% Jun–Nov",
-        trendPositive = true,
-        categories = listOf(
-            CategoryShare("Groceries", 38f),
-            CategoryShare("Dining", 27f),
-            CategoryShare("Transport", 21f),
-            CategoryShare("Subs", 14f),
-        ),
-        pockets = listOf(
-            PocketBudget("Dining & coffee", SakuIcons.Restaurant, spent = 46_300, cap = 50_000),
-            PocketBudget("Groceries", SakuIcons.ShoppingBag, spent = 61_800, cap = 75_000),
-            PocketBudget("Transport & fuel", SakuIcons.DirectionsCar, spent = 31_400, cap = 40_000),
-            PocketBudget("Subscriptions", SakuIcons.Autorenew, spent = 14_200, cap = 15_000),
-        ),
-    )
-
-    BudgetPeriod.Q4 -> BudgetSnapshot(
-        spent = 660_000,
-        cap = 900_000,
-        deltaLabel = "+2.1% vs Q3",
-        deltaPositive = false,
-        averagePerDay = 72,
-        dailySpend = listOf(
-            SakuChartDatum("Oct 1", 64f),
-            SakuChartDatum("Nov 1", 72f),
-            SakuChartDatum("Dec 1", 58f),
-            SakuChartDatum("Dec 8", 84f),
-            SakuChartDatum("Dec 15", 66f),
-            SakuChartDatum("Dec 22", 92f),
-            SakuChartDatum("Dec 31", 48f),
-        ),
-        trend = listOf(
-            SakuChartDatum("Q1", 6980f),
-            SakuChartDatum("Q2", 6720f),
-            SakuChartDatum("Q3", 6460f),
-            SakuChartDatum("Q4", 6600f),
-        ),
-        trendLabel = "+2.1% Q3–Q4",
-        trendPositive = false,
-        categories = listOf(
-            CategoryShare("Groceries", 40f),
-            CategoryShare("Dining", 29f),
-            CategoryShare("Transport", 19f),
-            CategoryShare("Subs", 12f),
-        ),
-        pockets = listOf(
-            PocketBudget("Dining & coffee", SakuIcons.Restaurant, spent = 133_200, cap = 150_000),
-            PocketBudget("Groceries", SakuIcons.ShoppingBag, spent = 189_600, cap = 225_000),
-            PocketBudget("Transport & fuel", SakuIcons.DirectionsCar, spent = 96_800, cap = 120_000),
-            PocketBudget("Subscriptions", SakuIcons.Autorenew, spent = 44_100, cap = 45_000),
-        ),
-    )
+private fun pocketIcon(id: String): ImageVector = when (id) {
+    "dining" -> SakuIcons.Restaurant
+    "groceries" -> SakuIcons.ShoppingBag
+    "transport" -> SakuIcons.DirectionsCar
+    "subscriptions" -> SakuIcons.Autorenew
+    else -> SakuIcons.ReceiptLong
 }
