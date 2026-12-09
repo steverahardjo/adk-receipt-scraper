@@ -293,7 +293,8 @@ enum class SakuChatFileKind(val label: String) {
  * A file an answer offers: what it is, how big, and a download affordance.
  *
  * The row is metadata-first — name over `kind · size` — because the download itself is a tap on the
- * whole row, not a hunt for a small button.
+ * whole row, not a hunt for a small button. Once [downloaded], the trailing tile turns into a check
+ * and the row stops asking: the file is on the device.
  */
 @Composable
 fun SakuChatFile(
@@ -303,6 +304,7 @@ fun SakuChatFile(
     kind: SakuChatFileKind,
     onDownload: () -> Unit,
     modifier: Modifier = Modifier,
+    downloaded: Boolean = false,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
@@ -352,10 +354,19 @@ fun SakuChatFile(
             modifier = Modifier
                 .size(36.dp)
                 .clip(SakuShapes.pill)
-                .background(colors.primaryContainer),
+                .background(if (downloaded) colors.surfaceContainerHighest else colors.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            DownloadGlyph(tint = colors.onPrimaryContainer, modifier = Modifier.size(18.dp))
+            if (downloaded) {
+                Icon(
+                    imageVector = SakuIcons.Check,
+                    contentDescription = "Downloaded",
+                    tint = SakuTheme.semantic.positive,
+                    modifier = Modifier.size(18.dp),
+                )
+            } else {
+                DownloadGlyph(tint = colors.onPrimaryContainer, modifier = Modifier.size(18.dp))
+            }
         }
     }
 }

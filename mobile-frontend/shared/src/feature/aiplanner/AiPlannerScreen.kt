@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,6 +47,15 @@ import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuBody
 import sjrah.saku.designsystem.components.SakuChatAttachment
 import sjrah.saku.designsystem.components.SakuChatBubble
+import sjrah.saku.designsystem.components.SakuChatChart
+import sjrah.saku.designsystem.components.SakuChatChartKind
+import sjrah.saku.designsystem.components.SakuChatChoices
+import sjrah.saku.designsystem.components.SakuChatFile
+import sjrah.saku.designsystem.components.SakuChatFileKind
+import sjrah.saku.designsystem.components.SakuChatOption
+import sjrah.saku.designsystem.components.SakuChatSource
+import sjrah.saku.designsystem.components.SakuChatSourceKind
+import sjrah.saku.designsystem.components.SakuChatSources
 import sjrah.saku.designsystem.components.SakuChatComposer
 import sjrah.saku.designsystem.components.SakuChatReasoning
 import sjrah.saku.designsystem.components.SakuChatRole
@@ -60,7 +70,18 @@ import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.rememberSakuChrome
+import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.sakuChrome
+import sjrah.saku.domain.ChartPoint
+import sjrah.saku.domain.ChatAction
+import sjrah.saku.domain.ChatAnswer
+import sjrah.saku.domain.ChatBlock
+import sjrah.saku.domain.ChatChartKind
+import sjrah.saku.domain.ChatFileKind
+import sjrah.saku.domain.ChatFigure
+import sjrah.saku.domain.ChatOption
+import sjrah.saku.domain.ChatSource
+import sjrah.saku.domain.ChatSourceKind
 
 /**
  * Saku AI (design: `design/screens/ai_financial_planner_chat`).
@@ -77,6 +98,9 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
     val chrome = rememberSakuChrome()
 
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(SampleThread) } }
+    // Answers can ask questions; the ticks live here so a block keeps them while the thread scrolls.
+    val selections = remember { mutableStateMapOf<String, Set<String>>() }
+    val downloaded = remember { mutableStateListOf<String>() }
     var draft by remember { mutableStateOf("") }
     val attachments = remember { mutableStateListOf<SakuChatAttachment>() }
     var nextAttachmentId by remember { mutableStateOf(1L) }
@@ -168,32 +192,63 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                     }
 
                     is ChatMessage.Assistant -> SakuChatBubble(role = SakuChatRole.Assistant) {
-                        if (message.reasoning != null) {
-                            SakuChatReasoning(text = message.reasoning)
+                        val answer = message.answer
+                        if (answer.reasoning != null) {
+                            SakuChatReasoning(text = answer.reasoning)
                         }
                         SakuText(
-                            text = annotated(message.body),
+                            text = annotated(answer.body),
                             style = SakuTheme.type.bodyMedium,
                             color = SakuTheme.colors.onSurface,
                         )
-                        if (message.stats.isNotEmpty()) {
+                        if (answer.figures.isNotEmpty()) {
                             SakuChatStatGrid {
-                                message.stats.forEach { stat ->
+                                answer.figures.forEach { figure ->
                                     SakuChatStat(
-                                        label = stat.label,
-                                        value = stat.value,
-                                        valueColor = if (stat.positive) SakuTheme.semantic.positive else Color.Unspecified,
+                                        label = figure.label,
+                                        value = figure.value,
+                                        valueColor = if (figure.positive) {
+                                            SakuTheme.semantic.positive
+                                        } else {
+                                            Color.Unspecified
+                                        },
                                         modifier = Modifier.weight(1f),
                                     )
                                 }
                             }
                         }
-                        if (message.actions.isNotEmpty()) {
+                        answer.blocks.forEach { block ->
+                            ChatBlockContent(
+                                block = block,
+                                selections = selections,
+                                onToggleOption = { question, optionId ->
+                                    val current = selections[question.id].orEmpty()
+                                    val next = question.selectionAfter(current, optionId)
+                                    selections[question.id] = next
+                                    if (!question.multiSelect) {
+                                        // In a chat a single choice *is* the reply.
+                                        val label = question.options
+                                            .firstOrNull { it.id == optionId }
+                                            ?.label
+                                        if (label != null) send(label)
+                                    }
+                                },
+                                onConfirmSelection = { question ->
+                                    val labels = question.options
+                                        .filter { it.id in selections[question.id].orEmpty() }
+                                        .joinToString(", ") { it.label }
+                                    if (labels.isNotEmpty()) send(labels)
+                                },
+                                downloaded = downloaded,
+                                onDownload = { downloaded += it },
+                            )
+                        }
+                        if (answer.actions.isNotEmpty()) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                message.actions.forEach { action ->
+                                answer.actions.forEach { action ->
                                     SakuChip(
                                         text = action.label,
                                         onClick = { send(action.prompt) },
@@ -211,6 +266,17 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                                 }
                             }
                         }
+                        // The badge row sits last: where the figures above came from.
+                        SakuChatSources(
+                            sources = answer.sources.map { source ->
+                                SakuChatSource(
+                                    id = source.id,
+                                    label = source.label,
+                                    detail = source.detail,
+                                    kind = source.kind.toSakuKind(),
+                                )
+                            },
+                        )
                     }
                 }
             }
@@ -329,19 +395,13 @@ private fun annotated(text: String): AnnotatedString = buildAnnotatedString {
     }
 }
 
-/** One entry in the thread. */
+/** One entry in the thread: a user turn, or an answer in the shape the planner returns. */
 private sealed interface ChatMessage {
     val key: Long
 
     data class User(val text: String, override val key: Long = nextKey()) : ChatMessage
 
-    data class Assistant(
-        val body: String,
-        val reasoning: String? = null,
-        val stats: List<ChatStat> = emptyList(),
-        val actions: List<ChatAction> = emptyList(),
-        override val key: Long = nextKey(),
-    ) : ChatMessage
+    data class Assistant(val answer: ChatAnswer, override val key: Long = nextKey()) : ChatMessage
 
     companion object {
         private var counter = 0L
@@ -353,31 +413,139 @@ private sealed interface ChatMessage {
     }
 }
 
-private data class ChatStat(val label: String, val value: String, val positive: Boolean = false)
+/**
+ * Draws one rich block.
+ *
+ * The mapping is deliberately total and local: the domain describes blocks, the design system draws
+ * them, and this is the only place that knows both. A new block kind needs a branch here and nothing
+ * else in the thread changes.
+ */
+@Composable
+private fun ChatBlockContent(
+    block: ChatBlock,
+    selections: Map<String, Set<String>>,
+    onToggleOption: (ChatBlock.Question, String) -> Unit,
+    onConfirmSelection: (ChatBlock.Question) -> Unit,
+    downloaded: List<String>,
+    onDownload: (String) -> Unit,
+) {
+    when (block) {
+        is ChatBlock.Chart -> SakuChatChart(
+            title = block.title,
+            data = block.points.map { SakuChartDatum(it.label, it.value) },
+            caption = block.caption,
+            kind = block.kind.toSakuKind(),
+            highlightIndex = block.highlightIndex,
+        )
 
-private data class ChatAction(val label: String, val prompt: String, val primary: Boolean = false)
+        is ChatBlock.Question -> SakuChatChoices(
+            prompt = block.prompt,
+            options = block.options.map { SakuChatOption(it.id, it.label, it.detail) },
+            selected = selections[block.id].orEmpty(),
+            onToggle = { optionId -> onToggleOption(block, optionId) },
+            multiSelect = block.multiSelect,
+            onConfirm = if (block.multiSelect) {
+                { onConfirmSelection(block) }
+            } else {
+                null
+            },
+        )
 
-private data class Prompt(val label: String, val prompt: String, val icon: androidx.compose.ui.graphics.vector.ImageVector? = null)
+        is ChatBlock.File -> SakuChatFile(
+            name = block.name,
+            detail = block.detail,
+            sizeLabel = block.sizeLabel,
+            kind = block.kind.toSakuKind(),
+            downloaded = block.id in downloaded,
+            onDownload = { onDownload(block.id) },
+        )
+    }
+}
+
+private fun ChatChartKind.toSakuKind(): SakuChatChartKind = when (this) {
+    ChatChartKind.Line -> SakuChatChartKind.Line
+    ChatChartKind.Bar -> SakuChatChartKind.Bar
+    ChatChartKind.Donut -> SakuChatChartKind.Donut
+}
+
+private fun ChatFileKind.toSakuKind(): SakuChatFileKind = when (this) {
+    ChatFileKind.Pdf -> SakuChatFileKind.Pdf
+    ChatFileKind.Csv -> SakuChatFileKind.Csv
+    ChatFileKind.Image -> SakuChatFileKind.Image
+}
+
+private fun ChatSourceKind.toSakuKind(): SakuChatSourceKind = when (this) {
+    ChatSourceKind.Pocket -> SakuChatSourceKind.Pocket
+    ChatSourceKind.Alert -> SakuChatSourceKind.Alert
+    ChatSourceKind.Document -> SakuChatSourceKind.Document
+    ChatSourceKind.Quote -> SakuChatSourceKind.Quote
+    ChatSourceKind.Web -> SakuChatSourceKind.Web
+}
+
+private data class Prompt(
+    val label: String,
+    val prompt: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+)
 
 private val SuggestedPrompts = listOf(
     Prompt("Simulate runway", "Simulate 12-month burn rate", SakuBrandIcons.Gemini),
     Prompt("Audit wallet fees", "Audit GoPay & Bank Jago fees"),
 )
 
-/** The thread the mockup opens with. */
+/** The thread the mockup opens with, now carrying every block kind the chat can render. */
 private val SampleThread = listOf(
     ChatMessage.User("How should I split my $790 December surplus between BCA Emergency and Vanguard?"),
     ChatMessage.Assistant(
-        reasoning = "Reasoned over 30d cashflow ($2,210)",
-        body = "Route **$200** to BCA Savings to lock in a 6.5-month runway, and invest **$590** into " +
-            "Vanguard S&P 500 Core (0.03% ER).",
-        stats = listOf(
-            ChatStat("New runway", "6.5 mos"),
-            ChatStat("5-yr est. gain", "+$4,120", positive = true),
-        ),
-        actions = listOf(
-            ChatAction("Apply split", "Execute $200 / $590 split", primary = true),
-            ChatAction("Compare ETFs", "Compare Vanguard vs AI Tech ETF"),
+        ChatAnswer(
+            reasoning = "Reasoned over 30d cashflow ($2,210)",
+            body = "Route **$200** to BCA Savings to lock in a 6.5-month runway, and invest **$590** " +
+                "into Vanguard S&P 500 Core (0.03% ER).",
+            figures = listOf(
+                ChatFigure("New runway", "6.5 mos"),
+                ChatFigure("5-yr est. gain", "+$4,120", positive = true),
+            ),
+            blocks = listOf(
+                ChatBlock.Chart(
+                    kind = ChatChartKind.Line,
+                    title = "Runway if you split",
+                    caption = "months",
+                    points = listOf(
+                        ChartPoint("Jul", 5.4f),
+                        ChartPoint("Aug", 5.6f),
+                        ChartPoint("Sep", 5.9f),
+                        ChartPoint("Oct", 6.1f),
+                        ChartPoint("Nov", 6.3f),
+                        ChartPoint("Dec", 6.5f),
+                    ),
+                    id = "runway-split",
+                ),
+                ChatBlock.Question(
+                    prompt = "Which split should I queue?",
+                    options = listOf(
+                        ChatOption("safe", "$200 / $590", "6.5-month runway"),
+                        ChatOption("growth", "$0 / $790", "Longest horizon, thinnest buffer"),
+                        ChatOption("even", "$395 / $395", "Half buffer, half market"),
+                    ),
+                    id = "split-question",
+                ),
+                ChatBlock.File(
+                    name = "december-split.csv",
+                    detail = "Draft plan",
+                    bytes = 14_822,
+                    kind = ChatFileKind.Csv,
+                    id = "split-csv",
+                ),
+            ),
+            sources = listOf(
+                ChatSource("jago", "Bank Jago", "30d cashflow", ChatSourceKind.Pocket),
+                ChatSource("bca", "BCA Savings", "$12,400", ChatSourceKind.Pocket),
+                ChatSource("vanguard", "Vanguard S&P 500", "0.03% ER", ChatSourceKind.Quote),
+            ),
+            actions = listOf(
+                ChatAction("Apply split", "Execute $200 / $590 split", primary = true),
+                ChatAction("Compare ETFs", "Compare Vanguard vs AI Tech ETF"),
+            ),
         ),
     ),
 )
@@ -386,29 +554,93 @@ private val SampleThread = listOf(
 private fun replyTo(prompt: String): ChatMessage.Assistant = when {
     prompt.contains("runway", ignoreCase = true) || prompt.contains("burn", ignoreCase = true) ->
         ChatMessage.Assistant(
-            reasoning = "Reasoned over 30d cashflow ($2,210)",
-            body = "At **$2,210/mo** burn, your **$14,250** liquid pockets cover **6.4 months**. " +
-                "Trimming $60/mo in subscriptions extends runway to 6.6 months.",
-            stats = listOf(
-                ChatStat("Runway", "6.4 mos"),
-                ChatStat("With trim", "6.6 mos", positive = true),
+            ChatAnswer(
+                reasoning = "Reasoned over 30d cashflow ($2,210)",
+                body = "At **$2,210/mo** burn, your **$14,250** liquid pockets cover **6.4 months**. " +
+                    "Trimming $60/mo in subscriptions extends runway to 6.6 months.",
+                figures = listOf(
+                    ChatFigure("Runway", "6.4 mos"),
+                    ChatFigure("With trim", "6.6 mos", positive = true),
+                ),
+                blocks = listOf(
+                    ChatBlock.Chart(
+                        kind = ChatChartKind.Bar,
+                        title = "Liquid pockets by month",
+                        caption = "USD",
+                        points = listOf(
+                            ChartPoint("Jul", 12_900f),
+                            ChartPoint("Aug", 13_400f),
+                            ChartPoint("Sep", 13_100f),
+                            ChartPoint("Oct", 13_800f),
+                            ChartPoint("Nov", 14_000f),
+                            ChartPoint("Dec", 14_250f),
+                        ),
+                        id = "liquid-bars",
+                    ),
+                    ChatBlock.File(
+                        name = "runway-sim-12mo.csv",
+                        detail = "12-month projection",
+                        bytes = 1_258_291,
+                        kind = ChatFileKind.Csv,
+                        id = "runway-csv",
+                    ),
+                ),
+                sources = listOf(
+                    ChatSource("jago", "Bank Jago", "30d alerts", ChatSourceKind.Alert),
+                    ChatSource("bca", "BCA Savings", "$12,400", ChatSourceKind.Pocket),
+                ),
             ),
         )
 
     prompt.contains("receipt", ignoreCase = true) ->
         ChatMessage.Assistant(
-            reasoning = "Read the attached receipt",
-            body = "Captured **Blue Bottle Coffee · $6.75** from today's receipt and booked it against " +
-                "the **Dining** category on Bank Jago. Want me to add the tip line?",
+            ChatAnswer(
+                reasoning = "Read the attached receipt",
+                body = "Captured **Blue Bottle Coffee · $6.75** from today's receipt and booked it " +
+                    "against the **Dining** category on Bank Jago. Want me to add the tip line?",
+                blocks = listOf(
+                    ChatBlock.File(
+                        name = "receipt-blue-bottle.pdf",
+                        detail = "Filed to Dining",
+                        bytes = 493_568,
+                        kind = ChatFileKind.Pdf,
+                        id = "receipt-pdf",
+                    ),
+                ),
+                sources = listOf(
+                    ChatSource("receipt", "Receipt", "08:15 today", ChatSourceKind.Document),
+                ),
+            ),
         )
 
     else -> ChatMessage.Assistant(
-        reasoning = "Reasoned over 4 sources ($42,850)",
-        body = "Vanguard S&P 500 Core (0.03% ER) outperforms your current cash yield by **+4.4% net**. " +
-            "Scheduled split queued for review.",
-        stats = listOf(
-            ChatStat("Net edge", "+4.4%", positive = true),
-            ChatStat("Fees saved", "$180/yr"),
+        ChatAnswer(
+            reasoning = "Reasoned over 4 sources ($42,850)",
+            body = "Vanguard S&P 500 Core (0.03% ER) outperforms your current cash yield by " +
+                "**+4.4% net**. Scheduled split queued for review.",
+            figures = listOf(
+                ChatFigure("Net edge", "+4.4%", positive = true),
+                ChatFigure("Fees saved", "$180/yr"),
+            ),
+            blocks = listOf(
+                ChatBlock.Chart(
+                    kind = ChatChartKind.Donut,
+                    title = "Where fees go now",
+                    points = listOf(
+                        ChartPoint("Fund fees", 46f),
+                        ChartPoint("FX spread", 28f),
+                        ChartPoint("Wallet fees", 18f),
+                        ChartPoint("Other", 8f),
+                    ),
+                    caption = "share",
+                    id = "fee-donut",
+                ),
+            ),
+            sources = listOf(
+                ChatSource("gopay", "GoPay", "12 alerts", ChatSourceKind.Alert),
+                ChatSource("vanguard", "Vanguard", "12 Dec quote", ChatSourceKind.Quote),
+                ChatSource("bca", "BCA tariff page", "bca.co.id", ChatSourceKind.Web),
+            ),
         ),
     )
 }

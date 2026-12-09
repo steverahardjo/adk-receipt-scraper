@@ -121,9 +121,9 @@ data class ChatAction(
 /**
  * One assistant answer, in the shape the planner returns it.
  *
- * The prose comes first, then the figures and blocks its body refers to, then the sources the numbers
- * came from, then what the user can do next. Order matters: a source badge only makes sense under the
- * figures it backs.
+ * The prose comes first, then the figures and blocks its body refers to, then the follow-ups — and the
+ * sources last, so the badge row sits at the bottom under everything it backs. Order matters: a
+ * source chip only makes sense beneath the figures it vouches for.
  */
 data class ChatAnswer(
     val body: String,

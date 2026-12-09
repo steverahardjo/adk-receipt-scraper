@@ -35,8 +35,8 @@ fun renderScreenshots(outputDir: String) {
         Capture("welcome-light", SakuThemeMode.Light, SakuRoute.Welcome),
         Capture("onboarding-dark", SakuThemeMode.Dark, SakuRoute.Onboarding),
         Capture("onboarding-light", SakuThemeMode.Light, SakuRoute.Onboarding),
-        Capture("ai-planner-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.AiPlanner)),
-        Capture("ai-planner-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.AiPlanner)),
+        Capture("ai-planner-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.AiPlanner), height = 1500),
+        Capture("ai-planner-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.AiPlanner), height = 1500),
         Capture(
             name = "home-detail-dark",
             mode = SakuThemeMode.Dark,
