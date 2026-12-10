@@ -45,6 +45,7 @@ import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
 import sjrah.saku.domain.CalendarDay
+import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.newInbox
@@ -76,6 +77,7 @@ fun SakuApp(
     openExpensesStats: Boolean = false,
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
+    openFundsIlliquid: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
 
@@ -89,6 +91,7 @@ fun SakuApp(
                 openExpensesStats = openExpensesStats,
                 openExpensesDetailId = openExpensesDetailId,
                 openExpensesProof = openExpensesProof,
+                openFundsIlliquid = openFundsIlliquid,
             )
         }
     }
@@ -104,6 +107,7 @@ private fun SakuAppContent(
     openExpensesStats: Boolean = false,
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
+    openFundsIlliquid: Boolean = false,
 ) {
     val navigator = rememberSakuNavigator()
     val toastState = rememberSakuToastState()
@@ -132,6 +136,7 @@ private fun SakuAppContent(
                     openExpensesStats = openExpensesStats,
                     openExpensesDetailId = openExpensesDetailId,
                     openExpensesProof = openExpensesProof,
+                    openFundsIlliquid = openFundsIlliquid,
                 )
 
                 SakuToastHost(
@@ -154,6 +159,7 @@ private fun SakuDestination(
     openExpensesStats: Boolean = false,
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
+    openFundsIlliquid: Boolean = false,
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
@@ -197,6 +203,7 @@ private fun SakuDestination(
                 openExpensesStats = openExpensesStats,
                 openExpensesDetailId = openExpensesDetailId,
                 openExpensesProof = openExpensesProof,
+                openFundsIlliquid = openFundsIlliquid,
                 onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
             )
 
@@ -248,6 +255,7 @@ private fun TabbedDestination(
     openExpensesStats: Boolean = false,
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
+    openFundsIlliquid: Boolean = false,
 ) {
     val spacing = SakuTheme.spacing
     // The shell owns the chrome state so the nav bar it draws and the header each screen draws
@@ -269,7 +277,9 @@ private fun TabbedDestination(
                     initialHeroPage = homeHeroPage,
                 )
 
-                SakuTab.Funds -> FundsScreen()
+                SakuTab.Funds -> FundsScreen(
+                    initialLane = if (openFundsIlliquid) Liquidity.Illiquid else Liquidity.Liquid,
+                )
                 SakuTab.Expenses -> ExpensesScreen(
                     initialSelection = if (openExpensesRange) {
                         PeriodSelection.Range.of(CalendarDay(2026, 12, 7), CalendarDay(2026, 12, 12))
@@ -317,6 +327,7 @@ fun SakuPreviewApp(
     openExpensesStats: Boolean = false,
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
+    openFundsIlliquid: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -337,6 +348,7 @@ fun SakuPreviewApp(
                         openExpensesStats = openExpensesStats,
                         openExpensesDetailId = openExpensesDetailId,
                         openExpensesProof = openExpensesProof,
+                        openFundsIlliquid = openFundsIlliquid,
                     )
                     SakuToastHost(
                         state = toastState,

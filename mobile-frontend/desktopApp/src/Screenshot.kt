@@ -145,6 +145,22 @@ fun renderScreenshots(outputDir: String) {
             openExpensesProof = true,
             height = 1500,
         ),
+        Capture("funds-liquid-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Funds), height = 1300),
+        Capture("funds-liquid-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Funds), height = 1300),
+        Capture(
+            name = "funds-illiquid-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Funds),
+            openFundsIlliquid = true,
+            height = 1300,
+        ),
+        Capture(
+            name = "funds-illiquid-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Funds),
+            openFundsIlliquid = true,
+            height = 1300,
+        ),
         Capture("budgets-dark", SakuThemeMode.Dark, SakuRoute.Budgets, height = 1380),
         Capture("budgets-light", SakuThemeMode.Light, SakuRoute.Budgets, height = 1380),
         Capture("daemon-apps-dark", SakuThemeMode.Dark, SakuRoute.DaemonApps, height = 1240),
@@ -188,6 +204,7 @@ fun renderScreenshots(outputDir: String) {
                 openExpensesStats = capture.openExpensesStats,
                 openExpensesDetailId = capture.openExpensesDetailId,
                 openExpensesProof = capture.openExpensesProof,
+                openFundsIlliquid = capture.openFundsIlliquid,
                 height = capture.height,
             ),
         )
@@ -207,6 +224,7 @@ private data class Capture(
     val openExpensesStats: Boolean = false,
     val openExpensesDetailId: String? = null,
     val openExpensesProof: Boolean = false,
+    val openFundsIlliquid: Boolean = false,
     val height: Int = 884,
 )
 
@@ -220,6 +238,7 @@ private fun renderRoute(
     openExpensesStats: Boolean = false,
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
+    openFundsIlliquid: Boolean = false,
     height: Int = 884,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
@@ -233,6 +252,7 @@ private fun renderRoute(
             openExpensesStats = openExpensesStats,
             openExpensesDetailId = openExpensesDetailId,
             openExpensesProof = openExpensesProof,
+            openFundsIlliquid = openFundsIlliquid,
         )
     }
     try {
