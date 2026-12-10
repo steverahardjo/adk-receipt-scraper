@@ -127,4 +127,72 @@ class PortfolioTest {
         assertFalse(samplePortfolio.asset("bca")!!.isOwed)
         assertNull(samplePortfolio.asset("nope"))
     }
+
+    @Test
+    fun `an added holding lands in its lane and its total`() {
+        val gold = Asset(
+            id = samplePortfolio.nextId("Gold bar"),
+            kind = AssetKind.Metal,
+            name = "Gold bar",
+            institution = "5 g",
+            mask = "",
+            amountCents = 50_000,
+        )
+        val grown = samplePortfolio + gold
+
+        assertEquals(gold, grown.asset(gold.id))
+        assertEquals(samplePortfolio.illiquidCents + 50_000, grown.illiquidCents)
+        assertEquals(samplePortfolio.liquidCents, grown.liquidCents)
+        assertEquals(samplePortfolio.netWorthCents + 50_000, grown.netWorthCents)
+        assertEquals(
+            listOf("gold", gold.id),
+            grown.groups(Liquidity.Illiquid).first { it.kind == AssetKind.Metal }.assets.map { it.id },
+        )
+    }
+
+    @Test
+    fun `adding a credit card removes it from the liquid total`() {
+        val card = Asset(
+            id = "new-card",
+            kind = AssetKind.Credit,
+            name = "New card",
+            institution = "",
+            mask = "\u2022\u2022\u2022\u20220001",
+            amountCents = -100_000,
+        )
+        val grown = samplePortfolio + card
+
+        assertEquals(samplePortfolio.liquidCents - 100_000, grown.liquidCents)
+        assertEquals(samplePortfolio.count(Liquidity.Liquid) + 1, grown.count(Liquidity.Liquid))
+    }
+
+    @Test
+    fun `adding the same id twice replaces the holding instead of doubling it`() {
+        val raised = samplePortfolio.asset("bca")!!.copy(amountCents = 1_500_000)
+        val grown = samplePortfolio + raised
+
+        assertEquals(samplePortfolio.assets.size, grown.assets.size)
+        assertEquals(1_500_000, grown.asset("bca")!!.amountCents)
+    }
+
+    @Test
+    fun `ids stay free when names collide`() {
+        // `gold` is Antam gold's id in the fixture, so a holding called Gold has to take the suffix.
+        assertEquals("gold-2", samplePortfolio.nextId("Gold"))
+        assertEquals("housebar", samplePortfolio.nextId("House bar"))
+        val withSecondGold = samplePortfolio + Asset(
+            id = "gold-2",
+            kind = AssetKind.Metal,
+            name = "Gold",
+            institution = "",
+            mask = "",
+            amountCents = 10_000,
+        )
+        assertEquals("gold-3", withSecondGold.nextId("Gold"))
+    }
+
+    @Test
+    fun `a nameless holding still gets an id`() {
+        assertEquals("holding", samplePortfolio.nextId("   "))
+    }
 }

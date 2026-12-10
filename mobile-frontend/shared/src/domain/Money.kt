@@ -25,6 +25,33 @@ fun formatUsd(cents: Int, compact: Boolean = false): String {
     return "$sign\$$dollars.${remainder.toString().padStart(2, '0')}"
 }
 
+/**
+ * `$1,240.50` / `1240.5` / `1240` → cents; null when there is no figure in the input at all.
+ *
+ * Typing is not accounting: the same field has to survive a currency mark, a grouped thousands
+ * separator and a missing cent part, and it must not invent a 0 out of an empty string — `null` means
+ * "not known", which is a different answer from "nothing".
+ */
+fun parseUsdToCents(input: String): Int? {
+    val digits = input.filter { it.isDigit() || it == '.' }
+    if (digits.none { it.isDigit() }) return null
+
+    val firstDot = digits.indexOf('.')
+    val wholePart = (if (firstDot < 0) digits else digits.substring(0, firstDot)).take(MAX_WHOLE_DIGITS)
+    val centPart = if (firstDot < 0) {
+        ""
+    } else {
+        digits.substring(firstDot + 1).filter { it.isDigit() }.take(2)
+    }
+
+    val whole = wholePart.ifEmpty { "0" }.toLongOrNull() ?: return null
+    val cents = whole * 100 + centPart.padEnd(2, '0').toInt()
+    return cents.takeIf { it <= Int.MAX_VALUE }?.toInt()
+}
+
+/** Guards the parse against figures no `Int` of cents can hold. */
+private const val MAX_WHOLE_DIGITS = 9
+
 /** `221000` → `2.2`: one decimal below 10k, whole thousands above, for chart centres. */
 fun formatThousandsCompact(cents: Int): String {
     val thousands = cents / 100_000f

@@ -88,6 +88,18 @@ data class Goal(
         get() = "${formatUsd(fundedCents, compact = true)} of ${formatUsd(targetCents, compact = true)}"
 }
 
+/**
+ * The masked tail a holding row prints: `4821` and `••••4821` both become `••••4821`.
+ *
+ * Digits only, last four — a user typing `**** 4821` or pasting `••••4821` is describing the same
+ * account, and a mask that keeps whatever it was handed prints three different ways for one card.
+ * An input with no digits at all is no mask, not a row of bullets with nothing behind it.
+ */
+fun formatMask(raw: String): String {
+    val digits = raw.filter { it.isDigit() }.takeLast(4)
+    return if (digits.isEmpty()) "" else "\u2022\u2022\u2022\u2022$digits"
+}
+
 /** One kind and everything held under it, subtotalled once so a header never sums on its own. */
 data class AssetGroup(
     val kind: AssetKind,
@@ -163,10 +175,38 @@ data class PortfolioSnapshot(
 
     fun asset(id: String): Asset? = assets.firstOrNull { it.id == id }
 
+    /**
+     * A free id for a holding called [name]: `gold`, then `gold-2`, `gold-3`.
+     *
+     * Ids are the only stable handle the vault has on a holding, so two "Gold" rows must not collide
+     * into one — a list that quietly merges is worse than one that shows a suffix.
+     */
+    fun nextId(name: String): String {
+        val base = name.lowercase().filter { it.isLetterOrDigit() }.ifEmpty { "holding" }
+        if (assets.none { it.id == base }) return base
+        var suffix = 2
+        while (assets.any { it.id == "$base-$suffix" }) suffix++
+        return "$base-$suffix"
+    }
+
     /** The funding rows behind one goal, resolved to the holdings they earmark. */
     fun fundingAssets(goal: Goal): List<Asset> =
         goal.funding.mapNotNull { row -> row.assetId?.let(::asset) }
 }
+
+/**
+ * The vault with [asset] added — or replacing the holding that already carries its id.
+ *
+ * One operator for both because the vault is a snapshot: an edit is "add the same id again", and a
+ * second meaning for the same operation would need a second list to keep in step.
+ */
+operator fun PortfolioSnapshot.plus(asset: Asset): PortfolioSnapshot = copy(
+    assets = if (assets.any { it.id == asset.id }) {
+        assets.map { if (it.id == asset.id) asset else it }
+    } else {
+        assets + asset
+    },
+)
 
 /**
  * Fixture vault for the Funds page and the Home tiers.
