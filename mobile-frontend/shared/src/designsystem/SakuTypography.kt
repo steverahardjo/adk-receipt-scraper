@@ -156,6 +156,19 @@ data class SakuTypeScale(
         fontWeight = FontWeight.Normal,
     )
 
+    /**
+     * `mono-caption` — the vault register's micro-label: uppercase, tracked +1.2sp, always a label
+     * for something else rather than a figure of its own. Stated as a token so the tracking is a
+     * type decision at every call site instead of a nudge applied by hand.
+     */
+    val monoCaption = TextStyle(
+        fontFamily = mono,
+        fontSize = 11.sp,
+        lineHeight = 16.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 1.2.sp,
+    )
+
     /** Material 3 typography slots, derived from the Saku scale so Material widgets stay on-brand. */
     fun toMaterialTypography(): Typography = Typography(
         displayLarge = displayLarge,

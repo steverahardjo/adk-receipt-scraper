@@ -21,3 +21,18 @@ signal: do NOT tail/grep the run log or write sleep loops. If startup fails, che
 `get_logs` tool.
 
 Once connected, edit the UI and apply changes with MCP `reload` (or `await_reload` if `buildContinuous: true`).
+
+## Screenshots and visual review
+
+The screenshot harness (`./kotlin run -m desktopApp -- --screenshot build/screenshots`) renders every screen
+headlessly, one PNG per capture. It is slow, it touches every screen, and it writes dozens of files nobody asked
+for.
+
+**Ask before running it.** State which captures you intend to render and wait for a yes.
+
+If the answer is no — or if no answer comes — run the app instead (`./kotlin run -m desktopApp`) and let the human
+look at it. Say what to look at: the screen, the sheet, the theme, the gesture. A preview the human drives is worth
+more than a PNG they did not ask for.
+
+Either way, never call a UI change verified on the strength of a build passing: a successful compile says nothing
+about what is on screen.

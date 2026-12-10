@@ -107,6 +107,44 @@ fun renderScreenshots(outputDir: String) {
             openExpensesStats = true,
             height = 1500,
         ),
+        Capture(
+            name = "expenses-detail-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesDetailId = "t30",
+            height = 1500,
+        ),
+        Capture(
+            name = "expenses-detail-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesDetailId = "t30",
+            height = 1500,
+        ),
+        Capture(
+            name = "expenses-detail-invoice-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesDetailId = "t03",
+            openExpensesRange = true,
+            height = 1500,
+        ),
+        Capture(
+            name = "expenses-proof-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesDetailId = "t30",
+            openExpensesProof = true,
+            height = 1500,
+        ),
+        Capture(
+            name = "expenses-proof-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Expenses),
+            openExpensesDetailId = "t30",
+            openExpensesProof = true,
+            height = 1500,
+        ),
         Capture("budgets-dark", SakuThemeMode.Dark, SakuRoute.Budgets, height = 1380),
         Capture("budgets-light", SakuThemeMode.Light, SakuRoute.Budgets, height = 1380),
         Capture("daemon-apps-dark", SakuThemeMode.Dark, SakuRoute.DaemonApps, height = 1240),
@@ -148,6 +186,8 @@ fun renderScreenshots(outputDir: String) {
                 homeHeroPage = capture.homeHeroPage,
                 openExpensesRange = capture.openExpensesRange,
                 openExpensesStats = capture.openExpensesStats,
+                openExpensesDetailId = capture.openExpensesDetailId,
+                openExpensesProof = capture.openExpensesProof,
                 height = capture.height,
             ),
         )
@@ -165,6 +205,8 @@ private data class Capture(
     val homeHeroPage: Int = 0,
     val openExpensesRange: Boolean = false,
     val openExpensesStats: Boolean = false,
+    val openExpensesDetailId: String? = null,
+    val openExpensesProof: Boolean = false,
     val height: Int = 884,
 )
 
@@ -176,6 +218,8 @@ private fun renderRoute(
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
+    openExpensesDetailId: String? = null,
+    openExpensesProof: Boolean = false,
     height: Int = 884,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
@@ -187,6 +231,8 @@ private fun renderRoute(
             homeHeroPage = homeHeroPage,
             openExpensesRange = openExpensesRange,
             openExpensesStats = openExpensesStats,
+            openExpensesDetailId = openExpensesDetailId,
+            openExpensesProof = openExpensesProof,
         )
     }
     try {

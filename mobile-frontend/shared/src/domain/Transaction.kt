@@ -23,9 +23,17 @@ data class Transaction(
     val kind: TransactionKind,
     val amountCents: Int,
     val note: String = "",
+    /** ISO 4217 code of the row's own amount. Every row today is in the base currency. */
+    val currency: String = "USD",
+    /** The receipts and invoices kept for this row; empty when nothing was attached. */
+    val proofs: List<Proof> = emptyList(),
 ) {
     /** Whether this row is spending; a refund with the same sign would be income, not a spend. */
     val isSpend: Boolean get() = kind == TransactionKind.Expense && amountCents < 0
+
+    /** `-$6.75` / `+$540.00` — the figure the row, its detail and its proof all print. */
+    val amountLabel: String
+        get() = if (amountCents > 0) "+${formatUsd(amountCents)}" else "-${formatUsd(-amountCents)}"
 }
 
 /**
@@ -89,7 +97,10 @@ val sampleLedger = TransactionLedger(
         // December — week of the 1st
         spend("t01", 2026, 12, 1, "08:15", "Blue Bottle Coffee", "Dining", 675),
         spend("t02", 2026, 12, 1, "12:40", "Gojek", "Transport", 1_850),
-        spend("t03", 2026, 12, 1, "19:20", "Whole Foods Market", "Groceries", 8_420),
+        spend(
+            "t03", 2026, 12, 1, "19:20", "Whole Foods Market", "Groceries", 8_420,
+            proofs = listOf(sampleInvoiceProof),
+        ),
         spend("t04", 2026, 12, 2, "09:05", "Indomaret", "Groceries", 3_260),
         spend("t05", 2026, 12, 2, "13:10", "AI Research Pro", "Subs", 2_000, note = "Monthly"),
         spend("t06", 2026, 12, 3, "07:50", "Kopi Kenangan", "Dining", 2_480),
@@ -133,7 +144,10 @@ val sampleLedger = TransactionLedger(
         spend("t27", 2026, 12, 11, "22:40", "GoFood", "Dining", 4_500),
         spend("t28", 2026, 12, 12, "11:30", "Bakmi GM", "Dining", 3_200),
         spend("t29", 2026, 12, 12, "16:45", "Superindo", "Groceries", 5_800),
-        spend("t30", 2026, 12, 13, "10:10", "Blue Bottle Coffee", "Dining", 675),
+        spend(
+            "t30", 2026, 12, 13, "10:10", "Blue Bottle Coffee", "Dining", 675,
+            proofs = listOf(sampleReceiptProof),
+        ),
         spend("t31", 2026, 12, 13, "15:20", "Gojek", "Transport", 2_100),
 
         // November — a previous month the calendar can reach back to
@@ -156,6 +170,7 @@ private fun spend(
     pocket: String,
     cents: Int,
     note: String = "",
+    proofs: List<Proof> = emptyList(),
 ): Transaction = Transaction(
     id = id,
     date = CalendarDay(year, month, day),
@@ -165,4 +180,5 @@ private fun spend(
     kind = TransactionKind.Expense,
     amountCents = -cents,
     note = note,
+    proofs = proofs,
 )

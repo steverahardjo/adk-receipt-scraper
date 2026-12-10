@@ -26,7 +26,7 @@ fun transactionsToCsv(rows: List<Transaction>): String {
                 row.pocket,
                 row.kind.name.lowercase(),
                 decimalAmount(row.amountCents),
-                "USD",
+                row.currency,
                 row.note,
             ).joinToString(",") { it.csvField() },
         ).append(RowSeparator)

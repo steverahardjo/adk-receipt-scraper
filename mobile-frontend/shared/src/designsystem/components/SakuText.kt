@@ -189,10 +189,15 @@ fun SakuMono(
     val style = when (level) {
         MonoLevel.Medium -> type.monoMedium
         MonoLevel.Small -> type.monoSmall
+        MonoLevel.Caption -> type.monoCaption
     }
     SakuText(text, style.maybeNumeric(numeric), modifier, color, textAlign, maxLines)
 }
 
-enum class MonoLevel { Medium, Small }
+/**
+ * Mono levels: [Medium] for figures, [Small] for metadata, [Caption] for the uppercase micro-label
+ * above a group of rows.
+ */
+enum class MonoLevel { Medium, Small, Caption }
 
 private fun TextStyle.maybeNumeric(numeric: Boolean): TextStyle = if (numeric) tabularNumbers() else this

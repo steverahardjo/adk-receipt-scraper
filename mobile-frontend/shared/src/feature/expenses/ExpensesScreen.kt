@@ -44,7 +44,11 @@ import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuMono
+import sjrah.saku.designsystem.components.LocalSakuToast
 import sjrah.saku.designsystem.components.SakuTextField
+import sjrah.saku.designsystem.components.SakuToastData
+import sjrah.saku.designsystem.components.SakuToastDuration
+import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.SakuTopBar
@@ -88,6 +92,13 @@ fun ExpensesScreen(
     initialSelection: PeriodSelection = PeriodSelection.Day(sampleToday),
     /** Opens the stats sheet on first composition — used by the screenshot harness. */
     openStats: Boolean = false,
+    /**
+     * Opens this row's detail sheet on first composition — used by the screenshot harness, which
+     * needs the sheet up without driving a tap.
+     */
+    initialDetailId: String? = null,
+    /** Which of that row's proofs to open over the sheet; null leaves the sheet alone. */
+    initialProofIndex: Int? = null,
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
@@ -104,6 +115,11 @@ fun ExpensesScreen(
     var rangeAnchor by remember { mutableStateOf<CalendarDay?>(null) }
     var exportMessage by remember { mutableStateOf<String?>(null) }
     var statsOpen by remember { mutableStateOf(openStats) }
+    // The row whose detail is open. One sheet at a time: a second tap replaces the first.
+    var detailRow by remember {
+        mutableStateOf(initialDetailId?.let { id -> sampleLedger.transactions.firstOrNull { it.id == id } })
+    }
+    val toast = LocalSakuToast.current
 
     val heat = remember(month) { sampleLedger.spentByDay(PeriodSelection.Month(month)) }
     val hottestDay = heat.values.maxOrNull() ?: 0
@@ -145,6 +161,7 @@ fun ExpensesScreen(
         if (selection != reportedSelection) {
             reportedSelection = selection
             statsOpen = false
+            detailRow = null
         }
     }
 
@@ -330,10 +347,29 @@ fun ExpensesScreen(
                 }
             } else {
                 days.forEach { day ->
-                    DaySection(day)
+                    DaySection(day, onOpenRow = { detailRow = it })
                 }
             }
         }
+    }
+
+    detailRow?.let { row ->
+        TransactionDetailSheet(
+            row = row,
+            onDismiss = { detailRow = null },
+            onAddProof = {
+                // The picker is a platform seam like the CSV export's: say so instead of pretending.
+                toast?.show(
+                    SakuToastData(
+                        title = "Not wired yet",
+                        message = "Attaching a proof needs the document picker.",
+                        tone = SakuToastTone.Neutral,
+                        duration = SakuToastDuration.Long,
+                    ),
+                )
+            },
+            initialProofIndex = initialProofIndex,
+        )
     }
 
     if (statsOpen) {
@@ -362,7 +398,7 @@ private const val MerchantRows = 5
 
 /** One day's rows: the day and what it took, then the rows themselves. */
 @Composable
-private fun DaySection(day: DaySpend) {
+private fun DaySection(day: DaySpend, onOpenRow: (Transaction) -> Unit) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
 
@@ -386,7 +422,11 @@ private fun DaySection(day: DaySpend) {
         }
         SakuListCard {
             day.transactions.forEachIndexed { index, row ->
-                TransactionRow(row = row, showDivider = index > 0)
+                TransactionRow(
+                    row = row,
+                    showDivider = index > 0,
+                    onClick = { onOpenRow(row) },
+                )
             }
         }
     }
@@ -426,6 +466,7 @@ private fun CashflowCard(
 private fun TransactionRow(
     row: Transaction,
     showDivider: Boolean,
+    onClick: () -> Unit,
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
@@ -446,20 +487,16 @@ private fun TransactionRow(
         icon = row.pocket.icon(),
         showDivider = showDivider,
         iconContentColor = iconColor,
+        onClick = onClick,
         trailing = {
             SakuMono(
-                text = signed(row),
+                text = row.amountLabel,
                 level = MonoLevel.Medium,
                 color = amountColor,
                 maxLines = 1,
             )
         },
     )
-}
-
-private fun signed(row: Transaction): String = when {
-    row.amountCents > 0 -> "+${formatUsd(row.amountCents)}"
-    else -> "-${formatUsd(-row.amountCents)}"
 }
 
 /** Four buckets is as much shape as a 34dp cell can carry. */
@@ -470,7 +507,7 @@ private fun intensity(spend: Int, hottest: Int): SakuCalendarIntensity = when {
     else -> SakuCalendarIntensity.High
 }
 
-private fun String.icon(): ImageVector = when (this) {
+internal fun String.icon(): ImageVector = when (this) {
     "Groceries" -> SakuIcons.ShoppingBag
     "Dining" -> SakuIcons.Restaurant
     "Transport" -> SakuIcons.LocalGasStation

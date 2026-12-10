@@ -74,6 +74,8 @@ fun SakuApp(
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
+    openExpensesDetailId: String? = null,
+    openExpensesProof: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
 
@@ -85,6 +87,8 @@ fun SakuApp(
                 homeHeroPage = homeHeroPage,
                 openExpensesRange = openExpensesRange,
                 openExpensesStats = openExpensesStats,
+                openExpensesDetailId = openExpensesDetailId,
+                openExpensesProof = openExpensesProof,
             )
         }
     }
@@ -98,6 +102,8 @@ private fun SakuAppContent(
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
+    openExpensesDetailId: String? = null,
+    openExpensesProof: Boolean = false,
 ) {
     val navigator = rememberSakuNavigator()
     val toastState = rememberSakuToastState()
@@ -124,6 +130,8 @@ private fun SakuAppContent(
                     homeHeroPage = homeHeroPage,
                     openExpensesRange = openExpensesRange,
                     openExpensesStats = openExpensesStats,
+                    openExpensesDetailId = openExpensesDetailId,
+                    openExpensesProof = openExpensesProof,
                 )
 
                 SakuToastHost(
@@ -144,6 +152,8 @@ private fun SakuDestination(
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
+    openExpensesDetailId: String? = null,
+    openExpensesProof: Boolean = false,
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
@@ -185,6 +195,8 @@ private fun SakuDestination(
                 homeHeroPage = homeHeroPage,
                 openExpensesRange = openExpensesRange,
                 openExpensesStats = openExpensesStats,
+                openExpensesDetailId = openExpensesDetailId,
+                openExpensesProof = openExpensesProof,
                 onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
             )
 
@@ -234,6 +246,8 @@ private fun TabbedDestination(
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
+    openExpensesDetailId: String? = null,
+    openExpensesProof: Boolean = false,
 ) {
     val spacing = SakuTheme.spacing
     // The shell owns the chrome state so the nav bar it draws and the header each screen draws
@@ -263,6 +277,8 @@ private fun TabbedDestination(
                         PeriodSelection.Day(sampleToday)
                     },
                     openStats = openExpensesStats,
+                    initialDetailId = openExpensesDetailId,
+                    initialProofIndex = if (openExpensesProof) 0 else null,
                 )
                 SakuTab.AiPlanner -> AiPlannerScreen()
             }
@@ -299,6 +315,8 @@ fun SakuPreviewApp(
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
+    openExpensesDetailId: String? = null,
+    openExpensesProof: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -317,6 +335,8 @@ fun SakuPreviewApp(
                         homeHeroPage = homeHeroPage,
                         openExpensesRange = openExpensesRange,
                         openExpensesStats = openExpensesStats,
+                        openExpensesDetailId = openExpensesDetailId,
+                        openExpensesProof = openExpensesProof,
                     )
                     SakuToastHost(
                         state = toastState,
