@@ -56,6 +56,32 @@ private data class SakuButtonColors(
     val icon: Color,
 )
 
+/**
+ * A disabled button keeps a container and a label; it just stops being the loudest thing on screen.
+ *
+ * Fading the whole row is the easy way to say "not now", but it fades the *label* too: white at 38%
+ * over a 38% violet is a button you cannot read, in the one theme where the fill is already light. So
+ * the fill steps down to a surface and the text steps down to `outline` — legible, and unmistakably
+ * not pressable.
+ */
+@Composable
+private fun sakuDisabledButtonColors(variant: SakuButtonVariant): SakuButtonColors {
+    val colors = SakuTheme.colors
+    val container = when (variant) {
+        SakuButtonVariant.Primary -> colors.surfaceContainerHigh
+        SakuButtonVariant.Tonal -> colors.surfaceContainer
+        SakuButtonVariant.Ghost -> Color.Transparent
+    }
+    val content = colors.outline
+    return SakuButtonColors(
+        container = container,
+        content = content,
+        hoverContainer = container,
+        pressedContainer = container,
+        icon = content,
+    )
+}
+
 @Composable
 private fun sakuButtonColors(variant: SakuButtonVariant): SakuButtonColors {
     val colors = SakuTheme.colors
@@ -107,7 +133,7 @@ fun SakuButton(
     enabled: Boolean = true,
     shape: RoundedCornerShape = SakuShapes.pill,
 ) {
-    val colors = sakuButtonColors(variant)
+    val colors = if (enabled) sakuButtonColors(variant) else sakuDisabledButtonColors(variant)
     val motion = SakuTheme.motion
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
@@ -130,7 +156,6 @@ fun SakuButton(
 
     Row(
         modifier = modifier
-            .alpha(if (enabled) 1f else 0.38f)
             .clip(shape)
             .background(container, shape)
             .clickable(
