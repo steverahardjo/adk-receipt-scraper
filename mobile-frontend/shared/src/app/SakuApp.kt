@@ -48,8 +48,13 @@ import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
 import sjrah.saku.domain.CalendarDay
+import sjrah.saku.feature.funds.AddAssetScreen
 import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.Liquidity
+import sjrah.saku.domain.PortfolioSnapshot
+import sjrah.saku.domain.samplePortfolio
+import sjrah.saku.domain.plus
+import sjrah.saku.feature.funds.AddAssetMode
 import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.newInbox
@@ -164,10 +169,20 @@ private fun SakuDestination(
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
     openFundsIlliquid: Boolean = false,
+    addAssetMode: AddAssetMode = AddAssetMode.Form,
+    addAssetPayload: String? = null,
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
     val preferences = remember { SakuPreferences(inbox = newInbox().copy(storedCount = 3)) }
+    // The vault too: a holding added on the add-holding route has to be in Funds and on Home the
+    // moment the route closes, and the only honest way to get that is one copy in one place.
+    var portfolio by remember { mutableStateOf(samplePortfolio) }
+    // Which lane Funds should open on. Hoisted because the add flow knows where the new holding went
+    // and Funds is remounted by the route change, so it cannot remember the lane itself.
+    var fundsLane by remember {
+        mutableStateOf(if (openFundsIlliquid) Liquidity.Illiquid else Liquidity.Liquid)
+    }
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
@@ -201,13 +216,15 @@ private fun SakuDestination(
                 tab = route.tab,
                 onSelectTab = navigator::selectTab,
                 navigator = navigator,
+                portfolio = portfolio,
+                fundsLane = fundsLane,
+                onFundsLaneChange = { fundsLane = it },
                 openFundsDetail = openFundsDetail,
                 homeHeroPage = homeHeroPage,
                 openExpensesRange = openExpensesRange,
                 openExpensesStats = openExpensesStats,
                 openExpensesDetailId = openExpensesDetailId,
                 openExpensesProof = openExpensesProof,
-                openFundsIlliquid = openFundsIlliquid,
                 onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
             )
 
@@ -231,6 +248,29 @@ private fun SakuDestination(
 
             SakuRoute.Budgets -> BudgetsScreen(onBack = { navigator.back() })
 
+            is SakuRoute.AddAsset -> AddAssetScreen(
+                liquidity = route.liquidity,
+                portfolio = portfolio,
+                initialMode = addAssetMode,
+                initialPayload = addAssetPayload,
+                onBack = { navigator.back() },
+                onSave = { asset ->
+                    portfolio = portfolio + asset
+                    fundsLane = asset.kind.liquidity
+                    navigator.selectTab(SakuTab.Funds)
+                    toastState.show(
+                        SakuToastData(
+                            title = "Added",
+                            message = "${asset.name} \u00B7 ${asset.kind.label} \u00B7 ${asset.amountLabel}",
+                            tone = SakuToastTone.Success,
+                            duration = SakuToastDuration.Long,
+                            actionLabel = "View",
+                            onAction = { navigator.selectTab(SakuTab.Funds) },
+                        ),
+                    )
+                },
+            )
+
             SakuRoute.Settings -> SettingsScreen(
                 preferences = preferences,
                 onBack = { navigator.back() },
@@ -253,13 +293,15 @@ private fun TabbedDestination(
     onSelectTab: (SakuTab) -> Unit,
     navigator: SakuNavigator,
     onOpenBudgets: () -> Unit,
+    portfolio: PortfolioSnapshot = samplePortfolio,
+    fundsLane: Liquidity = Liquidity.Liquid,
+    onFundsLaneChange: (Liquidity) -> Unit = {},
     openFundsDetail: Boolean = false,
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
-    openFundsIlliquid: Boolean = false,
 ) {
     val spacing = SakuTheme.spacing
     // The shell owns the chrome state so the nav bar it draws and the header each screen draws
@@ -275,6 +317,7 @@ private fun TabbedDestination(
         Box(modifier = Modifier.fillMaxSize()) {
             when (tab) {
                 SakuTab.Home -> HomeScreen(
+                    portfolio = portfolio,
                     onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
                     onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
                     onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
@@ -288,9 +331,12 @@ private fun TabbedDestination(
                 )
 
                 SakuTab.Funds -> FundsScreen(
-                    initialLane = if (openFundsIlliquid) Liquidity.Illiquid else Liquidity.Liquid,
+                    initialLane = fundsLane,
                     initialFilter = fundsFilter,
                     onFilterConsumed = { fundsFilter = null },
+                    portfolio = portfolio,
+                    onAddAsset = { lane -> navigator.navigateTo(SakuRoute.AddAsset(lane)) },
+                    onLaneChange = onFundsLaneChange,
                     openFirstDetail = openFundsDetail,
                 )
                 SakuTab.Expenses -> ExpensesScreen(
@@ -341,6 +387,8 @@ fun SakuPreviewApp(
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
     openFundsIlliquid: Boolean = false,
+    addAssetMode: AddAssetMode = AddAssetMode.Form,
+    addAssetPayload: String? = null,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -362,6 +410,8 @@ fun SakuPreviewApp(
                         openExpensesDetailId = openExpensesDetailId,
                         openExpensesProof = openExpensesProof,
                         openFundsIlliquid = openFundsIlliquid,
+                        addAssetMode = addAssetMode,
+                        addAssetPayload = addAssetPayload,
                     )
                     SakuToastHost(
                         state = toastState,

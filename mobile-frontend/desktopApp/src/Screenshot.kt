@@ -8,6 +8,9 @@ import sjrah.saku.designsystem.components.SakuToastData
 import sjrah.saku.designsystem.components.SakuToastDuration
 import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.SakuThemeMode
+import sjrah.saku.domain.Liquidity
+import sjrah.saku.feature.funds.AddAssetMode
+import sjrah.saku.nfc.DEMO_HOLDING_PAYLOAD
 import sjrah.saku.navigation.SakuRoute
 import sjrah.saku.navigation.SakuTab
 import java.io.File
@@ -169,8 +172,39 @@ fun renderScreenshots(outputDir: String, only: List<String> = emptyList()) {
             openFundsIlliquid = true,
             height = 1700,
         ),
-        Capture("budgets-dark", SakuThemeMode.Dark, SakuRoute.Budgets, height = 1380),
-        Capture("budgets-light", SakuThemeMode.Light, SakuRoute.Budgets, height = 1380),
+        Capture("budgets-dark", SakuThemeMode.Dark, SakuRoute.Budgets, height = 1380),        Capture("budgets-light", SakuThemeMode.Light, SakuRoute.Budgets, height = 1380),
+        Capture(
+            name = "add-asset-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.AddAsset(Liquidity.Liquid),
+            height = 1300,
+        ),
+        Capture(
+            name = "add-asset-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.AddAsset(Liquidity.Liquid),
+            height = 1300,
+        ),
+        Capture(
+            name = "add-asset-scan-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.AddAsset(Liquidity.Liquid),
+            addAssetMode = AddAssetMode.Tag,
+            height = 1000,
+        ),
+        Capture(
+            name = "add-asset-tagged-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.AddAsset(Liquidity.Liquid),
+            addAssetPayload = DEMO_HOLDING_PAYLOAD,
+            height = 1300,
+        ),
+        Capture(
+            name = "add-asset-illiquid-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.AddAsset(Liquidity.Illiquid),
+            height = 1300,
+        ),
         Capture("daemon-apps-dark", SakuThemeMode.Dark, SakuRoute.DaemonApps, height = 1240),
         Capture("daemon-apps-light", SakuThemeMode.Light, SakuRoute.DaemonApps, height = 1240),
         Capture("settings-dark", SakuThemeMode.Dark, SakuRoute.Settings, height = 3500),
@@ -216,6 +250,8 @@ fun renderScreenshots(outputDir: String, only: List<String> = emptyList()) {
                 openExpensesDetailId = capture.openExpensesDetailId,
                 openExpensesProof = capture.openExpensesProof,
                 openFundsIlliquid = capture.openFundsIlliquid,
+                addAssetMode = capture.addAssetMode,
+                addAssetPayload = capture.addAssetPayload,
                 height = capture.height,
             ),
         )
@@ -237,6 +273,8 @@ private data class Capture(
     val openExpensesDetailId: String? = null,
     val openExpensesProof: Boolean = false,
     val openFundsIlliquid: Boolean = false,
+    val addAssetMode: AddAssetMode = AddAssetMode.Form,
+    val addAssetPayload: String? = null,
     val height: Int = 884,
 )
 
@@ -251,6 +289,8 @@ private fun renderRoute(
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
     openFundsIlliquid: Boolean = false,
+    addAssetMode: AddAssetMode = AddAssetMode.Form,
+    addAssetPayload: String? = null,
     height: Int = 884,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
@@ -265,6 +305,8 @@ private fun renderRoute(
             openExpensesDetailId = openExpensesDetailId,
             openExpensesProof = openExpensesProof,
             openFundsIlliquid = openFundsIlliquid,
+            addAssetMode = addAssetMode,
+            addAssetPayload = addAssetPayload,
         )
     }
     try {

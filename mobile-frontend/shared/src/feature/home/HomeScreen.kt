@@ -91,6 +91,8 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onOpenFunds: (FundsFilter) -> Unit,
     modifier: Modifier = Modifier,
+    /** The vault the tiers and shares are drawn from; the shell owns it so Funds and Home agree. */
+    portfolio: PortfolioSnapshot = samplePortfolio,
     /** Hero page to start on, as an index into [HeroPage]; the screenshot harness opens the charts. */
     initialHeroPage: Int = 0,
 ) {
@@ -98,7 +100,6 @@ fun HomeScreen(
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val motion = SakuTheme.motion
-    val portfolio = remember { samplePortfolio }
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState)

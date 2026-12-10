@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
 import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
+import sjrah.saku.domain.Liquidity
 
 /** The four primary destinations of the bottom navigation bar. */
 @Immutable
@@ -34,6 +35,15 @@ sealed interface SakuRoute {
 
     /** OCR / manual record entry, opened over the current tab. */
     data object AddRecord : SakuRoute
+
+    /**
+     * A new holding, typed or read off a tag, opened over the tab stack.
+     *
+     * The lane travels with the route because it is what the form is *for*: a liquid form offers
+     * debit, credit and e-wallet, an illiquid one offers property, vehicles, metal and funds, and the
+     * saved row has to land in the lane somebody started from.
+     */
+    data class AddAsset(val liquidity: Liquidity) : SakuRoute
 
     /** Budgets & spending analytics. */
     data object Budgets : SakuRoute

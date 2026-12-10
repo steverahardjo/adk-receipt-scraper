@@ -49,6 +49,7 @@ ICONS: dict[str, str] = {
     "Psychology": "psychology",
     "PhotoCamera": "photo_camera",
     "DocumentScanner": "document_scanner",
+    "Nfc": "nfc",
     "Sync": "sync",
     # appearance
     "LightMode": "light_mode",

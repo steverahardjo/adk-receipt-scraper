@@ -81,6 +81,11 @@ import sjrah.saku.feature.sources.liquidSources
  * @param initialLane the lane to open on — the screenshot harness starts on the illiquid one too.
  * @param initialFilter what Home asked to see, consumed once: it picks the lane and lifts the kind's
  *   group to the top, then reports back so the shell can forget it.
+ * @param portfolio the vault to print; the shell owns it, so a holding added on another route shows up
+ *   here without the page keeping a copy of its own.
+ * @param onAddAsset opens the add form for a lane.
+ * @param onLaneChange reports a lane switch upward, so coming back to the tab opens where you left it
+ *   and a just-added holding's lane is the one that is waiting.
  */
 @Composable
 fun FundsScreen(
@@ -88,6 +93,9 @@ fun FundsScreen(
     initialLane: Liquidity = Liquidity.Liquid,
     initialFilter: FundsFilter? = null,
     onFilterConsumed: () -> Unit = {},
+    portfolio: PortfolioSnapshot = samplePortfolio,
+    onAddAsset: (Liquidity) -> Unit = {},
+    onLaneChange: (Liquidity) -> Unit = {},
     /** Opens the first pocket's detail card on first composition — used by the screenshot harness. */
     openFirstDetail: Boolean = false,
 ) {
@@ -100,7 +108,6 @@ fun FundsScreen(
     val toast = LocalSakuToast.current
     SakuChromeScrollDriver(scrollState)
 
-    val portfolio = samplePortfolio
     val sources = remember(portfolio) { portfolio.liquidSources() }
     var lane by remember { mutableStateOf(initialLane) }
     // The kind another screen pointed at; it leads the lane until the lane is switched by hand.
@@ -114,7 +121,15 @@ fun FundsScreen(
         val filter = initialFilter ?: return@LaunchedEffect
         lane = filter.liquidity
         leadKind = filter.kind
+        onLaneChange(filter.liquidity)
         onFilterConsumed()
+    }
+
+    // One place that changes the lane, so the shell hears about every switch the same way.
+    fun selectLane(next: Liquidity) {
+        lane = next
+        leadKind = null
+        onLaneChange(next)
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -185,8 +200,7 @@ fun FundsScreen(
                         options = Liquidity.entries.map { it.option(portfolio) },
                         selectedIndex = Liquidity.entries.indexOf(lane),
                         onSelect = { index ->
-                            lane = Liquidity.entries[index]
-                            leadKind = null
+                            selectLane(Liquidity.entries[index])
                         },
                         label = "Holdings lane",
                     )
@@ -203,8 +217,7 @@ fun FundsScreen(
                             )
                         },
                         onSelectStratum = { index ->
-                            lane = Liquidity.entries[index]
-                            leadKind = null
+                            selectLane(Liquidity.entries[index])
                         },
                     )
                 }
@@ -222,19 +235,12 @@ fun FundsScreen(
                             gridView = gridView,
                             onViewChange = { gridView = it },
                             onSourceLongPress = { detailSource = it },
-                            onAddAsset = {
-                                toast?.show(
-                                    SakuToastData(
-                                        title = "Not wired yet",
-                                        message = "Adding a holding needs the portfolio sync.",
-                                        tone = SakuToastTone.Neutral,
-                                    ),
-                                )
-                            },
+                            onAddAsset = { onAddAsset(Liquidity.Liquid) },
                         )
                         Liquidity.Illiquid -> IlliquidLane(
                             portfolio = portfolio,
                             leadKind = leadKind,
+                            onAddAsset = { onAddAsset(Liquidity.Illiquid) },
                             onAddGoal = {
                                 toast?.show(
                                     SakuToastData(
@@ -343,6 +349,7 @@ private fun LiquidLane(
 private fun IlliquidLane(
     portfolio: PortfolioSnapshot,
     leadKind: AssetKind?,
+    onAddAsset: () -> Unit,
     onAddGoal: () -> Unit,
     onFund: (Goal) -> Unit,
 ) {
@@ -356,6 +363,17 @@ private fun IlliquidLane(
                 highlighted = group.kind == leadKind,
             )
         }
+
+        // The lane's own "add": a house or a gold bar is a holding the same way a bank account is,
+        // and leaving it to be inferred from the goals below would be a vault that can be filled
+        // only on one side.
+        SakuButton(
+            text = "Add asset",
+            onClick = onAddAsset,
+            variant = SakuButtonVariant.Tonal,
+            icon = SakuIcons.Add,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             // The header carries the funded figure rather than a bare total: what a goal list is
