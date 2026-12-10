@@ -10,12 +10,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 
 /**
@@ -41,12 +39,13 @@ fun SakuStatTile(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    // A rounded clip here would shave the corner of the label: the tile's content is flush to its
+    // own bounds, and a 12dp corner arc eats the first glyph of the top-left line. The ripple is
+    // allowed to be square; the text is not allowed to be cut.
     val clickModifier = if (onClick == null) {
         Modifier
     } else {
-        Modifier
-            .clip(SakuShapes.md)
-            .clickable(role = Role.Button, onClick = onClick)
+        Modifier.clickable(role = Role.Button, onClick = onClick)
     }
 
     Column(

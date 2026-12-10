@@ -177,6 +177,9 @@ fun SakuVaultRow(
                 level = MonoLevel.Small,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
+                // Truncation is fine here; a clipped mid-glyph is not. The row is a ledger line,
+                // and the right edge is where the figure lives.
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {

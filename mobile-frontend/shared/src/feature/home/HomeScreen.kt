@@ -65,6 +65,7 @@ import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.SampleUser
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
+import kotlin.math.roundToInt
 
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
@@ -464,7 +465,7 @@ private fun HoldingShareRow(
                 modifier = Modifier.weight(1f),
             )
             SakuMono(
-                text = "${(share * 100).toInt()}%",
+                text = "${(share * 100).roundToInt()}%",
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -508,3 +509,4 @@ private fun RecentExpenseRow(
         },
     )
 }
+

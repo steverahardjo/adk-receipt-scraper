@@ -10,6 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuTheme
+import kotlin.math.roundToInt
 
 /**
  * One savings goal: what it is for, how far along it is, and the one thing you can do about it.
@@ -106,7 +107,7 @@ fun SakuGoalCard(
                 modifier = Modifier.weight(1f),
             )
             SakuMono(
-                text = "${(clamped * 100).toInt()}%",
+                text = "${(clamped * 100).roundToInt()}%",
                 level = MonoLevel.Caption,
                 color = if (clamped >= 1f) semantic.positive else colors.onSurfaceVariant,
                 maxLines = 1,

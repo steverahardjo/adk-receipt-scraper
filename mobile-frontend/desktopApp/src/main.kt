@@ -14,7 +14,16 @@ fun main(args: Array<String>) {
     // Headless capture mode: `./kotlin run -m desktopApp -- --screenshot <dir>`.
     val screenshotFlag = args.indexOf("--screenshot")
     if (screenshotFlag >= 0) {
-        renderScreenshots(args.getOrNull(screenshotFlag + 1) ?: "build/screenshots")
+        // `--only funds,home` narrows the run to those captures or prefixes.
+        val only = args.valueFor("--only")
+            ?.split(',')
+            ?.map { it.trim() }
+            ?.filter { it.isNotEmpty() }
+            .orEmpty()
+        renderScreenshots(
+            outputDir = args.getOrNull(screenshotFlag + 1) ?: "build/screenshots",
+            only = only,
+        )
         return
     }
 

@@ -56,8 +56,10 @@ import sjrah.saku.designsystem.SakuIcons
 
 /**
  * The long-press detail card for a pocket: balance, cap usage, this month's figures, the last two
- * transactions and the two actions the mockups leave implicit. *Set cap* hands off to the budget
- * screen, which owns the caps; *Open pocket* only dismisses while there is no pocket-ledger route yet.
+ * transactions and the actions the mockups leave implicit. *Set cap* hands off to the budget screen,
+ * which owns the caps — and is omitted when the caller has no cap to offer, which is the case for a
+ * vault holding reached from Funds. *Open pocket* only dismisses while there is no pocket-ledger
+ * route yet.
  *
  * Rendered in its own [Popup] window so it floats above the tab bar and the scrolling page rather
  * than being clipped by the home layout.
@@ -66,7 +68,8 @@ import sjrah.saku.designsystem.SakuIcons
 fun SourceDetailOverlay(
     source: SakuSource,
     onDismiss: () -> Unit,
-    onSetCap: () -> Unit,
+    /** Omitted when the caller has no cap to hand off to — a vault holding, not a spending pocket. */
+    onSetCap: (() -> Unit)? = null,
 ) {
     val colors = SakuTheme.colors
     var entered by remember { mutableStateOf(false) }
@@ -118,7 +121,7 @@ fun SourceDetailOverlay(
 fun SourceDetailCard(
     source: SakuSource,
     onDismiss: () -> Unit,
-    onSetCap: () -> Unit,
+    onSetCap: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val colors = SakuTheme.colors
@@ -331,11 +334,13 @@ fun SourceDetailCard(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f),
             )
-            SakuButton(
-                text = "Set cap",
-                onClick = onSetCap,
-                variant = SakuButtonVariant.Tonal,
-            )
+            if (onSetCap != null) {
+                SakuButton(
+                    text = "Set cap",
+                    onClick = onSetCap,
+                    variant = SakuButtonVariant.Tonal,
+                )
+            }
         }
     }
 }

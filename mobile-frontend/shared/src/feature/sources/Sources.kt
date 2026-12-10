@@ -8,6 +8,7 @@ import sjrah.saku.domain.AssetKind
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
+import kotlin.math.roundToInt
 
 /**
  * The Sources & pockets deck, built from the portfolio instead of beside it.
@@ -49,14 +50,14 @@ private fun PortfolioSnapshot.source(asset: Asset): SakuSource {
         status = asset.deltaLabel,
         statusIsPositive = asset.deltaPositive,
         barLabel = "Share of holdings",
-        barValue = "${(share * 100).toInt()}%",
+        barValue = "${(share * 100).roundToInt()}%",
         barFraction = share,
         barCaption = "${asset.kind.label} · ${formatUsd(subtotal, compact = true)} of " +
             "${formatUsd(netWorthCents, compact = true)}",
         stats = listOf(
             SourceStat("Value", asset.amountLabel),
             SourceStat("Kind", asset.kind.label),
-            SourceStat("Share", "${(share * 100).toInt()}%"),
+            SourceStat("Share", "${(share * 100).roundToInt()}%"),
             SourceStat("30d", asset.deltaLabel.ifBlank { "—" }),
         ),
     )

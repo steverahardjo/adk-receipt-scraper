@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
+import kotlin.math.roundToInt
 
 /**
  * One band of [SakuStratifiedBar]: what it is, what it holds, and how much of the whole it is.
@@ -125,7 +126,7 @@ fun SakuStratifiedBar(
                         maxLines = 1,
                     )
                     SakuMono(
-                        text = "${(stratum.fraction * 100).toInt()}%",
+                        text = "${(stratum.fraction * 100).roundToInt()}%",
                         level = MonoLevel.Caption,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,

@@ -24,9 +24,15 @@ import java.io.File
  *
  * The frame clock is advanced past the route transitions before capturing, otherwise the entering
  * screen is caught mid-fade.
+ *
+ * @param only capture names (or prefixes) to render; empty renders the whole set. Prefixes exist so
+ *   `--only funds` re-renders the five funds shots instead of the thirty the file knows about.
  */
-fun renderScreenshots(outputDir: String) {
+fun renderScreenshots(outputDir: String, only: List<String> = emptyList()) {
     val directory = File(outputDir).apply { mkdirs() }
+    val selected = { name: String ->
+        only.isEmpty() || only.any { name == it || name.startsWith(it) }
+    }
 
     val captures = listOf(
         Capture("home-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Home)),
@@ -193,7 +199,10 @@ fun renderScreenshots(outputDir: String) {
         ),
     )
 
-    for (capture in captures) {
+    val wanted = captures.filter { selected(it.name) }
+    check(wanted.isNotEmpty()) { "no capture matches ${only.joinToString()} " }
+
+    for (capture in wanted) {
         val file = File(directory, "${capture.name}.png")
         file.writeBytes(
             renderRoute(
@@ -212,6 +221,7 @@ fun renderScreenshots(outputDir: String) {
         )
         println("wrote ${file.path} (${file.length()} bytes)")
     }
+    println("rendered ${wanted.size} of ${captures.size} captures")
 }
 
 /** One screenshot: a route, a theme, an optional toast, and an optional open pocket overlay. */

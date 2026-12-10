@@ -51,6 +51,16 @@ data class SakuProofContent(
     val pageLabel: String? = null,
 )
 
+/**
+ * The viewer draws on its own surface, not the theme's.
+ *
+ * `inverseOnSurface` is light in the light scheme and dark in the dark one, which is exactly backwards
+ * for a scrim that is always near-black: the dark theme's captions would print dark grey on black.
+ */
+private val ViewerInk = Color.White
+
+private val ViewerInkMuted = Color.White.copy(alpha = 0.72f)
+
 /** How wide a thumbnail is relative to its height: a receipt photo, not a square tile. */
 private const val ThumbAspect = 0.78f
 
@@ -185,14 +195,14 @@ fun SakuProofViewer(
                         SakuTitle(
                             text = proof.name,
                             level = TitleLevel.Small,
-                            color = colors.inverseOnSurface,
+                            color = ViewerInk,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         SakuMono(
                             text = proof.caption,
                             level = MonoLevel.Caption,
-                            color = colors.inverseOnSurface.copy(alpha = 0.7f),
+                            color = ViewerInkMuted,
                             maxLines = 1,
                         )
                     }
@@ -200,8 +210,8 @@ fun SakuProofViewer(
                         icon = sjrah.saku.designsystem.SakuIcons.Close,
                         contentDescription = "Close proof",
                         onClick = onDismiss,
-                        containerColor = colors.inverseOnSurface.copy(alpha = 0.12f),
-                        contentColor = colors.inverseOnSurface,
+                        containerColor = Color.White.copy(alpha = 0.12f),
+                        contentColor = ViewerInk,
                     )
                 }
 
@@ -235,7 +245,7 @@ fun SakuProofViewer(
                         SakuMono(
                             text = label,
                             level = MonoLevel.Caption,
-                            color = colors.inverseOnSurface.copy(alpha = 0.7f),
+                            color = ViewerInkMuted,
                             maxLines = 1,
                         )
                     }

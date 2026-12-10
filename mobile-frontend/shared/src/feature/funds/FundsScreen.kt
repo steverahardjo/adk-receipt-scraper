@@ -264,9 +264,8 @@ fun FundsScreen(
         SourceDetailOverlay(
             source = source,
             onDismiss = { detailSource = null },
-            // Caps live in Budgets and are a spending concept; the overlay's hand-off stays pointed
-            // there rather than inventing a vault-side cap sheet.
-            onSetCap = { detailSource = null },
+            // No "Set cap" here: a cap is a spending budget, and this is a holding. The overlay drops
+            // the action rather than offering a button that would only dismiss itself.
         )
     }
 }

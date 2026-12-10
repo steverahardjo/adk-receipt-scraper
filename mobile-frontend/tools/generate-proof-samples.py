@@ -69,11 +69,11 @@ def barcode(draw: ImageDraw.ImageDraw, top: int, left: int, right: int) -> None:
 
 
 def receipt() -> Image.Image:
-    canvas = Image.new("RGB", (900, 1340), BACKDROP)
-    paper = Image.new("RGBA", (760, 1180), PAPER + (255,))
+    canvas = Image.new("RGB", (900, 1230), BACKDROP)
+    paper = Image.new("RGBA", (760, 1070), PAPER + (255,))
 
     shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rectangle([(78, 96), (822, 1282)], fill=(0, 0, 0, 150))
+    ImageDraw.Draw(shadow).rectangle([(78, 96), (822, 1172)], fill=(0, 0, 0, 150))
     canvas.paste(Image.alpha_composite(canvas.convert("RGBA"), shadow.filter(ImageFilter.GaussianBlur(24))))
 
     draw = ImageDraw.Draw(paper)

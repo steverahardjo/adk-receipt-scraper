@@ -183,6 +183,7 @@ fun SakuMono(
     numeric: Boolean = true,
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Clip,
     textAlign: TextAlign? = null,
 ) {
     val type = SakuTheme.type
@@ -191,7 +192,7 @@ fun SakuMono(
         MonoLevel.Small -> type.monoSmall
         MonoLevel.Caption -> type.monoCaption
     }
-    SakuText(text, style.maybeNumeric(numeric), modifier, color, textAlign, maxLines)
+    SakuText(text, style.maybeNumeric(numeric), modifier, color, textAlign, maxLines, overflow)
 }
 
 /**
