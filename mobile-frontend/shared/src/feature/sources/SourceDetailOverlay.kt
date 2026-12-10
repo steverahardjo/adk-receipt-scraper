@@ -1,4 +1,4 @@
-package sjrah.saku.feature.home
+package sjrah.saku.feature.sources
 
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.animateFloatAsState

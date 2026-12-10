@@ -39,6 +39,11 @@ import sjrah.saku.designsystem.components.SakuGroupHeader
 import sjrah.saku.designsystem.components.SakuHairline
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuMono
+import sjrah.saku.designsystem.components.SakuButton
+import sjrah.saku.designsystem.components.SakuButtonVariant
+import sjrah.saku.designsystem.components.SakuChip
+import sjrah.saku.designsystem.components.SakuChipVariant
+import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuStratifiedBar
 import sjrah.saku.designsystem.components.SakuStratum
 import sjrah.saku.designsystem.components.SakuThemeToggle
@@ -57,6 +62,11 @@ import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
+import sjrah.saku.feature.sources.SourceDetailOverlay
+import sjrah.saku.feature.sources.SourceGrid
+import sjrah.saku.feature.sources.SourceRolodex
+import sjrah.saku.feature.sources.SakuSource
+import sjrah.saku.feature.sources.liquidSources
 
 /**
  * Funds: what you hold, split into what you could spend and what you could not.
@@ -83,7 +93,10 @@ fun FundsScreen(
     SakuChromeScrollDriver(scrollState)
 
     val portfolio = samplePortfolio
+    val sources = remember(portfolio) { portfolio.liquidSources() }
     var lane by remember { mutableStateOf(initialLane) }
+    var gridView by remember { mutableStateOf(false) }
+    var detailSource by remember { mutableStateOf<SakuSource?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
@@ -177,9 +190,33 @@ fun FundsScreen(
                     label = "Lane",
                 ) { current ->
                     when (current) {
-                        Liquidity.Liquid -> LiquidLane(portfolio = portfolio)
+                        Liquidity.Liquid -> LiquidLane(
+                            portfolio = portfolio,
+                            sources = sources,
+                            gridView = gridView,
+                            onViewChange = { gridView = it },
+                            onSourceLongPress = { detailSource = it },
+                            onAddAsset = {
+                                toast?.show(
+                                    SakuToastData(
+                                        title = "Not wired yet",
+                                        message = "Adding a holding needs the portfolio sync.",
+                                        tone = SakuToastTone.Neutral,
+                                    ),
+                                )
+                            },
+                        )
                         Liquidity.Illiquid -> IlliquidLane(
                             portfolio = portfolio,
+                            onAddGoal = {
+                                toast?.show(
+                                    SakuToastData(
+                                        title = "Not wired yet",
+                                        message = "Adding a goal needs the portfolio sync.",
+                                        tone = SakuToastTone.Neutral,
+                                    ),
+                                )
+                            },
                             onFund = { goal ->
                                 toast?.show(
                                     SakuToastData(
@@ -195,16 +232,77 @@ fun FundsScreen(
             }
         }
     }
+
+    detailSource?.let { source ->
+        SourceDetailOverlay(
+            source = source,
+            onDismiss = { detailSource = null },
+            // Caps live in Budgets and are a spending concept; the overlay's hand-off stays pointed
+            // there rather than inventing a vault-side cap sheet.
+            onSetCap = { detailSource = null },
+        )
+    }
 }
 
 /** The liquid lane: bank accounts, the card that owes money, and the e-wallet balance. */
 @Composable
-private fun LiquidLane(portfolio: PortfolioSnapshot) {
+private fun LiquidLane(
+    portfolio: PortfolioSnapshot,
+    sources: List<SakuSource>,
+    gridView: Boolean,
+    onViewChange: (Boolean) -> Unit,
+    onSourceLongPress: (SakuSource) -> Unit,
+    onAddAsset: () -> Unit,
+) {
+    val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
+        // The deck leads the lane: the pockets you spend from, then the holdings that sit behind
+        // them, because "what can I use today" is the first question a liquid lane is asked.
+        if (sources.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                SakuSectionHeader(title = "Sources & pockets") {
+                    SakuChip(
+                        text = "Rolodex",
+                        variant = SakuChipVariant.Filter,
+                        selected = !gridView,
+                        onClick = { onViewChange(false) },
+                        leadingIcon = SakuIcons.Style,
+                    )
+                    SakuChip(
+                        text = "Grid",
+                        variant = SakuChipVariant.Filter,
+                        selected = gridView,
+                        onClick = { onViewChange(true) },
+                        leadingIcon = SakuIcons.GridView,
+                    )
+                }
+                if (gridView) {
+                    SourceGrid(sources = sources, onSourceLongPress = onSourceLongPress)
+                } else {
+                    SourceRolodex(sources = sources, onSourceLongPress = onSourceLongPress)
+                }
+            }
+        }
+
         portfolio.groups(Liquidity.Liquid).forEach { group ->
             HoldingGroup(kind = group.kind, assets = group.assets, subtotalCents = group.subtotalCents)
         }
+
+        SakuButton(
+            text = "Add asset",
+            onClick = onAddAsset,
+            variant = SakuButtonVariant.Tonal,
+            icon = SakuIcons.Add,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        SakuMono(
+            text = "Holdings sync from the pockets above · last sync 2m ago",
+            level = MonoLevel.Small,
+            color = colors.onSurfaceVariant,
+            maxLines = 2,
+        )
     }
 }
 
@@ -212,6 +310,7 @@ private fun LiquidLane(portfolio: PortfolioSnapshot) {
 @Composable
 private fun IlliquidLane(
     portfolio: PortfolioSnapshot,
+    onAddGoal: () -> Unit,
     onFund: (Goal) -> Unit,
 ) {
     val spacing = SakuTheme.spacing
@@ -235,6 +334,13 @@ private fun IlliquidLane(
                     onFund = { onFund(goal) },
                 )
             }
+            SakuButton(
+                text = "Add goal",
+                onClick = onAddGoal,
+                variant = SakuButtonVariant.Tonal,
+                icon = SakuIcons.Add,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

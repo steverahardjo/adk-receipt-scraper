@@ -62,6 +62,11 @@ import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.SampleUser
 import sjrah.saku.domain.sampleNetWorth
+import sjrah.saku.domain.samplePortfolio
+import sjrah.saku.feature.sources.SourceDetailOverlay
+import sjrah.saku.feature.sources.SourceGrid
+import sjrah.saku.feature.sources.SourceRolodex
+import sjrah.saku.feature.sources.liquidSources
 
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
@@ -98,8 +103,10 @@ fun HomeScreen(
     }
     // The point under the finger, or null while the chart is only being read.
     var scrubIndex by remember { mutableStateOf<Int?>(null) }
+    // One fixture: the deck's cards are the portfolio's liquid holdings, printed with their plastic.
+    val sources = remember { samplePortfolio.liquidSources() }
     var detailSource by remember {
-        mutableStateOf(if (openFirstDetail) sampleSources.first() else null)
+        mutableStateOf(if (openFirstDetail) sources.firstOrNull() else null)
     }
 
     Box(
@@ -292,13 +299,13 @@ fun HomeScreen(
 
                     if (gridView) {
                         SourceGrid(
-                            sources = sampleSources,
+                            sources = sources,
                             onSourceLongPress = { detailSource = it },
                         )
                     } else {
                         // Wider than the grid gap: the deck lifts two card edges into this space.
                         SourceRolodex(
-                            sources = sampleSources,
+                            sources = sources,
                             onSourceLongPress = { detailSource = it },
                             modifier = Modifier.padding(top = spacing.md),
                         )
