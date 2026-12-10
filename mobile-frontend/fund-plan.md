@@ -1,6 +1,7 @@
 # Funds & statified Home — implementation plan
 
-Status: planned, not started.
+Status: shipped, in six commits — see *Delivered, and where it differs* for the handful of calls the
+plan left open that the code answered differently.
 Scope: `shared/src/domain/Portfolio.kt` (new), `shared/src/feature/funds`, `shared/src/feature/home`,
 `shared/src/designsystem`, `tools/generate-saku-icons.py`, `desktopApp/src/Screenshot.kt`.
 
@@ -191,6 +192,18 @@ at `height = 1300`.
 Each commit leaves the tree building: phase 0 ships domain + design system + tests, phase 1 the Funds
 page, phase 2 the Home rework, phase 3 is verification folded into the matching commit (screenshots and
 capture list travel with the screen they capture).
+
+## Delivered, and where it differs
+
+| The plan said | The code does | Why |
+| --- | --- | --- |
+| Asset rows are clickable placeholders | Rows are inert; only the deck keeps a gesture | A row that ripples and then does nothing is worse than one that does not invite the tap. The long-press slot is there for the detail overlay when it exists. |
+| The deck is fed from `samplePortfolio` liquid assets | Same, minus anything owed | A card you owe money on is not a pocket you can spend from; it stays in the Credit group, where its negative figure belongs. |
+| The kind filter "scrolls to and highlights a group" | The group is lifted to the top of the lane and its caption turns `primary` | Ordering answers the ask without scroll plumbing, and it never hides the rest of a vault — a balance sheet that silently filters is a lie. |
+| Footer: tonal "Add asset", text "Add goal" | Both are tonal buttons, each at the end of its own lane | "Add goal" belongs under the goals it adds to, not two sections away in a shared footer. |
+| Icons: CreditCard, Savings, DirectionsCar, Diamond, ShowChart, AccountBalance | Only CreditCard and Diamond were missing; the rest were already generated | — |
+| Captures at `height = 1300` | `1700` for both lanes, `1000` for the pocket overlay | The deck and five holding groups do not fit in 1300dp, and a screenshot that cuts a page in half verifies nothing. |
+| The December cap tile leaves Home | It left, and the recent-expenses header gained a plain **Budgets** action | Removing the last path to the caps page would have been a poor trade for one tile. |
 
 ## Open points
 
