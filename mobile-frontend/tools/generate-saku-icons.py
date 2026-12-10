@@ -82,6 +82,9 @@ ICONS: dict[str, str] = {
     "TrendingUp": "trending_up",
     "TrendingDown": "trending_down",
     "CalendarMonth": "calendar_month",
+    # holdings and the vault register
+    "CreditCard": "credit_card",
+    "Diamond": "diamond",
     # categories used by the mockups
     "LocalCafe": "local_cafe",
     "ShoppingBag": "shopping_bag",

@@ -52,6 +52,7 @@ import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuProfileButton
 import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuSectionHeader
+import sjrah.saku.designsystem.components.SakuStatTile
 import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.SakuTopBar
@@ -365,82 +366,30 @@ private fun HeroStats(
     val spacing = SakuTheme.spacing
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-            HomeStat(
+            SakuStatTile(
                 label = "Total expenses",
                 value = "$2,210.00",
                 modifier = Modifier.weight(1f),
             )
-            HomeStat(
+            SakuStatTile(
                 label = "Liquid pockets",
                 value = "$14,250.00",
                 modifier = Modifier.weight(1f),
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-            HomeStat(
+            SakuStatTile(
                 label = "Invested funds",
                 value = "$28,600.00",
                 modifier = Modifier.weight(1f),
             )
-            HomeStat(
+            SakuStatTile(
                 label = "December cap left",
                 value = "$790.00",
                 valueColor = SakuTheme.semantic.positive,
                 modifier = Modifier.weight(1f),
                 onClick = onOpenBudgets,
             )
-        }
-    }
-}
-
-@Composable
-private fun HomeStat(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-    valueColor: Color = Color.Unspecified,
-    onClick: (() -> Unit)? = null,
-) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    val clickModifier = if (onClick == null) {
-        Modifier
-    } else {
-        Modifier
-            .clip(SakuShapes.md)
-            .clickable(role = Role.Button, onClick = onClick)
-    }
-    Column(
-        modifier = modifier.then(clickModifier),
-        verticalArrangement = Arrangement.spacedBy(spacing.xs),
-    ) {
-        SakuLabel(
-            text = label,
-            level = LabelLevel.Medium,
-            color = colors.onSurfaceVariant,
-            maxLines = 1,
-        )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SakuTitle(
-                text = value,
-                level = TitleLevel.Medium,
-                numeric = true,
-                color = if (valueColor == Color.Unspecified) colors.onSurface else valueColor,
-                maxLines = 1,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            if (onClick != null) {
-                // The cap stat doubles as the way into the budget & spending analytics screen.
-                Icon(
-                    imageVector = SakuIcons.ChevronRight,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
         }
     }
 }
