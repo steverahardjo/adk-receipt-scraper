@@ -61,6 +61,8 @@ fun SakuGroupHeader(
     caption: String,
     modifier: Modifier = Modifier,
     total: String? = null,
+    /** Tint for the caption — `primary` when the group is the one the caller came for. */
+    captionColor: Color = SakuTheme.colors.onSurfaceVariant,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
@@ -73,7 +75,7 @@ fun SakuGroupHeader(
         SakuMono(
             text = caption.uppercase(),
             level = MonoLevel.Caption,
-            color = colors.onSurfaceVariant,
+            color = captionColor,
             maxLines = 1,
         )
         Box(

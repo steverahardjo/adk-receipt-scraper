@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.Asset
+import sjrah.saku.domain.AssetGroup
 import sjrah.saku.domain.AssetKind
 import sjrah.saku.domain.Goal
 import sjrah.saku.domain.Liquidity
@@ -77,11 +79,17 @@ import sjrah.saku.feature.sources.liquidSources
  * is the whole motion budget for a page about balances.
  *
  * @param initialLane the lane to open on — the screenshot harness starts on the illiquid one too.
+ * @param initialFilter what Home asked to see, consumed once: it picks the lane and lifts the kind's
+ *   group to the top, then reports back so the shell can forget it.
  */
 @Composable
 fun FundsScreen(
     modifier: Modifier = Modifier,
     initialLane: Liquidity = Liquidity.Liquid,
+    initialFilter: FundsFilter? = null,
+    onFilterConsumed: () -> Unit = {},
+    /** Opens the first pocket's detail card on first composition — used by the screenshot harness. */
+    openFirstDetail: Boolean = false,
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
@@ -95,8 +103,19 @@ fun FundsScreen(
     val portfolio = samplePortfolio
     val sources = remember(portfolio) { portfolio.liquidSources() }
     var lane by remember { mutableStateOf(initialLane) }
+    // The kind another screen pointed at; it leads the lane until the lane is switched by hand.
+    var leadKind by remember { mutableStateOf<AssetKind?>(null) }
     var gridView by remember { mutableStateOf(false) }
-    var detailSource by remember { mutableStateOf<SakuSource?>(null) }
+    var detailSource by remember {
+        mutableStateOf(if (openFirstDetail) sources.firstOrNull() else null)
+    }
+
+    LaunchedEffect(initialFilter) {
+        val filter = initialFilter ?: return@LaunchedEffect
+        lane = filter.liquidity
+        leadKind = filter.kind
+        onFilterConsumed()
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
@@ -165,7 +184,10 @@ fun FundsScreen(
                     SakuDropdown(
                         options = Liquidity.entries.map { it.option(portfolio) },
                         selectedIndex = Liquidity.entries.indexOf(lane),
-                        onSelect = { index -> lane = Liquidity.entries[index] },
+                        onSelect = { index ->
+                            lane = Liquidity.entries[index]
+                            leadKind = null
+                        },
                         label = "Holdings lane",
                     )
                     SakuStratifiedBar(
@@ -180,7 +202,10 @@ fun FundsScreen(
                                 },
                             )
                         },
-                        onSelectStratum = { index -> lane = Liquidity.entries[index] },
+                        onSelectStratum = { index ->
+                            lane = Liquidity.entries[index]
+                            leadKind = null
+                        },
                     )
                 }
 
@@ -192,6 +217,7 @@ fun FundsScreen(
                     when (current) {
                         Liquidity.Liquid -> LiquidLane(
                             portfolio = portfolio,
+                            leadKind = leadKind,
                             sources = sources,
                             gridView = gridView,
                             onViewChange = { gridView = it },
@@ -208,6 +234,7 @@ fun FundsScreen(
                         )
                         Liquidity.Illiquid -> IlliquidLane(
                             portfolio = portfolio,
+                            leadKind = leadKind,
                             onAddGoal = {
                                 toast?.show(
                                     SakuToastData(
@@ -248,6 +275,7 @@ fun FundsScreen(
 @Composable
 private fun LiquidLane(
     portfolio: PortfolioSnapshot,
+    leadKind: AssetKind?,
     sources: List<SakuSource>,
     gridView: Boolean,
     onViewChange: (Boolean) -> Unit,
@@ -286,8 +314,13 @@ private fun LiquidLane(
             }
         }
 
-        portfolio.groups(Liquidity.Liquid).forEach { group ->
-            HoldingGroup(kind = group.kind, assets = group.assets, subtotalCents = group.subtotalCents)
+        portfolio.groups(Liquidity.Liquid).ledBy(leadKind).forEach { group ->
+            HoldingGroup(
+                kind = group.kind,
+                assets = group.assets,
+                subtotalCents = group.subtotalCents,
+                highlighted = group.kind == leadKind,
+            )
         }
 
         SakuButton(
@@ -310,13 +343,19 @@ private fun LiquidLane(
 @Composable
 private fun IlliquidLane(
     portfolio: PortfolioSnapshot,
+    leadKind: AssetKind?,
     onAddGoal: () -> Unit,
     onFund: (Goal) -> Unit,
 ) {
     val spacing = SakuTheme.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-        portfolio.groups(Liquidity.Illiquid).forEach { group ->
-            HoldingGroup(kind = group.kind, assets = group.assets, subtotalCents = group.subtotalCents)
+        portfolio.groups(Liquidity.Illiquid).ledBy(leadKind).forEach { group ->
+            HoldingGroup(
+                kind = group.kind,
+                assets = group.assets,
+                subtotalCents = group.subtotalCents,
+                highlighted = group.kind == leadKind,
+            )
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
@@ -351,13 +390,18 @@ private fun HoldingGroup(
     kind: AssetKind,
     assets: List<Asset>,
     subtotalCents: Int,
+    highlighted: Boolean = false,
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-        SakuGroupHeader(caption = kind.label, total = formatUsd(subtotalCents, compact = true))
+        SakuGroupHeader(
+            caption = kind.label,
+            total = formatUsd(subtotalCents, compact = true),
+            captionColor = if (highlighted) colors.primary else colors.onSurfaceVariant,
+        )
         assets.forEachIndexed { index, asset ->
             if (index > 0) SakuHairline()
             SakuVaultRow(
@@ -377,6 +421,15 @@ private fun HoldingGroup(
         }
     }
 }
+
+/**
+ * The lane's groups with [leadKind] first.
+ *
+ * A filter that hides the rest of a vault would be a lie about a balance sheet, so the ask is answered
+ * by ordering: the group someone came for is at the top, the rest is still there underneath.
+ */
+private fun List<AssetGroup>.ledBy(leadKind: AssetKind?): List<AssetGroup> =
+    if (leadKind == null) this else sortedBy { if (it.kind == leadKind) 0 else 1 }
 
 /** Which glyph fronts a holding; the vault keys it off the kind, not the fixture's name. */
 private fun AssetKind.icon(): ImageVector = when (this) {

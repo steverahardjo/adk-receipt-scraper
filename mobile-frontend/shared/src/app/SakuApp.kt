@@ -18,6 +18,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +48,7 @@ import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
 import sjrah.saku.domain.CalendarDay
+import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.SakuPreferences
@@ -71,7 +75,7 @@ import sjrah.saku.designsystem.rememberSakuAppearanceState
 fun SakuApp(
     modifier: Modifier = Modifier,
     appearance: SakuThemeMode = SakuThemeMode.System,
-    openHomeDetail: Boolean = false,
+    openFundsDetail: Boolean = false,
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
@@ -85,7 +89,7 @@ fun SakuApp(
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
             SakuAppContent(
                 modifier,
-                openHomeDetail = openHomeDetail,
+                openFundsDetail = openFundsDetail,
                 homeHeroPage = homeHeroPage,
                 openExpensesRange = openExpensesRange,
                 openExpensesStats = openExpensesStats,
@@ -101,7 +105,7 @@ fun SakuApp(
 @Composable
 private fun SakuAppContent(
     modifier: Modifier = Modifier,
-    openHomeDetail: Boolean = false,
+    openFundsDetail: Boolean = false,
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
@@ -130,7 +134,7 @@ private fun SakuAppContent(
                 SakuDestination(
                     navigator,
                     toastState,
-                    openHomeDetail = openHomeDetail,
+                    openFundsDetail = openFundsDetail,
                     homeHeroPage = homeHeroPage,
                     openExpensesRange = openExpensesRange,
                     openExpensesStats = openExpensesStats,
@@ -153,7 +157,7 @@ private fun SakuAppContent(
 private fun SakuDestination(
     navigator: SakuNavigator,
     toastState: SakuToastState,
-    openHomeDetail: Boolean = false,
+    openFundsDetail: Boolean = false,
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
@@ -197,7 +201,7 @@ private fun SakuDestination(
                 tab = route.tab,
                 onSelectTab = navigator::selectTab,
                 navigator = navigator,
-                openHomeDetail = openHomeDetail,
+                openFundsDetail = openFundsDetail,
                 homeHeroPage = homeHeroPage,
                 openExpensesRange = openExpensesRange,
                 openExpensesStats = openExpensesStats,
@@ -249,7 +253,7 @@ private fun TabbedDestination(
     onSelectTab: (SakuTab) -> Unit,
     navigator: SakuNavigator,
     onOpenBudgets: () -> Unit,
-    openHomeDetail: Boolean = false,
+    openFundsDetail: Boolean = false,
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
@@ -261,6 +265,9 @@ private fun TabbedDestination(
     // The shell owns the chrome state so the nav bar it draws and the header each screen draws
     // collapse together; screens reach it through LocalSakuChrome.
     val chrome = rememberSakuChromeState()
+    // What Home last asked Funds to open on. Cleared as soon as Funds has read it, so coming back to
+    // the tab later opens the page, not the lane somebody tapped a minute ago.
+    var fundsFilter by remember { mutableStateOf<FundsFilter?>(null) }
     // A tab switch is a fresh page: it should never open with the chrome already retracted.
     LaunchedEffect(tab) { chrome.expand() }
 
@@ -273,12 +280,18 @@ private fun TabbedDestination(
                     onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
                     onOpenBudgets = onOpenBudgets,
                     onOpenSettings = { navigator.navigateTo(SakuRoute.Settings) },
-                    openFirstDetail = openHomeDetail,
+                    onOpenFunds = { filter ->
+                        fundsFilter = filter
+                        onSelectTab(SakuTab.Funds)
+                    },
                     initialHeroPage = homeHeroPage,
                 )
 
                 SakuTab.Funds -> FundsScreen(
                     initialLane = if (openFundsIlliquid) Liquidity.Illiquid else Liquidity.Liquid,
+                    initialFilter = fundsFilter,
+                    onFilterConsumed = { fundsFilter = null },
+                    openFirstDetail = openFundsDetail,
                 )
                 SakuTab.Expenses -> ExpensesScreen(
                     initialSelection = if (openExpensesRange) {
@@ -321,7 +334,7 @@ fun SakuPreviewApp(
     start: SakuRoute = SakuRoute.Tab(SakuTab.Home),
     appearance: SakuThemeMode = SakuThemeMode.System,
     initialToast: SakuToastData? = null,
-    openHomeDetail: Boolean = false,
+    openFundsDetail: Boolean = false,
     homeHeroPage: Int = 0,
     openExpensesRange: Boolean = false,
     openExpensesStats: Boolean = false,
@@ -342,7 +355,7 @@ fun SakuPreviewApp(
                     SakuDestination(
                         navigator,
                         toastState,
-                        openHomeDetail = openHomeDetail,
+                        openFundsDetail = openFundsDetail,
                         homeHeroPage = homeHeroPage,
                         openExpensesRange = openExpensesRange,
                         openExpensesStats = openExpensesStats,

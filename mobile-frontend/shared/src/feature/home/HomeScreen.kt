@@ -17,16 +17,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
@@ -38,8 +36,6 @@ import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
-import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuChromeEdge
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuDeltaBadge
@@ -52,30 +48,37 @@ import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuProfileButton
 import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuSectionHeader
+import sjrah.saku.designsystem.components.SakuProgressBar
 import sjrah.saku.designsystem.components.SakuStatTile
+import sjrah.saku.designsystem.components.SakuStratifiedBar
+import sjrah.saku.designsystem.components.SakuStratum
 import sjrah.saku.designsystem.components.SakuThemeToggle
-import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.SakuTopBar
-import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
+import sjrah.saku.domain.AssetKind
+import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.NetWorthRange
+import sjrah.saku.domain.PortfolioSnapshot
+import sjrah.saku.domain.formatUsd
+import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.SampleUser
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
-import sjrah.saku.feature.sources.SourceDetailOverlay
-import sjrah.saku.feature.sources.SourceGrid
-import sjrah.saku.feature.sources.SourceRolodex
-import sjrah.saku.feature.sources.liquidSources
 
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
  *
  * Header + hero sit on the darkest surface; everything below rides on an elevated sheet that overlaps
- * it, exactly like the mockup's "bottom 70%" overlay. The sheet holds the Sources & pockets
- * rolodex/grid and the recent expenses.
+ * it, exactly like the mockup's "bottom 70%" overlay. The sheet holds where the money sits and the
+ * recent expenses.
  *
- * The hero itself pages: the stat grid, then this week's net worth, then the run since tracking
+ * Between the figure and the pages sits the stratified rail: the one number at the top broken into the
+ * two lanes it is made of, each band a way into Funds. The Sources & pockets deck used to live here and
+ * moved to the page that owns those holdings, so Home answers "how much" and "where" rather than
+ * "which pocket" as well.
+ *
+ * The hero itself pages: the tier grid, then this week's net worth, then the run since tracking
  * started. The net worth figure and the two actions stay put across all three.
  */
 @Composable
@@ -85,29 +88,24 @@ fun HomeScreen(
     onSeeAllExpenses: () -> Unit,
     onOpenBudgets: () -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenFunds: (FundsFilter) -> Unit,
     modifier: Modifier = Modifier,
-    /** Opens the first pocket's detail card on first composition — used by the screenshot harness. */
-    openFirstDetail: Boolean = false,
     /** Hero page to start on, as an index into [HeroPage]; the screenshot harness opens the charts. */
     initialHeroPage: Int = 0,
 ) {
     val colors = SakuTheme.colors
+    val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val motion = SakuTheme.motion
+    val portfolio = remember { samplePortfolio }
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState)
-    var gridView by remember { mutableStateOf(false) }
     var heroPage by remember {
         mutableStateOf(HeroPage.entries[initialHeroPage.coerceIn(0, HeroPage.entries.lastIndex)])
     }
     // The point under the finger, or null while the chart is only being read.
     var scrubIndex by remember { mutableStateOf<Int?>(null) }
-    // One fixture: the deck's cards are the portfolio's liquid holdings, printed with their plastic.
-    val sources = remember { samplePortfolio.liquidSources() }
-    var detailSource by remember {
-        mutableStateOf(if (openFirstDetail) sources.firstOrNull() else null)
-    }
 
     Box(
         modifier = modifier
@@ -179,6 +177,25 @@ fun HomeScreen(
                             .background(colors.outlineVariant),
                     )
 
+                    // The hero figure is a sum; this says what it is made of, and each band is a way
+                    // into the lane that holds it.
+                    SakuStratifiedBar(
+                        strata = Liquidity.entries.map { liquidity ->
+                            SakuStratum(
+                                label = liquidity.label,
+                                amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
+                                fraction = portfolio.share(liquidity),
+                                color = when (liquidity) {
+                                    Liquidity.Liquid -> colors.primaryContainer
+                                    Liquidity.Illiquid -> semantic.positive
+                                },
+                            )
+                        },
+                        onSelectStratum = { index ->
+                            onOpenFunds(FundsFilter(Liquidity.entries[index]))
+                        },
+                    )
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -213,7 +230,8 @@ fun HomeScreen(
                         ) { page ->
                             when (page) {
                                 HeroPage.Stats -> HeroStats(
-                                    onOpenBudgets = onOpenBudgets,
+                                    portfolio = portfolio,
+                                    onOpenFunds = onOpenFunds,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
 
@@ -280,40 +298,44 @@ fun HomeScreen(
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                    SakuSectionHeader(title = "Sources & pockets") {
-                        SakuChip(
-                            text = "Rolodex",
-                            variant = SakuChipVariant.Filter,
-                            selected = !gridView,
-                            onClick = { gridView = false },
-                            leadingIcon = SakuIcons.Style,
-                        )
-                        SakuChip(
-                            text = "Grid",
-                            variant = SakuChipVariant.Filter,
-                            selected = gridView,
-                            onClick = { gridView = true },
-                            leadingIcon = SakuIcons.GridView,
+                    SakuSectionHeader(title = "Where it sits") {
+                        SakuMono(
+                            text = "SHARE OF NET WORTH",
+                            level = MonoLevel.Caption,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
                         )
                     }
 
-                    if (gridView) {
-                        SourceGrid(
-                            sources = sources,
-                            onSourceLongPress = { detailSource = it },
-                        )
-                    } else {
-                        // Wider than the grid gap: the deck lifts two card edges into this space.
-                        SourceRolodex(
-                            sources = sources,
-                            onSourceLongPress = { detailSource = it },
-                            modifier = Modifier.padding(top = spacing.md),
-                        )
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                        // Ranked, because the point of the list is which holding dominates the
+                        // figure at the top of the page.
+                        val kinds = AssetKind.entries
+                            .map { kind -> kind to portfolio.share(kind) }
+                            .filter { (_, share) -> share > 0f }
+                            .sortedByDescending { (_, share) -> share }
+                        kinds.forEach { (kind, share) ->
+                            HoldingShareRow(
+                                kind = kind,
+                                share = share,
+                                amount = formatUsd(portfolio.totalOf(kind), compact = true),
+                                onClick = { onOpenFunds(FundsFilter(kind.liquidity, kind)) },
+                            )
+                        }
                     }
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                     SakuSectionHeader(title = "Recent expenses") {
+                        SakuLabel(
+                            text = "Budgets",
+                            level = LabelLevel.Medium,
+                            color = colors.primary,
+                            modifier = Modifier
+                                .clip(SakuShapes.pill)
+                                .clickable(onClick = onOpenBudgets)
+                                .padding(horizontal = spacing.sm, vertical = spacing.xs),
+                        )
                         SakuLabel(
                             text = "See all",
                             level = LabelLevel.Medium,
@@ -352,52 +374,114 @@ fun HomeScreen(
         }
     }
 
-        detailSource?.let { source ->
-            SourceDetailOverlay(
-                source = source,
-                onDismiss = { detailSource = null },
-                onSetCap = {
-                    detailSource = null
-                    onOpenBudgets()
-                },
-            )
-        }
     }
 }
 
 @Composable
 private fun HeroStats(
-    onOpenBudgets: () -> Unit,
+    portfolio: PortfolioSnapshot,
+    onOpenFunds: (FundsFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = SakuTheme.spacing
+    val semantic = SakuTheme.semantic
+    val weekChange = sampleNetWorth.changeCents(NetWorthRange.Week)
+
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
             SakuStatTile(
-                label = "Total expenses",
-                value = "$2,210.00",
+                label = "Liquid",
+                value = formatUsd(portfolio.liquidCents, compact = true),
+                caption = "${portfolio.count(Liquidity.Liquid)} accounts",
                 modifier = Modifier.weight(1f),
+                onClick = { onOpenFunds(FundsFilter(Liquidity.Liquid)) },
             )
             SakuStatTile(
-                label = "Liquid pockets",
-                value = "$14,250.00",
+                label = "Illiquid",
+                value = formatUsd(portfolio.illiquidCents, compact = true),
+                caption = "${portfolio.count(Liquidity.Illiquid)} holdings",
                 modifier = Modifier.weight(1f),
+                onClick = { onOpenFunds(FundsFilter(Liquidity.Illiquid)) },
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
             SakuStatTile(
-                label = "Invested funds",
-                value = "$28,600.00",
+                label = "Goals funded",
+                value = formatUsd(portfolio.goalsFundedCents, compact = true),
+                caption = "of ${formatUsd(portfolio.goalsTargetCents, compact = true)}",
                 modifier = Modifier.weight(1f),
+                onClick = { onOpenFunds(FundsFilter(Liquidity.Illiquid, AssetKind.Fund)) },
             )
             SakuStatTile(
-                label = "December cap left",
-                value = "$790.00",
-                valueColor = SakuTheme.semantic.positive,
+                label = "7d change",
+                value = sampleNetWorth.changeLabel(NetWorthRange.Week),
+                caption = "this week",
+                valueColor = if (weekChange >= 0) semantic.positive else semantic.negative,
                 modifier = Modifier.weight(1f),
-                onClick = onOpenBudgets,
             )
         }
+    }
+}
+
+/**
+ * One kind's slice of net worth: what it is, how much of the whole it is, and the rail that says so.
+ *
+ * Tapping goes to Funds in that lane with the kind lifted to the top, which is the only way this row
+ * can honestly answer "what is in there".
+ */
+@Composable
+private fun HoldingShareRow(
+    kind: AssetKind,
+    share: Float,
+    amount: String,
+    onClick: () -> Unit,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    val tint = when (kind.liquidity) {
+        Liquidity.Liquid -> colors.primary
+        Liquidity.Illiquid -> SakuTheme.semantic.positive
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(SakuShapes.sm)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SakuMono(
+                text = kind.label.uppercase(),
+                level = MonoLevel.Caption,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+            SakuMono(
+                text = "${(share * 100).toInt()}%",
+                level = MonoLevel.Caption,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+            SakuMono(
+                text = amount,
+                level = MonoLevel.Small,
+                color = colors.onSurface,
+                maxLines = 1,
+            )
+        }
+        SakuProgressBar(
+            progress = share,
+            color = tint,
+            trackColor = colors.surfaceContainerHighest,
+            height = 3.dp,
+        )
     }
 }
 
