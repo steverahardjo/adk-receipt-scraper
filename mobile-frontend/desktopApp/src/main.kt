@@ -56,8 +56,9 @@ private fun parseRoute(value: String): SakuRoute = when (value.lowercase()) {
     "expenses" -> SakuRoute.Tab(SakuTab.Expenses)
     "ai", "ai-plan", "planner" -> SakuRoute.Tab(SakuTab.AiPlanner)
     "add", "add-record", "record" -> SakuRoute.AddRecord
+    "goal", "add-goal", "new-goal" -> SakuRoute.AddGoal
     "budgets" -> SakuRoute.Budgets
-    else -> error("Unknown route \"$value\". Try one of: home, funds, expenses, ai, add, budgets.")
+    else -> error("Unknown route \"$value\". Try one of: home, funds, expenses, ai, add, goal, budgets.")
 }
 
 private fun parseAppearance(value: String): SakuThemeMode = when (value.lowercase()) {

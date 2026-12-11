@@ -45,6 +45,14 @@ sealed interface SakuRoute {
      */
     data class AddAsset(val liquidity: Liquidity) : SakuRoute
 
+    /**
+     * A new savings goal, opened over the tab stack.
+     *
+     * No parameters: a goal is not filed into a lane the way a holding is. It always lands in the
+     * illiquid lane's goal list, and the form asks its own questions (target, month, interval).
+     */
+    data object AddGoal : SakuRoute
+
     /** Budgets & spending analytics. */
     data object Budgets : SakuRoute
 

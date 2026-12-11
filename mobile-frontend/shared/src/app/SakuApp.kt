@@ -49,9 +49,11 @@ import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
 import sjrah.saku.domain.CalendarDay
 import sjrah.saku.feature.funds.AddAssetScreen
+import sjrah.saku.feature.funds.AddGoalScreen
 import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
+import sjrah.saku.domain.formatUsd
 import sjrah.saku.domain.samplePortfolio
 import sjrah.saku.domain.plus
 import sjrah.saku.feature.funds.AddAssetMode
@@ -271,6 +273,29 @@ private fun SakuDestination(
                 },
             )
 
+            SakuRoute.AddGoal -> AddGoalScreen(
+                portfolio = portfolio,
+                onBack = { navigator.back() },
+                onSave = { goal ->
+                    portfolio = portfolio + goal
+                    // A new goal always belongs to the illiquid lane's goal list, so that is the lane
+                    // to come back to — otherwise saving a goal drops you on a page that hides it.
+                    fundsLane = Liquidity.Illiquid
+                    navigator.selectTab(SakuTab.Funds)
+                    toastState.show(
+                        SakuToastData(
+                            title = "Goal added",
+                            message = "${goal.title} \u00B7 ${formatUsd(goal.targetCents, compact = true)} " +
+                                "by ${goal.dueLabel}",
+                            tone = SakuToastTone.Success,
+                            duration = SakuToastDuration.Long,
+                            actionLabel = "View",
+                            onAction = { navigator.selectTab(SakuTab.Funds) },
+                        ),
+                    )
+                },
+            )
+
             SakuRoute.Settings -> SettingsScreen(
                 preferences = preferences,
                 onBack = { navigator.back() },
@@ -337,6 +362,7 @@ private fun TabbedDestination(
                     portfolio = portfolio,
                     onAddAsset = { lane -> navigator.navigateTo(SakuRoute.AddAsset(lane)) },
                     onLaneChange = onFundsLaneChange,
+                    onAddGoal = { navigator.navigateTo(SakuRoute.AddGoal) },
                     openFirstDetail = openFundsDetail,
                 )
                 SakuTab.Expenses -> ExpensesScreen(

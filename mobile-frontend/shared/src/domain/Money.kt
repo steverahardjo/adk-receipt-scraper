@@ -52,6 +52,22 @@ fun parseUsdToCents(input: String): Int? {
 /** Guards the parse against figures no `Int` of cents can hold. */
 private const val MAX_WHOLE_DIGITS = 9
 
+/**
+ * Keeps a money field to `digits[.digits]` with at most two decimals and nine whole digits.
+ *
+ * Runs on every keystroke, so it only removes what the field cannot hold — it never reformats the
+ * rest, because rewriting a figure under someone's caret is how a form loses the number they typed.
+ */
+fun sanitizeUsdInput(input: String): String {
+    val filtered = input.filter { it.isDigit() || it == '.' }
+    val firstDot = filtered.indexOf('.')
+    if (firstDot < 0) return filtered.take(MAX_WHOLE_DIGITS)
+
+    val whole = filtered.substring(0, firstDot).take(MAX_WHOLE_DIGITS)
+    val decimals = filtered.substring(firstDot + 1).filter { it.isDigit() }.take(2)
+    return "$whole.$decimals"
+}
+
 /** `221000` → `2.2`: one decimal below 10k, whole thousands above, for chart centres. */
 fun formatThousandsCompact(cents: Int): String {
     val thousands = cents / 100_000f

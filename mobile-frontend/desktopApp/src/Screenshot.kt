@@ -205,6 +205,10 @@ fun renderScreenshots(outputDir: String, only: List<String> = emptyList()) {
             route = SakuRoute.AddAsset(Liquidity.Illiquid),
             height = 1300,
         ),
+        // The goal form is the first screen whose content is arithmetic, so it gets both themes: the
+        // pace readout is the part most likely to lose contrast on the lowest surface in light mode.
+        Capture("add-goal-dark", SakuThemeMode.Dark, SakuRoute.AddGoal, height = 1500),
+        Capture("add-goal-light", SakuThemeMode.Light, SakuRoute.AddGoal, height = 1500),
         Capture("daemon-apps-dark", SakuThemeMode.Dark, SakuRoute.DaemonApps, height = 1240),
         Capture("daemon-apps-light", SakuThemeMode.Light, SakuRoute.DaemonApps, height = 1240),
         Capture("settings-dark", SakuThemeMode.Dark, SakuRoute.Settings, height = 3500),

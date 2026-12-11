@@ -60,6 +60,7 @@ import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatMask
 import sjrah.saku.domain.parseUsdToCents
+import sjrah.saku.domain.sanitizeUsdInput
 import sjrah.saku.nfc.NFC_SCAN_WINDOW_MILLIS
 import sjrah.saku.nfc.NfcScan
 import sjrah.saku.nfc.NfcScanner
@@ -218,7 +219,7 @@ fun AddAssetScreen(
                         }
                         SakuTextField(
                             value = amount,
-                            onValueChange = { amount = sanitizeAmount(it) },
+                            onValueChange = { amount = sanitizeUsdInput(it) },
                             label = if (kind == AssetKind.Credit) "Statement balance" else "Current value",
                             placeholder = "0.00",
                             prefix = "$",
@@ -488,13 +489,3 @@ private fun AssetKind.institutionPlaceholder(): String = when (this) {
     AssetKind.Fund -> "0.03% ER · auto-invest"
 }
 
-/** Keeps the balance field to `digits[.digits]` with at most two decimals. */
-private fun sanitizeAmount(input: String): String {
-    val filtered = input.filter { it.isDigit() || it == '.' }
-    val firstDot = filtered.indexOf('.')
-    if (firstDot < 0) return filtered.take(9)
-
-    val whole = filtered.substring(0, firstDot).take(9)
-    val decimals = filtered.substring(firstDot + 1).filter { it.isDigit() }.take(2)
-    return "$whole.$decimals"
-}
