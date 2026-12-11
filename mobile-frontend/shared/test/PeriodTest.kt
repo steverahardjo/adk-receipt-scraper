@@ -123,6 +123,23 @@ class PeriodTest {
     fun `the fixture today sits inside the fixture month`() {
         assertTrue(sampleToday in CalendarMonth(2026, 12))
         assertEquals(CalendarMonth(2026, 12), CalendarMonth.of(sampleToday))
+        assertEquals(sampleMonth, CalendarMonth.of(sampleToday))
         assertTrue(PeriodSelection.Day(sampleToday).contains(sampleToday))
+    }
+
+    @Test
+    fun `months step forward and backward across the year boundary`() {
+        assertEquals(CalendarMonth(2027, 6), sampleMonth.plusMonths(6))
+        assertEquals(CalendarMonth(2026, 7), sampleMonth.plusMonths(-5))
+        assertEquals(CalendarMonth(2028, 12), sampleMonth.plusMonths(24))
+        assertEquals(CalendarMonth(2024, 12), sampleMonth.plusMonths(-24))
+    }
+
+    @Test
+    fun `months until counts whole months and goes negative backwards`() {
+        assertEquals(6, sampleMonth.monthsUntil(CalendarMonth(2027, 6)))
+        assertEquals(0, sampleMonth.monthsUntil(CalendarMonth(2026, 12)))
+        assertEquals(-3, sampleMonth.monthsUntil(CalendarMonth(2026, 9)))
+        assertEquals(1, sampleMonth.monthsUntil(CalendarMonth(2027, 1)))
     }
 }

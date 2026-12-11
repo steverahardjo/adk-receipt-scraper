@@ -52,11 +52,32 @@ data class CalendarMonth(val year: Int, val month: Int) : Comparable<CalendarMon
     /** `December 2026` — the header. */
     val label: String get() = "${MonthNames[month - 1]} $year"
 
+    /** `Dec 2026` — the same month inline, where the full name would push a caption onto two lines. */
+    val shortLabel: String get() = "${monthShort(month)} $year"
+
     fun previous(): CalendarMonth =
         if (month == 1) CalendarMonth(year - 1, 12) else CalendarMonth(year, month - 1)
 
     fun next(): CalendarMonth =
         if (month == 12) CalendarMonth(year + 1, 1) else CalendarMonth(year, month + 1)
+
+    /**
+     * This month moved [months] forward, or back when negative.
+     *
+     * Goals and plans are written as "N months from now", so the arithmetic belongs here rather than
+     * in whichever screen happens to need it.
+     */
+    fun plusMonths(months: Int): CalendarMonth {
+        val index = year * 12 + (month - 1) + months
+        return CalendarMonth(index / 12, index % 12 + 1)
+    }
+
+    /**
+     * Whole months from this one to [other]: `6` for Dec 2026 → Jun 2027, negative when [other] is
+     * earlier. Same month is 0, which is what "due this month" should compute as.
+     */
+    fun monthsUntil(other: CalendarMonth): Int =
+        (other.year * 12 + other.month) - (year * 12 + month)
 
     operator fun contains(day: CalendarDay): Boolean = day.year == year && day.month == month
 
@@ -127,6 +148,9 @@ sealed interface PeriodSelection {
 
 /** The date the fixtures are written against: Sunday 13 December 2026. */
 val sampleToday = CalendarDay(2026, 12, 13)
+
+/** The month the fixtures are written against — what a plan counts months forward from. */
+val sampleMonth: CalendarMonth = CalendarMonth.of(sampleToday)
 
 // region date math
 

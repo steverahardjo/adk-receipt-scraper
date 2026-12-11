@@ -62,17 +62,48 @@ data class GoalFunding(
 )
 
 /**
+ * How often money is put aside for a goal.
+ *
+ * [perMonth] is the only number the pace arithmetic needs: it turns a month budget into ticks, so a
+ * weekly goal on 12 months knows it has 52 taps at it rather than pretending a month is a month.
+ */
+enum class GoalCadence(val label: String, val unit: String, val perYear: Int, val perMonth: Float) {
+    Weekly("Every week", "wk", 52, 52f / 12f),
+    Biweekly("Every 2 weeks", "2wk", 26, 26f / 12f),
+    Monthly("Every month", "mo", 12, 1f),
+    Once("One time", "once", 1, 1f),
+}
+
+/**
+ * What the money is for once the goal matures: kept as a holding, moved into a pocket, or paid out.
+ *
+ * Stored rather than asked at maturity: a goal is a promise about a future balance, and the promise
+ * includes where the balance ends up.
+ */
+enum class GoalRelease(val label: String) {
+    Keep("Keep as holding"),
+    Pocket("Move to pocket"),
+    Payout("Pay out"),
+}
+
+/**
  * A savings target the portfolio is funding.
  *
  * Funded money is the sum of [funding] rows, not a running balance the UI keeps: a goal cannot claim
  * more than the rows that fund it, and an unfunded goal reads as 0% rather than as an empty promise.
+ * [contributionCents] is the *plan* and never a balance — a goal with a perfect plan can still be at
+ * 0% funded, and the two are printed apart so neither can stand in for the other.
  */
 data class Goal(
     val id: String,
     val title: String,
     val targetCents: Int,
-    /** `Jun 2027` — free text, because the due date is a plan rather than a deadline to compute on. */
-    val dueLabel: String,
+    /** The month it matures in; `null` is an open-ended target with no deadline to miss. */
+    val due: CalendarMonth? = null,
+    val cadence: GoalCadence = GoalCadence.Monthly,
+    /** What is put aside each [cadence] tick. 0 means "no plan yet", not "free". */
+    val contributionCents: Int = 0,
+    val release: GoalRelease = GoalRelease.Keep,
     val funding: List<GoalFunding> = emptyList(),
 ) {
     val fundedCents: Int get() = funding.sumOf { it.amountCents }
@@ -86,6 +117,74 @@ data class Goal(
     /** `$12,000.00 of $40,000.00` — the pair the goal card and the lane header print. */
     val fundingLabel: String
         get() = "${formatUsd(fundedCents, compact = true)} of ${formatUsd(targetCents, compact = true)}"
+
+    /** `Jun 2027`, or `No date` for a goal that is about the amount rather than the deadline. */
+    val dueLabel: String get() = due?.shortLabel ?: "No date"
+
+    /** True once the due month is behind [today]; a goal can mature without being funded. */
+    fun isMatured(today: CalendarMonth): Boolean = due != null && today > due
+
+    /**
+     * How many taps at the target are left from [today] to [due].
+     *
+     * At least one: a goal due this month, or one whose month has already passed, needs the whole
+     * remainder at the next tick rather than an infinite number of them.
+     */
+    fun ticksLeft(today: CalendarMonth): Int {
+        val months = due?.let { today.monthsUntil(it) } ?: return 1
+        if (months <= 0) return 1
+        return (months * cadence.perMonth).toInt().coerceAtLeast(1)
+    }
+
+    /**
+     * What each tick has to carry to land on the due month, rounded up so the plan never undershoots.
+     *
+     * A goal with no deadline has no answer — null, not zero: "unset" and "nothing needed" are
+     * different statements and the readout must be able to tell them apart.
+     */
+    fun requiredPerTickCents(today: CalendarMonth): Int? {
+        val deadline = due ?: return null
+        if (remainingCents == 0) return 0
+        if (deadline <= today && remainingCents > 0) return remainingCents
+        val ticks = ticksLeft(today)
+        return (remainingCents + ticks - 1) / ticks
+    }
+
+    /**
+     * The month this plan actually lands in, or null when there is no plan (contribution 0).
+     *
+     * A fully funded goal lands today: there is nothing left to wait for, whatever the cadence says.
+     */
+    fun projectedMonth(today: CalendarMonth): CalendarMonth? {
+        if (remainingCents == 0) return today
+        if (contributionCents <= 0) return null
+        val ticks = (remainingCents + contributionCents - 1) / contributionCents
+        val months = kotlin.math.ceil(ticks / cadence.perMonth).toInt().coerceAtLeast(1)
+        return today.plusMonths(months)
+    }
+
+    /**
+     * The card's verdict: `on pace`, `3 mo late`, `no plan`, `funded`, `no date`.
+     *
+     * `on pace` is the only phrase that may be read as good news, so it is only said when a plan
+     * exists and its projection lands on or before the deadline.
+     */
+    fun paceLabel(today: CalendarMonth): String {
+        if (targetCents <= 0) return "unset"
+        if (remainingCents == 0) return "funded"
+        val deadline = due ?: return "no date"
+        val projected = projectedMonth(today) ?: return "no plan"
+        val late = deadline.monthsUntil(projected)
+        return if (late > 0) "$late mo late" else "on pace"
+    }
+
+    /** `$4,700/mo` — the plan in the card's own mono register; empty when there is no plan. */
+    val planLabel: String
+        get() = if (contributionCents <= 0) {
+            ""
+        } else {
+            "${formatUsd(contributionCents, compact = true)}/${cadence.unit}"
+        }
 }
 
 /**
@@ -181,13 +280,15 @@ data class PortfolioSnapshot(
      * Ids are the only stable handle the vault has on a holding, so two "Gold" rows must not collide
      * into one — a list that quietly merges is worse than one that shows a suffix.
      */
-    fun nextId(name: String): String {
-        val base = name.lowercase().filter { it.isLetterOrDigit() }.ifEmpty { "holding" }
-        if (assets.none { it.id == base }) return base
-        var suffix = 2
-        while (assets.any { it.id == "$base-$suffix" }) suffix++
-        return "$base-$suffix"
-    }
+    fun nextId(name: String): String = freeId(name, assets.map { it.id }, fallback = "holding")
+
+    /**
+     * A free id for a goal called [title].
+     *
+     * Goals and holdings keep separate id spaces: a goal called "Car" and a car holding are two
+     * different things, and one must not push the other's suffix along.
+     */
+    fun nextGoalId(title: String): String = freeId(title, goals.map { it.id }, fallback = "goal")
 
     /** The funding rows behind one goal, resolved to the holdings they earmark. */
     fun fundingAssets(goal: Goal): List<Asset> =
@@ -207,6 +308,29 @@ operator fun PortfolioSnapshot.plus(asset: Asset): PortfolioSnapshot = copy(
         assets + asset
     },
 )
+
+/**
+ * The vault with [goal] added — or replacing the goal that already carries its id.
+ *
+ * Same operator shape as a holding, for the same reason: the form is done with a snapshot, and
+ * "save" is handing the snapshot back with the goal in it.
+ */
+operator fun PortfolioSnapshot.plus(goal: Goal): PortfolioSnapshot = copy(
+    goals = if (goals.any { it.id == goal.id }) {
+        goals.map { if (it.id == goal.id) goal else it }
+    } else {
+        goals + goal
+    },
+)
+
+/** `gold` from "Gold", then `gold-2`, `gold-3` — the suffix is the only thing that keeps ids unique. */
+private fun freeId(name: String, taken: List<String>, fallback: String): String {
+    val base = name.lowercase().filter { it.isLetterOrDigit() }.ifEmpty { fallback }
+    if (base !in taken) return base
+    var suffix = 2
+    while ("$base-$suffix" in taken) suffix++
+    return "$base-$suffix"
+}
 
 /**
  * Fixture vault for the Funds page and the Home tiers.
@@ -306,21 +430,29 @@ val samplePortfolio = PortfolioSnapshot(
             id = "goal-house",
             title = "House down payment",
             targetCents = 4_000_000,
-            dueLabel = "Jun 2027",
+            due = CalendarMonth(2027, 6),
+            cadence = GoalCadence.Monthly,
+            // $2,800 short over six months is $4,667 a month; $4,700 rounds it to on pace.
+            contributionCents = 470_000,
+            release = GoalRelease.Keep,
             funding = listOf(
                 GoalFunding(assetId = "index", label = "Index fund sweep", amountCents = 820_000),
-                GoalFunding(assetId = null, label = "Monthly sweep $400", amountCents = 380_000),
+                GoalFunding(assetId = null, label = "Swept since Mar 2026", amountCents = 380_000),
             ),
         ),
         Goal(
             id = "goal-car",
             title = "New car",
             targetCents = 2_000_000,
-            dueLabel = "Mar 2027",
+            due = CalendarMonth(2027, 3),
+            cadence = GoalCadence.Monthly,
+            // $1,360 short over three months; $400/mo lands it a month late, which the card says.
+            contributionCents = 400_000,
+            release = GoalRelease.Pocket,
             funding = listOf(
                 GoalFunding(assetId = "gold", label = "Antam gold", amountCents = 120_000),
                 GoalFunding(assetId = "stocks", label = "IDX blue chips", amountCents = 240_000),
-                GoalFunding(assetId = null, label = "Monthly sweep $280", amountCents = 280_000),
+                GoalFunding(assetId = null, label = "Swept since Jan 2026", amountCents = 280_000),
             ),
         ),
     ),

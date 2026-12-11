@@ -83,13 +83,17 @@ class PortfolioTest {
 
     @Test
     fun `goal progress clamps and never goes negative`() {
-        val over = Goal("a", "Over", targetCents = 100_000, dueLabel = "2027", funding = listOf(
-            GoalFunding(assetId = null, label = "Sweep", amountCents = 140_000),
-        ))
+        val over = Goal(
+            id = "a",
+            title = "Over",
+            targetCents = 100_000,
+            due = CalendarMonth(2027, 6),
+            funding = listOf(GoalFunding(assetId = null, label = "Sweep", amountCents = 140_000)),
+        )
         assertEquals(1f, over.progress)
         assertEquals(0, over.remainingCents)
 
-        val nothing = Goal("b", "Nothing yet", targetCents = 100_000, dueLabel = "2027")
+        val nothing = Goal("b", "Nothing yet", targetCents = 100_000, due = CalendarMonth(2027, 6))
         assertEquals(0f, nothing.progress)
         assertEquals(100_000, nothing.remainingCents)
         assertEquals(0, nothing.fundedCents)
@@ -97,8 +101,9 @@ class PortfolioTest {
 
     @Test
     fun `a goal with a zero target is not complete, it is unset`() {
-        val unset = Goal("c", "Unset", targetCents = 0, dueLabel = "—")
+        val unset = Goal("c", "Unset", targetCents = 0)
         assertEquals(0f, unset.progress)
+        assertEquals("unset", unset.paceLabel(sampleMonth))
     }
 
     @Test
@@ -117,6 +122,137 @@ class PortfolioTest {
             360_000,
             samplePortfolio.fundingAssets(car).sumOf { it.amountCents },
         )
+    }
+
+    @Test
+    fun `the required tick rounds up so a plan never undershoots`() {
+        // $1,000 over three months is $333.33 and change; a plan built from a floor would land short.
+        val gear = Goal("g", "Gear", targetCents = 100_000, due = sampleMonth.plusMonths(3))
+        assertEquals(33_334, gear.requiredPerTickCents(sampleMonth))
+        assertEquals(3, gear.ticksLeft(sampleMonth))
+    }
+
+    @Test
+    fun `an open-ended goal has no required tick at all`() {
+        val open = Goal("g", "Open", targetCents = 100_000, due = null)
+        assertNull(open.requiredPerTickCents(sampleMonth))
+        assertEquals("No date", open.dueLabel)
+        assertEquals("no date", open.paceLabel(sampleMonth))
+    }
+
+    @Test
+    fun `a goal due this month needs the whole remainder at the next tick`() {
+        val now = Goal("g", "Now", targetCents = 100_000, due = sampleMonth)
+        assertEquals(1, now.ticksLeft(sampleMonth))
+        assertEquals(100_000, now.requiredPerTickCents(sampleMonth))
+    }
+
+    @Test
+    fun `a plan that lands after the month is late by the difference`() {
+        val car = Goal(
+            id = "g",
+            title = "Car",
+            targetCents = 100_000,
+            due = sampleMonth.plusMonths(3),
+            contributionCents = 20_000,
+        )
+        // Five taps of $200 from December: May 2027, two months after March.
+        assertEquals(CalendarMonth(2027, 5), car.projectedMonth(sampleMonth))
+        assertEquals("2 mo late", car.paceLabel(sampleMonth))
+        assertEquals("$200/mo", car.planLabel)
+    }
+
+    @Test
+    fun `a plan that lands on the month is on pace`() {
+        val gear = Goal(
+            id = "g",
+            title = "Gear",
+            targetCents = 100_000,
+            due = sampleMonth.plusMonths(4),
+            contributionCents = 25_000,
+        )
+        assertEquals(CalendarMonth(2027, 4), gear.projectedMonth(sampleMonth))
+        assertEquals("on pace", gear.paceLabel(sampleMonth))
+    }
+
+    @Test
+    fun `a weekly plan counts its ticks in weeks, not months`() {
+        val weekly = Goal(
+            id = "g",
+            title = "Weekly",
+            targetCents = 260_000,
+            due = sampleMonth.plusMonths(6),
+            cadence = GoalCadence.Weekly,
+        )
+        assertEquals(26, weekly.ticksLeft(sampleMonth))
+        assertEquals(10_000, weekly.requiredPerTickCents(sampleMonth))
+    }
+
+    @Test
+    fun `a goal past its month is matured and owes the rest at once`() {
+        val late = Goal("g", "Late", targetCents = 100_000, due = CalendarMonth(2026, 10))
+        assertTrue(late.isMatured(sampleMonth))
+        assertFalse(late.isMatured(CalendarMonth(2026, 10)))
+        assertEquals(100_000, late.requiredPerTickCents(sampleMonth))
+        assertEquals(1, late.ticksLeft(sampleMonth))
+    }
+
+    @Test
+    fun `a funded goal is funded whatever its plan says`() {
+        val done = Goal(
+            id = "g",
+            title = "Done",
+            targetCents = 100_000,
+            due = CalendarMonth(2027, 6),
+            contributionCents = 10_000,
+            funding = listOf(GoalFunding(assetId = null, label = "Sweep", amountCents = 100_000)),
+        )
+        assertEquals("funded", done.paceLabel(sampleMonth))
+        assertEquals(sampleMonth, done.projectedMonth(sampleMonth))
+        assertEquals(0, done.requiredPerTickCents(sampleMonth))
+    }
+
+    @Test
+    fun `a goal with a target but no contribution says so instead of faking a pace`() {
+        val planless = Goal("g", "Planless", targetCents = 100_000, due = sampleMonth.plusMonths(6))
+        assertNull(planless.projectedMonth(sampleMonth))
+        assertEquals("no plan", planless.paceLabel(sampleMonth))
+        assertEquals("", planless.planLabel)
+    }
+
+    @Test
+    fun `the fixture goals show both verdicts`() {
+        val house = samplePortfolio.goals.first()
+        val car = samplePortfolio.goals.last()
+        assertEquals("Jun 2027", house.dueLabel)
+        assertEquals("on pace", house.paceLabel(sampleMonth))
+        assertEquals("Mar 2027", car.dueLabel)
+        assertEquals("1 mo late", car.paceLabel(sampleMonth))
+    }
+
+    @Test
+    fun `an added goal joins the list and the goals subtotal`() {
+        val goal = Goal(
+            id = samplePortfolio.nextGoalId("New car"),
+            title = "New car",
+            targetCents = 500_000,
+            due = CalendarMonth(2027, 6),
+        )
+        val grown = samplePortfolio + goal
+
+        assertEquals(goal, grown.goals.last())
+        assertEquals(samplePortfolio.goalsTargetCents + 500_000, grown.goalsTargetCents)
+        // A goal is not a holding: the vault's totals must not notice it at all.
+        assertEquals(samplePortfolio.netWorthCents, grown.netWorthCents)
+    }
+
+    @Test
+    fun `goal ids stay free when titles collide, and never borrow a holding id`() {
+        assertEquals("newcar", samplePortfolio.nextGoalId("New car"))
+        val withOne = samplePortfolio + Goal("newcar", "New car", targetCents = 100_000)
+        assertEquals("newcar-2", withOne.nextGoalId("New car"))
+        // "Gold" is a holding, so its id space is a different one: no suffix is taken from it.
+        assertEquals("gold", samplePortfolio.nextGoalId("Gold"))
     }
 
     @Test
