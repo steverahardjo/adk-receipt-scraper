@@ -57,6 +57,7 @@ import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.Asset
 import sjrah.saku.domain.AssetGroup
 import sjrah.saku.domain.AssetKind
+import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.Goal
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.NetWorthRange
@@ -64,6 +65,7 @@ import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
+import sjrah.saku.domain.sampleToday
 import sjrah.saku.feature.sources.SourceDetailOverlay
 import sjrah.saku.feature.sources.SourceGrid
 import sjrah.saku.feature.sources.SourceRolodex
@@ -83,9 +85,12 @@ import sjrah.saku.feature.sources.liquidSources
  *   group to the top, then reports back so the shell can forget it.
  * @param portfolio the vault to print; the shell owns it, so a holding added on another route shows up
  *   here without the page keeping a copy of its own.
+ * @param today the month the goal pace is measured against, so a card can say `on pace` or `3 mo late`
+ *   without inventing a clock.
  * @param onAddAsset opens the add form for a lane.
  * @param onLaneChange reports a lane switch upward, so coming back to the tab opens where you left it
  *   and a just-added holding's lane is the one that is waiting.
+ * @param onAddGoal opens the new-goal form.
  */
 @Composable
 fun FundsScreen(
@@ -94,8 +99,10 @@ fun FundsScreen(
     initialFilter: FundsFilter? = null,
     onFilterConsumed: () -> Unit = {},
     portfolio: PortfolioSnapshot = samplePortfolio,
+    today: CalendarMonth = CalendarMonth.of(sampleToday),
     onAddAsset: (Liquidity) -> Unit = {},
     onLaneChange: (Liquidity) -> Unit = {},
+    onAddGoal: () -> Unit = {},
     /** Opens the first pocket's detail card on first composition — used by the screenshot harness. */
     openFirstDetail: Boolean = false,
 ) {
@@ -240,16 +247,9 @@ fun FundsScreen(
                         Liquidity.Illiquid -> IlliquidLane(
                             portfolio = portfolio,
                             leadKind = leadKind,
+                            today = today,
                             onAddAsset = { onAddAsset(Liquidity.Illiquid) },
-                            onAddGoal = {
-                                toast?.show(
-                                    SakuToastData(
-                                        title = "Not wired yet",
-                                        message = "Adding a goal needs the portfolio sync.",
-                                        tone = SakuToastTone.Neutral,
-                                    ),
-                                )
-                            },
+                            onAddGoal = onAddGoal,
                             onFund = { goal ->
                                 toast?.show(
                                     SakuToastData(
@@ -349,6 +349,7 @@ private fun LiquidLane(
 private fun IlliquidLane(
     portfolio: PortfolioSnapshot,
     leadKind: AssetKind?,
+    today: CalendarMonth,
     onAddAsset: () -> Unit,
     onAddGoal: () -> Unit,
     onFund: (Goal) -> Unit,
@@ -381,12 +382,19 @@ private fun IlliquidLane(
             SakuGroupHeader(caption = "Goals", total = portfolio.goalsLabel)
             portfolio.goals.forEachIndexed { index, goal ->
                 if (index > 0) SakuHairline()
+                val matured = goal.isMatured(today)
                 SakuGoalCard(
                     title = goal.title,
                     fundedLabel = formatUsd(goal.fundedCents, compact = true),
                     targetLabel = formatUsd(goal.targetCents, compact = true),
                     progress = goal.progress,
-                    caption = "${goal.dueLabel} \u00B7 ${formatUsd(goal.remainingCents, compact = true)} left",
+                    // The pause is the point of the caption: the date, what the plan does about it,
+                    // and — once the date is gone — where the money is meant to go next.
+                    caption = listOf(
+                        goal.dueLabel,
+                        if (matured) goal.release.label.lowercase() else goal.paceLabel(today),
+                    ).joinToString(" \u00B7 "),
+                    matured = matured,
                     onFund = { onFund(goal) },
                 )
             }

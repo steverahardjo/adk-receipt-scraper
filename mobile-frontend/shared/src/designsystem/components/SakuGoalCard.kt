@@ -22,6 +22,8 @@ import kotlin.math.roundToInt
  * @param caption `Jun 2027 · on pace` — the due date, then whatever the pace says. The card does not
  *   compute pace: it does not know today, and a goal that lies about being on track is worse than one
  *   that says nothing.
+ * @param matured replaces the `Fund` action with a `MATURED` label: a goal past its month is no longer
+ *   waiting for contributions, and offering the button would invite funding a deadline that is gone.
  * @param onFund the tonal `Fund` action; omit to make the card read-only.
  */
 @Composable
@@ -32,6 +34,7 @@ fun SakuGoalCard(
     progress: Float,
     caption: String,
     modifier: Modifier = Modifier,
+    matured: Boolean = false,
     onFund: (() -> Unit)? = null,
 ) {
     val colors = SakuTheme.colors
@@ -77,8 +80,15 @@ fun SakuGoalCard(
                     )
                 }
             }
-            if (onFund != null) {
-                SakuChip(
+            when {
+                matured -> SakuMono(
+                    text = "MATURED",
+                    level = MonoLevel.Caption,
+                    color = semantic.positive,
+                    maxLines = 1,
+                )
+
+                onFund != null -> SakuChip(
                     text = "Fund",
                     onClick = onFund,
                     containerColor = colors.primaryContainer,
