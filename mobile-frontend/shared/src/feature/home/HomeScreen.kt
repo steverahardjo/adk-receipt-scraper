@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -44,9 +43,7 @@ import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.MonoLevel
-import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuProfileButton
-import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuProgressBar
 import sjrah.saku.designsystem.components.SakuStatTile
@@ -62,6 +59,12 @@ import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
 import sjrah.saku.feature.funds.FundsFilter
+import sjrah.saku.domain.PeriodSelection
+import sjrah.saku.domain.sampleLedger
+import sjrah.saku.domain.sampleMonth
+import sjrah.saku.feature.expenses.ExpenseRows
+import sjrah.saku.feature.expenses.TransactionDetailHost
+import sjrah.saku.feature.expenses.rememberTransactionDetailState
 import sjrah.saku.domain.SampleUser
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
@@ -108,6 +111,10 @@ fun HomeScreen(
     }
     // The point under the finger, or null while the chart is only being read.
     var scrubIndex by remember { mutableStateOf<Int?>(null) }
+    // The row whose detail is open; the strip below the fold opens the same sheet Expenses does.
+    val detail = rememberTransactionDetailState()
+    // What actually happened, newest first: three rows is a strip, not a ledger read.
+    val recentRows = remember { sampleLedger.inPeriod(PeriodSelection.Month(sampleMonth)).take(RecentCount) }
 
     Box(
         modifier = modifier
@@ -349,35 +356,26 @@ fun HomeScreen(
                         )
                     }
 
-                    SakuListCard {
-                        RecentExpenseRow(
-                            title = "Blue Bottle Coffee",
-                            subtitle = "Daily spend · 08:15",
-                            amount = "-$6.75",
-                            icon = SakuIcons.LocalCafe,
-                        )
-                        RecentExpenseRow(
-                            title = "Whole Foods Market",
-                            subtitle = "Daily spend · Yesterday",
-                            amount = "-$84.20",
-                            icon = SakuIcons.ShoppingBag,
-                            showDivider = true,
-                        )
-                        RecentExpenseRow(
-                            title = "AI Research Pro",
-                            subtitle = "Subscriptions · Dec 5",
-                            amount = "-$20.00",
-                            icon = SakuIcons.SmartToy,
-                            showDivider = true,
-                        )
-                    }
+                    // The ledger's own rows, not a hardcoded copy of them: the same component
+                    // Expenses draws, so the amounts, icons and tap-through cannot drift apart.
+                    ExpenseRows(
+                        transactions = recentRows,
+                        onOpenRow = { detail.open(it) },
+                    )
                 }
             }
         }
     }
 
     }
+
+    // Outside the page's scroll column and inside the shell's Box: a sheet is an overlay, not a
+    // section of the page it was opened from.
+    TransactionDetailHost(state = detail)
 }
+
+/** How many charges the recent strip shows before "See all" is the honest way on. */
+private const val RecentCount = 3
 
 @Composable
 private fun HeroStats(
@@ -485,29 +483,5 @@ private fun HoldingShareRow(
             height = 3.dp,
         )
     }
-}
-
-@Composable
-private fun RecentExpenseRow(
-    title: String,
-    subtitle: String,
-    amount: String,
-    icon: ImageVector,
-    showDivider: Boolean = false,
-) {
-    SakuListRow(
-        title = title,
-        subtitle = subtitle,
-        icon = icon,
-        showDivider = showDivider,
-        trailing = {
-            SakuMono(
-                text = amount,
-                level = MonoLevel.Medium,
-                color = SakuTheme.colors.onSurface,
-                maxLines = 1,
-            )
-        },
-    )
 }
 

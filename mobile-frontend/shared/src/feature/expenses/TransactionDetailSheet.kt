@@ -353,3 +353,60 @@ private fun Proof.toContent(): SakuProofContent = SakuProofContent(
     pageLabel = pageLabel,
 )
 
+/**
+ * Which row's detail is open, if any — the one piece of state a list needs to make its rows tappable.
+ *
+ * The screen hands this to its rows and to [TransactionDetailHost]; nothing else has to know that a
+ * sheet is involved, which is what lets Home's recent list open the same sheet without owning a
+ * second copy of it.
+ */
+@Stable
+class TransactionDetailState internal constructor(initial: Transaction?) {
+    var row: Transaction? by mutableStateOf(initial)
+        private set
+
+    fun open(row: Transaction) {
+        this.row = row
+    }
+
+    fun close() {
+        row = null
+    }
+}
+
+/** The detail state a page keeps for as long as it is on screen. */
+@Composable
+fun rememberTransactionDetailState(initialRow: Transaction? = null): TransactionDetailState =
+    remember { TransactionDetailState(initialRow) }
+
+/**
+ * Draws whatever [state] has open: the row's sheet, and the toast that says a proof cannot be
+ * attached until the document picker exists.
+ *
+ * @param initialProofIndex opens that row's proof straight away — used by the screenshot harness.
+ */
+@Composable
+fun TransactionDetailHost(
+    state: TransactionDetailState,
+    initialProofIndex: Int? = null,
+) {
+    val toast = LocalSakuToast.current
+    val row = state.row ?: return
+
+    TransactionDetailSheet(
+        row = row,
+        onDismiss = state::close,
+        onAddProof = {
+            // The picker is a platform seam like the CSV export's: say so instead of pretending.
+            toast?.show(
+                SakuToastData(
+                    title = "Not wired yet",
+                    message = "Attaching a proof needs the document picker.",
+                    tone = SakuToastTone.Neutral,
+                    duration = SakuToastDuration.Long,
+                ),
+            )
+        },
+        initialProofIndex = initialProofIndex,
+    )
+}
