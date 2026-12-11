@@ -2,13 +2,11 @@ package sjrah.saku.designsystem.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,15 +19,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import sjrah.saku.designsystem.SakuShapes
+import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 
-/** What a proof thumbnail draws: one photo, or one page of a document. */
+/** What a proof row draws: one photo, or one page of a document. */
 enum class SakuProofKind(val label: String) {
     Image("PHOTO"),
     Pdf("PDF"),
@@ -61,89 +58,42 @@ private val ViewerInk = Color.White
 
 private val ViewerInkMuted = Color.White.copy(alpha = 0.72f)
 
-/** How wide a thumbnail is relative to its height: a receipt photo, not a square tile. */
-private const val ThumbAspect = 0.78f
-
 /**
- * One proof as a tappable thumbnail: the page itself, a kind badge, then its name and weight.
+ * One proof as a row you can tap: what the file is, what it weighs, and the kind it is filed as.
  *
- * The image is cropped to a portrait tile rather than letterboxed — a receipt is taller than it is
- * wide, and a fit-to-box rendering at 96dp would be a smudge. The full document is one tap away in
- * [SakuProofViewer], which is where legibility actually matters.
+ * A proof is opened, never previewed. A receipt rendered at a third of the sheet's width is a smudge
+ * you can only guess at, and a tall thumbnail is what pushed the sheet past the bottom of the host —
+ * so the sheet lists the paper by name and the tap opens [SakuProofViewer], which is the one place
+ * the document is actually readable.
  */
 @Composable
-fun SakuProofThumb(
+fun SakuProofRow(
     proof: SakuProofContent,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    showDivider: Boolean = false,
 ) {
     val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
 
-    Column(
-        modifier = modifier
-            .clip(SakuShapes.md)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(bottom = spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(spacing.sm),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(ThumbAspect)
-                .clip(SakuShapes.md)
-                .background(colors.surfaceContainerHighest)
-                .border(1.dp, colors.outlineVariant, SakuShapes.md),
-        ) {
-            Image(
-                painter = proof.image,
-                contentDescription = proof.name,
-                contentScale = ContentScale.Crop,
-                alignment = Alignment.TopCenter,
-                modifier = Modifier.fillMaxSize(),
-            )
-            KindBadge(
-                label = proof.kind.label,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(spacing.xs),
-            )
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            SakuLabel(
-                text = proof.name,
-                level = LabelLevel.Small,
-                color = colors.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+    SakuListRow(
+        title = proof.name,
+        subtitle = proof.caption,
+        icon = when (proof.kind) {
+            SakuProofKind.Image -> SakuIcons.Image
+            SakuProofKind.Pdf -> SakuIcons.Description
+        },
+        modifier = modifier,
+        showDivider = showDivider,
+        onClick = onClick,
+        trailing = {
             SakuMono(
-                text = proof.caption,
+                text = proof.pageLabel ?: proof.kind.label,
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
             )
-        }
-    }
-}
-
-/** The `PDF` / `PHOTO` tag printed on a thumbnail so the kind is readable before the file name. */
-@Composable
-private fun KindBadge(label: String, modifier: Modifier = Modifier) {
-    val colors = SakuTheme.colors
-    Box(
-        modifier = modifier
-            .clip(SakuShapes.sm)
-            .background(colors.scrim.copy(alpha = 0.72f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
-    ) {
-        SakuMono(
-            text = label,
-            level = MonoLevel.Caption,
-            color = Color.White,
-            maxLines = 1,
-        )
-    }
+        },
+    )
 }
 
 /**
@@ -207,7 +157,7 @@ fun SakuProofViewer(
                         )
                     }
                     SakuIconButton(
-                        icon = sjrah.saku.designsystem.SakuIcons.Close,
+                        icon = SakuIcons.Close,
                         contentDescription = "Close proof",
                         onClick = onDismiss,
                         containerColor = Color.White.copy(alpha = 0.12f),

@@ -49,6 +49,9 @@ import sjrah.saku.designsystem.SakuTheme
  * The sheet is as tall as its content, capped at 88% of the host, with the body scrolling inside that
  * cap. Content-sized beats a detent here: the stats it shows are three short sections, and a
  * half-empty detent would be a bigger lie than a short sheet.
+ *
+ * The cap covers the whole sheet — handle, body and the gap under it — so a tall body scrolls inside
+ * the sheet rather than being cut off by the bottom edge of the host.
  */
 @Composable
 fun SakuSheet(
@@ -106,8 +109,11 @@ fun SakuSheet(
                     .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(colors.surface)
                     .onSizeChanged { sheetHeight = it.height }
-                    .padding(top = spacing.sm, bottom = spacing.xl)
-                    .heightIn(max = maxSheetHeight),
+                    // The cap is measured before the padding, so the handle and the breathing room
+                    // under the body are inside it. Capping the body alone let the last row hang off
+                    // the host edge with no way to reach it.
+                    .heightIn(max = maxSheetHeight)
+                    .padding(top = spacing.sm, bottom = spacing.xl),
             ) {
                 Box(
                     modifier = Modifier
@@ -142,6 +148,9 @@ fun SakuSheet(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
+                        // Takes what the cap leaves and no more: a short sheet still wraps its
+                        // content, a tall one scrolls here instead of overflowing the sheet.
+                        .weight(1f, fill = false)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = spacing.pageMargin),
                     verticalArrangement = Arrangement.spacedBy(spacing.lg),

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,15 +30,20 @@ import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuDisplay
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuIconTile
+import sjrah.saku.designsystem.components.LocalSakuToast
 import sjrah.saku.designsystem.components.SakuLabel
+import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuProofContent
 import sjrah.saku.designsystem.components.SakuProofKind
-import sjrah.saku.designsystem.components.SakuProofThumb
+import sjrah.saku.designsystem.components.SakuProofRow
 import sjrah.saku.designsystem.components.SakuProofViewer
 import sjrah.saku.designsystem.components.SakuSheet
 import sjrah.saku.designsystem.components.SakuTag
 import sjrah.saku.designsystem.components.SakuTitle
+import sjrah.saku.designsystem.components.SakuToastData
+import sjrah.saku.designsystem.components.SakuToastDuration
+import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.domain.Proof
 import sjrah.saku.domain.ProofKind
@@ -272,19 +278,14 @@ private fun ProofsSection(
                 color = colors.onSurfaceVariant,
             )
         } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.md),
-            ) {
-                proofs.forEach { proof ->
-                    SakuProofThumb(
+            SakuListCard {
+                proofs.forEachIndexed { index, proof ->
+                    SakuProofRow(
                         proof = proof,
+                        showDivider = index > 0,
                         onClick = { onOpen(proof) },
-                        modifier = Modifier.weight(1f),
                     )
                 }
-                // One thumbnail per proof, never a stretched one: a single receipt keeps its width.
-                if (proofs.size == 1) Box(Modifier.weight(1f))
             }
         }
         SakuChip(
@@ -351,3 +352,4 @@ private fun Proof.toContent(): SakuProofContent = SakuProofContent(
     ),
     pageLabel = pageLabel,
 )
+
