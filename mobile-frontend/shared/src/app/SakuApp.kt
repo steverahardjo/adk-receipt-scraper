@@ -40,6 +40,7 @@ import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.rememberSakuToastState
 import sjrah.saku.designsystem.components.rememberSakuChromeState
 import sjrah.saku.feature.addrecord.AddRecordScreen
+import sjrah.saku.feature.commitment.AddCommitmentScreen
 import sjrah.saku.feature.aiplanner.AiPlannerScreen
 import sjrah.saku.feature.budgets.BudgetsScreen
 import sjrah.saku.feature.expenses.ExpensesScreen
@@ -52,6 +53,8 @@ import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.Commitment
+import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.CommitmentLedger
 import sjrah.saku.domain.sampleCommitments
 import sjrah.saku.domain.samplePortfolio
@@ -188,6 +191,9 @@ private fun SakuDestination(
     var fundsLane by remember {
         mutableStateOf(if (openFundsIlliquid) Liquidity.Illiquid else Liquidity.Liquid)
     }
+    // The commitment the last toast asked to see. Home owns the sheet, so the shell hands it the row
+    // and Home clears it once the sheet is open — the same hand-off as `fundsLane` above.
+    var commitmentToOpen by remember { mutableStateOf<Commitment?>(null) }
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
@@ -233,6 +239,8 @@ private fun SakuDestination(
                 openExpensesStats = openExpensesStats,
                 openExpensesDetailId = openExpensesDetailId,
                 openExpensesProof = openExpensesProof,
+                commitmentToOpen = commitmentToOpen,
+                onCommitmentOpened = { commitmentToOpen = null },
                 onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
             )
 
@@ -255,6 +263,35 @@ private fun SakuDestination(
             )
 
             SakuRoute.Budgets -> BudgetsScreen(onBack = { navigator.back() })
+
+            is SakuRoute.AddCommitment -> AddCommitmentScreen(
+                kind = route.kind,
+                ledger = commitments,
+                onBack = { navigator.back() },
+                onSave = { commitment ->
+                    commitments = commitments + commitment
+                    navigator.back()
+                    toastState.show(
+                        SakuToastData(
+                            title = if (commitment.kind == CommitmentKind.Booking) {
+                                "Booking added"
+                            } else {
+                                "Bill added"
+                            },
+                            // The target, not the verb: what was just written down and when it lands.
+                            message = "${commitment.title} \u00B7 ${commitment.dueDay.day} " +
+                                "${commitment.dueDay.monthLabel} ${commitment.dueDay.year}",
+                            tone = SakuToastTone.Success,
+                            duration = SakuToastDuration.Long,
+                            actionLabel = "View",
+                            onAction = {
+                                commitmentToOpen = commitment
+                                navigator.selectTab(SakuTab.Home)
+                            },
+                        ),
+                    )
+                },
+            )
 
             is SakuRoute.AddAsset -> AddAssetScreen(
                 liquidity = route.liquidity,
@@ -336,6 +373,8 @@ private fun TabbedDestination(
     openExpensesStats: Boolean = false,
     openExpensesDetailId: String? = null,
     openExpensesProof: Boolean = false,
+    commitmentToOpen: Commitment? = null,
+    onCommitmentOpened: () -> Unit = {},
 ) {
     val spacing = SakuTheme.spacing
     // The shell owns the chrome state so the nav bar it draws and the header each screen draws
@@ -362,6 +401,8 @@ private fun TabbedDestination(
                     onOpenScheduled = { onSelectTab(SakuTab.Expenses) },
                     onOpenBudgets = onOpenBudgets,
                     onOpenSettings = { navigator.navigateTo(SakuRoute.Settings) },
+                    commitmentToOpen = commitmentToOpen,
+                    onCommitmentOpened = onCommitmentOpened,
                     onOpenFunds = { filter ->
                         fundsFilter = filter
                         onSelectTab(SakuTab.Funds)

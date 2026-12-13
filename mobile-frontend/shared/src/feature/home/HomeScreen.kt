@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -124,6 +125,10 @@ fun HomeScreen(
     onCommitmentsChange: (CommitmentLedger) -> Unit = {},
     /** Hero page to start on, as an index into [HeroPage]; the screenshot harness opens the charts. */
     initialHeroPage: Int = 0,
+    /** A commitment the shell asked to open, e.g. from the toast that announced it. */
+    commitmentToOpen: Commitment? = null,
+    /** Clears the hand-off once the sheet is up, so coming back later does not reopen it. */
+    onCommitmentOpened: () -> Unit = {},
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
@@ -141,6 +146,14 @@ fun HomeScreen(
     val detail = rememberTransactionDetailState()
     // The commitment whose sheet is open — the same host Expenses will use for its schedule.
     val commitmentDetail = rememberCommitmentDetailState()
+    // A commitment handed over by the shell — the "View" on the toast that announced it. Opening it
+    // here and reporting it back keeps the row one source of truth: the ledger the shell owns.
+    LaunchedEffect(commitmentToOpen) {
+        if (commitmentToOpen != null) {
+            commitmentDetail.open(commitmentToOpen)
+            onCommitmentOpened()
+        }
+    }
     // What actually happened, newest first: three rows is a strip, not a ledger read.
     val recentRows = remember { sampleLedger.inPeriod(PeriodSelection.Month(sampleMonth)).take(RecentCount) }
     // The schedule as it stands today. Settled first, then rolled forward: a subscription the ledger

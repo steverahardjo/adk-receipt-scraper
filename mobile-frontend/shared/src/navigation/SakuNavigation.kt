@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
 import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
+import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.Liquidity
 
 /** The four primary destinations of the bottom navigation bar. */
@@ -35,6 +36,16 @@ sealed interface SakuRoute {
 
     /** OCR / manual record entry, opened over the current tab. */
     data object AddRecord : SakuRoute
+
+    /**
+     * A new bill or a booking, opened over the tab stack.
+     *
+     * The kind travels with the route because it is the one question the chooser already answered:
+     * a bill and a booking are the same form, but the button that saves, the fields that matter and
+     * the stored kind all follow from it. The third kind — a subscription — is never chosen here; it
+     * is what a bill becomes once it repeats.
+     */
+    data class AddCommitment(val kind: CommitmentKind) : SakuRoute
 
     /**
      * A new holding, typed or read off a tag, opened over the tab stack.
