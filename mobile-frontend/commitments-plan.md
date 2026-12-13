@@ -1,7 +1,9 @@
 # Bills, bookings & what's coming — implementation plan
 
-Status: in progress — phase 0 (domain) landed; phases 1–7 pending. See *Delivered, and where it differs*
-for the calls the plan left open that the code answered differently.
+Status: in progress — phase 0 (domain), the row/pill half of phase 1, the commitment detail sheet and
+the Home `Coming up` widget have landed. Phases 2–7 remain: calendar markers, the `Ledger`/`Scheduled`
+switch, the add/booking route, settling from Expenses, and `committed` in Budgets. See *Delivered, and
+where it differs* for the calls the plan left open that the code answered differently.
 Scope: `shared/src/domain/Commitment.kt` (new), `shared/src/feature/expenses`,
 `shared/src/feature/home`, `shared/src/feature/budgets`, `shared/src/designsystem/components`
 (`SakuCalendar.kt`, `SakuCommitmentRow.kt` (new), `SakuDuePill.kt` (new)), `shared/src/navigation`,
@@ -268,7 +270,11 @@ This is the last phase on purpose: it is the only one that can be wrong in a way
 | 7 | `feat(budgets): count committed alongside spent` | Cap header line, two-segment rail, tests |
 
 Each commit leaves the tree building. 1–2 are invisible to the app, 3 flips the page, 4–5 make it
-writable, 6–7 are the surfaces that consume it. If the slice has to shrink, cut 7 first, then 6: 1–5 are
+writable, 6–7 are the surfaces that consume it. Actually landed, in this order:
+`feat(domain): model bills…` (1), `feat(designsystem): draw a schedule row, a due pill and a day cell`
+(part of 2 — markers still pending), `refactor(domain): say how far off a commitment is…`,
+`feat(expenses): draw a commitment from the domain`, `feat(expenses): open a bill or a booking` (the
+sheet from 3), `feat(home): stack the dashboard into widgets` (6). If the slice has to shrink, cut 7 first, then 6: 1–5 are
 the feature, 6–7 are where it gets loud.
 
 ## Delivered, and where it differs
@@ -283,6 +289,12 @@ the feature, 6–7 are where it gets loud.
 | `expanded` rolls every repeating item | Only open ones roll; a paid row stays on the day it was paid | December's Netflix being settled says nothing about January's, but a record that moves is not a record. |
 | — | `CalendarDay.plusDays`, `daysUntil`, `plusMonths` | The tolerance, the due sentence and the roll-forward are all date arithmetic; it belongs in `Period.kt` with the rest. |
 | — | `sampleBookingProof` in `Proof.kt` | A confirmation PDF that no transaction owns is the proof viewer's second caller and the reason a commitment can carry evidence without a figure. |
+| One due label, `in 63 days` | `dueLabel` on the row, `dueSentence` in the sheet — days inside a fortnight, weeks inside a quarter, months beyond | `in 63 days` is true and tells nobody anything. A flight is thought about in months; the row keeps the precise count because a row is scanned, a sheet is read. |
+| The sheet as a second surface to build later | Landed with the row: a bill leads with its figure and `Mark as paid`; a booking leads with its day and `Add confirmation` | The row was opening nothing, and a booking's whole reason to exist is the confirmation it carries. The two kinds were one file cheaper than two. |
+| `ProofsSection` private to the receipt sheet | Internal, with `label` and `emptyMessage` | `Confirmation` for a booking, `Proofs` for a bill: a missing gate document is a different worry from a missing receipt, and two near-identical sections would drift. |
+| — | `SakuDayCell(day, month, large)` promoted out of the row | The sheet opens with the same cell 16sp taller. A date the row advertised must not return in a third style once the row is open. |
+| `commitments + x` | `CommitmentLedger.updating(replacement)` | A sheet hands back a status; the screen writing it down should not need an operator import. |
+| Phase 6 "Coming up … above Recent expenses" | Landed early, as a widget in the Home stack (`This month` / `Coming up` / `Goals`) | The widget stack was already being built; a section that had to be re-housed a week later was the wasteful version. |
 
 ### Fixture pockets
 
