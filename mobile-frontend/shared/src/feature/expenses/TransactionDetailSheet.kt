@@ -254,17 +254,19 @@ private fun DetailRow(
  * and it is the one a person opening this sheet is most likely to be looking for at tax time.
  */
 @Composable
-private fun ProofsSection(
+internal fun ProofsSection(
     proofs: List<SakuProofContent>,
     onOpen: (SakuProofContent) -> Unit,
     onAddProof: () -> Unit,
+    label: String = "Proofs",
+    emptyMessage: String = "No receipt attached. Add a photo or a PDF to keep the paper with the row.",
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         SectionHeader(
-            title = "Proofs",
+            title = label,
             trailing = when (proofs.size) {
                 0 -> "NONE"
                 1 -> "1 ATTACHED"
@@ -273,7 +275,7 @@ private fun ProofsSection(
         )
         if (proofs.isEmpty()) {
             SakuBody(
-                text = "No receipt attached. Add a photo or a PDF to keep the paper with the row.",
+                text = emptyMessage,
                 level = BodyLevel.Medium,
                 color = colors.onSurfaceVariant,
             )
@@ -337,7 +339,7 @@ private fun SectionHeader(title: String, trailing: String) {
  * Once a real picker lands, this mapping is the single function that has to change.
  */
 @Composable
-private fun Proof.toContent(): SakuProofContent = SakuProofContent(
+internal fun Proof.toContent(): SakuProofContent = SakuProofContent(
     name = name,
     caption = caption,
     kind = when (kind) {
