@@ -3,7 +3,8 @@
 Status: planned, not started.
 Scope: `shared/src/domain/Portfolio.kt` (a pace value object), `shared/src/feature/funds`
 (`GoalDetailSheet.kt` (new), `FundsScreen.kt`), `shared/src/feature/home/HomeScreen.kt`,
-`shared/src/designsystem/components` (`SakuPaceRail.kt` (new), `SakuGoalCard.kt`), `desktopApp/src/Screenshot.kt`.
+`shared/src/designsystem/components` (`SakuIndicators.kt` — a new `SakuPaceRail` beside the progress and
+stratified bars; `SakuVault.kt`, which now holds `SakuGoalCard`), `desktopApp/src/Screenshot.kt`.
 
 A goal on the Funds page is a card you can look at and one chip you can press: `Fund`, which shows a
 toast. Everything the goal is actually made of — the two funding rows behind `$12,000`, the six ticks
@@ -109,7 +110,8 @@ null and `lateMonths == 0`.
 
 ## Phase 1 — the pace rail
 
-New `shared/src/designsystem/components/SakuPaceRail.kt`:
+New `SakuPaceRail` in `shared/src/designsystem/components/SakuIndicators.kt`, beside `SakuProgressBar` and
+`SakuStratifiedBar` because it is the third way this app draws a distance:
 
 ```kotlin
 @Composable
