@@ -1,6 +1,7 @@
 # Bills, bookings & what's coming — implementation plan
 
-Status: planned, not started.
+Status: in progress — phase 0 (domain) landed; phases 1–7 pending. See *Delivered, and where it differs*
+for the calls the plan left open that the code answered differently.
 Scope: `shared/src/domain/Commitment.kt` (new), `shared/src/feature/expenses`,
 `shared/src/feature/home`, `shared/src/feature/budgets`, `shared/src/designsystem/components`
 (`SakuCalendar.kt`, `SakuCommitmentRow.kt` (new), `SakuDuePill.kt` (new)), `shared/src/navigation`,
@@ -270,6 +271,27 @@ Each commit leaves the tree building. 1–2 are invisible to the app, 3 flips th
 writable, 6–7 are the surfaces that consume it. If the slice has to shrink, cut 7 first, then 6: 1–5 are
 the feature, 6–7 are where it gets loud.
 
+## Delivered, and where it differs
+
+| The plan said | The code does | Why |
+| --- | --- | --- |
+| `CommitmentStatus` with `Due`, `Overdue`, `Paid`, `Cancelled` | Stored status is `Open`, `Paid`, `Cancelled`; `Commitment.stateOn(today)` derives `Due` / `Overdue` | Late is a fact about today, not about the record. A fixture that stored `Overdue` would be right on the day it was written and wrong the next morning. |
+| `Paid("")` for a settlement the user asserts | `Paid(transactionId = null)` | An empty id claims to be transaction `""`. `null` says the settlement exists and the row does not. |
+| `CommitmentKind.label, icon` | `label` only; the row maps the kind to an icon | `AssetKind` already maps to `SakuIcons` at the call site, so the domain stays free of drawable names. |
+| `daysWithCommitments(month, today)` | `daysWithCommitments(month)` | The markers are open items in the month; the date added nothing once `Overdue` is derived. |
+| `settle` matches on amount, pocket and ±2 days | Same, plus `date <= today`, and the nearest figure wins a tie | A row dated after today has not paid anything yet. |
+| `expanded` rolls every repeating item | Only open ones roll; a paid row stays on the day it was paid | December's Netflix being settled says nothing about January's, but a record that moves is not a record. |
+| — | `CalendarDay.plusDays`, `daysUntil`, `plusMonths` | The tolerance, the due sentence and the roll-forward are all date arithmetic; it belongs in `Period.kt` with the rest. |
+| — | `sampleBookingProof` in `Proof.kt` | A confirmation PDF that no transaction owns is the proof viewer's second caller and the reason a commitment can carry evidence without a figure. |
+
+### Fixture pockets
+
+The fixture files commitments under `Subs`, `Utilities` and `Travel`. `Subs` is what the ledger's
+rows use, so settlement really matches; `Utilities` and `Travel` are pockets no cap covers yet, which
+phase 6 will have to answer for rather than paper over. The ledger and the add-record form already
+disagree (`Subs` vs `Subscriptions`), and a settlement that matches on pocket ignores the difference at
+its peril — see the open point below.
+
 ## Open points
 
 - **The switch that started this.** `billDateAlerts` says "three days before a recurring charge" and
@@ -291,3 +313,7 @@ the feature, 6–7 are where it gets loud.
 - **Proofs are still fixtures.** A booking confirmation is the second caller of the fixture-backed
   `Proof` viewer. The document picker (phase 5 of the expense work) is a platform seam on three targets
   and should land before this register asks people to keep paperwork in it.
+- **Pocket vocabulary.** Settling matches on the pocket string, and the app already spells the same
+  pocket two ways: the ledger says `Subs`, the add-record form says `Subscriptions`. Nothing settles
+  against a row whose pocket is spelled differently, so the two vocabularies have to become one before
+  phase 4 lets people type a commitment's pocket by hand.

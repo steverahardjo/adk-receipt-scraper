@@ -324,7 +324,7 @@ operator fun PortfolioSnapshot.plus(goal: Goal): PortfolioSnapshot = copy(
 )
 
 /** `gold` from "Gold", then `gold-2`, `gold-3` — the suffix is the only thing that keeps ids unique. */
-private fun freeId(name: String, taken: List<String>, fallback: String): String {
+internal fun freeId(name: String, taken: List<String>, fallback: String): String {
     val base = name.lowercase().filter { it.isLetterOrDigit() }.ifEmpty { fallback }
     if (base !in taken) return base
     var suffix = 2

@@ -65,3 +65,17 @@ val sampleInvoiceProof = Proof(
     sizeLabel = "480 KB",
     addedLabel = "Added Dec 1",
 )
+
+/**
+ * A booking confirmation: two pages of PDF with no figure on them, which is why the commitment it
+ * belongs to has no amount. It is the second caller of the viewer, and the one that proves a proof
+ * can hang off something that was never a transaction.
+ */
+val sampleBookingProof = Proof(
+    id = "p-booking-1",
+    name = "Confirmation · SIN.pdf",
+    kind = ProofKind.Pdf,
+    sizeLabel = "310 KB",
+    addedLabel = "Added Dec 2",
+    pages = 2,
+)

@@ -142,4 +142,34 @@ class PeriodTest {
         assertEquals(-3, sampleMonth.monthsUntil(CalendarMonth(2026, 9)))
         assertEquals(1, sampleMonth.monthsUntil(CalendarMonth(2027, 1)))
     }
+
+    @Test
+    fun `days step across month and year boundaries`() {
+        assertEquals(CalendarDay(2026, 12, 14), sampleToday.plusDays(1))
+        assertEquals(CalendarDay(2027, 1, 1), CalendarDay(2026, 12, 31).plusDays(1))
+        assertEquals(CalendarDay(2026, 12, 31), CalendarDay(2027, 1, 1).plusDays(-1))
+        assertEquals(CalendarDay(2026, 12, 20), sampleToday.plusDays(7))
+        // A leap day exists in 2028 and not in 2027, which the step has to know.
+        assertEquals(CalendarDay(2028, 2, 29), CalendarDay(2028, 2, 28).plusDays(1))
+        assertEquals(CalendarDay(2027, 3, 1), CalendarDay(2027, 2, 28).plusDays(1))
+    }
+
+    @Test
+    fun `days until is signed and counts the days between`() {
+        assertEquals(0, sampleToday.daysUntil(sampleToday))
+        assertEquals(5, sampleToday.daysUntil(CalendarDay(2026, 12, 18)))
+        assertEquals(-9, sampleToday.daysUntil(CalendarDay(2026, 12, 4)))
+        assertEquals(1, CalendarDay(2026, 12, 31).daysUntil(CalendarDay(2027, 1, 1)))
+        assertEquals(-18, CalendarDay(2026, 12, 31).daysUntil(sampleToday))
+    }
+
+    @Test
+    fun `a day steps months by clamping to the month it lands in`() {
+        assertEquals(CalendarDay(2027, 1, 4), CalendarDay(2026, 12, 4).plusMonths(1))
+        assertEquals(CalendarDay(2027, 1, 31), CalendarDay(2026, 12, 31).plusMonths(1))
+        // January 31 lands on the 28th of February and is back on the 31st in March.
+        assertEquals(CalendarDay(2027, 2, 28), CalendarDay(2027, 1, 31).plusMonths(1))
+        assertEquals(CalendarDay(2027, 3, 31), CalendarDay(2027, 1, 31).plusMonths(2))
+        assertEquals(CalendarDay(2026, 11, 13), sampleToday.plusMonths(-1))
+    }
 }

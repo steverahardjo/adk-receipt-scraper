@@ -26,6 +26,32 @@ data class CalendarDay(val year: Int, val month: Int, val day: Int) : Comparable
     /** `Sun 13 Dec 2026` — one day in full, for a record that outlives its period. */
     val longLabel: String get() = "$label $year"
 
+    /**
+     * This date moved [days] forward, or back when negative.
+     *
+     * A schedule asks "is this due within a week" and a settlement asks "was it paid within two
+     * days of the date", so day arithmetic belongs with the date rather than in either caller.
+     */
+    fun plusDays(days: Int): CalendarDay {
+        val (year, month, day) = civilFromDays(daysFromCivil(year, month, day) + days)
+        return CalendarDay(year, month, day)
+    }
+
+    /** Whole days from this one to [other]: `5` for Dec 13 → Dec 18, negative the other way. */
+    fun daysUntil(other: CalendarDay): Int =
+        daysFromCivil(other.year, other.month, other.day) - daysFromCivil(year, month, day)
+
+    /**
+     * This day-of-month moved [months] forward, clamped onto the target month when it is short.
+     *
+     * The clamp is per step and never carries forward: a bill due on the 31st lands on Feb 28 and
+     * then on Mar 31 again, rather than drifting to the 28th for the rest of the year.
+     */
+    fun plusMonths(months: Int): CalendarDay {
+        val target = CalendarMonth(year, month).plusMonths(months)
+        return CalendarDay(target.year, target.month, day.coerceAtMost(target.daysInMonth))
+    }
+
     override fun compareTo(other: CalendarDay): Int = compareValuesBy(
         this,
         other,
@@ -189,6 +215,19 @@ private fun daysFromCivil(year: Int, month: Int, day: Int): Int {
     val dayOfYear = (153 * (month + (if (month > 2) -3 else 9)) + 2) / 5 + day - 1
     val dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear
     return era * 146_097 + dayOfEra - 719_468
+}
+
+/** The inverse of [daysFromCivil] (`civil_from_days`), so [CalendarDay.plusDays] needs no library. */
+private fun civilFromDays(days: Int): Triple<Int, Int, Int> {
+    val z = days + 719_468
+    val era = (if (z >= 0) z else z - 146_096) / 146_097
+    val dayOfEra = z - era * 146_097
+    val yearOfEra = (dayOfEra - dayOfEra / 1_460 + dayOfEra / 36_524 - dayOfEra / 146_096) / 365
+    val dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100)
+    val monthIndex = (5 * dayOfYear + 2) / 153
+    val day = dayOfYear - (153 * monthIndex + 2) / 5 + 1
+    val month = if (monthIndex < 10) monthIndex + 3 else monthIndex - 9
+    return Triple(if (month <= 2) yearOfEra + era * 400 + 1 else yearOfEra + era * 400, month, day)
 }
 
 // endregion
