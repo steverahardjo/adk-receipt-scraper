@@ -62,8 +62,15 @@ import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 
 /**
- * The floating header pill from the mockups: brand mark, a title with a `label-md` subtitle, and
- * trailing icon actions.
+ * The floating header pill from the mockups: the screen's own word on the left, icon actions on the
+ * right.
+ *
+ * Deliberately carries no brand mark. The splash and the welcome pages introduce the app; a tab root
+ * that repeated the mark and the word `Saku` was identity on the third screen somebody opened, where
+ * the useful word — the one that says where they are — was a subtitle in the smallest type.
+ *
+ * [subtitle] is still there for a flow that has something to add under its title, but a tab root does
+ * not: a single line is what makes the pill 44dp instead of 50dp.
  *
  * Sits above scrolling content, so callers usually pin it with `Modifier.padding(pageMargin)` at the
  * top of a screen column.
@@ -71,9 +78,9 @@ import sjrah.saku.designsystem.SakuTheme
 @Composable
 fun SakuTopBar(
     title: String,
-    subtitle: String,
     modifier: Modifier = Modifier,
-    leading: (@Composable () -> Unit)? = { SakuLogo(size = 36.dp) },
+    subtitle: String? = null,
+    leading: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = SakuTheme.colors
@@ -95,12 +102,14 @@ fun SakuTopBar(
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             SakuTitle(text = title, level = TitleLevel.Medium, maxLines = 1)
-            SakuLabel(
-                text = subtitle,
-                level = LabelLevel.Medium,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-            )
+            if (subtitle != null) {
+                SakuLabel(
+                    text = subtitle,
+                    level = LabelLevel.Medium,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
         }
         Row(
             horizontalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm),

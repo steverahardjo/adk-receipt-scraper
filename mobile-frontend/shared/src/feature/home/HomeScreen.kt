@@ -175,8 +175,7 @@ fun HomeScreen(
         // Floating header rides the shell's chrome state: it slides away as the page scrolls down
         // and comes back on the way up, rather than covering the pockets it is summarising.
         SakuTopBar(
-            title = "Saku",
-            subtitle = "Net worth & pockets",
+            title = "Home",
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
@@ -186,10 +185,6 @@ fun HomeScreen(
                     icon = SakuIcons.Notifications,
                     contentDescription = "Open notifications",
                     onClick = {},
-                )
-                SakuProfileButton(
-                    initials = SampleUser.initials,
-                    onClick = onOpenSettings,
                 )
             },
         )
@@ -220,6 +215,12 @@ fun HomeScreen(
                         SakuDisplay(text = "$42,850.00")
                     }
                     SakuDeltaBadge(text = "+3.4% 30d")
+                    // The face belongs with the person, not with the system: settings stays one tap
+                    // from the top of the app without sitting in a bar every tab shares.
+                    SakuProfileButton(
+                        initials = SampleUser.initials,
+                        onClick = onOpenSettings,
+                    )
                 }
 
                 Column(

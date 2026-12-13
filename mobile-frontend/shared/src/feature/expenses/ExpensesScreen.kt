@@ -159,8 +159,7 @@ fun ExpensesScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
-            title = "Saku",
-            subtitle = "Transactions",
+            title = "Expenses",
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
