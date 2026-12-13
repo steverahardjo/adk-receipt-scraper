@@ -54,6 +54,8 @@ import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.CommitmentLedger
+import sjrah.saku.domain.sampleCommitments
 import sjrah.saku.domain.samplePortfolio
 import sjrah.saku.domain.plus
 import sjrah.saku.feature.funds.AddAssetMode
@@ -180,6 +182,9 @@ private fun SakuDestination(
     // The vault too: a holding added on the add-holding route has to be in Funds and on Home the
     // moment the route closes, and the only honest way to get that is one copy in one place.
     var portfolio by remember { mutableStateOf(samplePortfolio) }
+    // The schedule the shell owns: a bill marked paid on Home must stay paid when Funds is visited in
+    // between, so the ledger lives here rather than in the screen that happens to draw it.
+    var commitments by remember { mutableStateOf(sampleCommitments) }
     // Which lane Funds should open on. Hoisted because the add flow knows where the new holding went
     // and Funds is remounted by the route change, so it cannot remember the lane itself.
     var fundsLane by remember {
@@ -219,6 +224,8 @@ private fun SakuDestination(
                 onSelectTab = navigator::selectTab,
                 navigator = navigator,
                 portfolio = portfolio,
+                commitments = commitments,
+                onCommitmentsChange = { commitments = it },
                 fundsLane = fundsLane,
                 onFundsLaneChange = { fundsLane = it },
                 openFundsDetail = openFundsDetail,
@@ -319,6 +326,8 @@ private fun TabbedDestination(
     navigator: SakuNavigator,
     onOpenBudgets: () -> Unit,
     portfolio: PortfolioSnapshot = samplePortfolio,
+    commitments: CommitmentLedger = sampleCommitments,
+    onCommitmentsChange: (CommitmentLedger) -> Unit = {},
     fundsLane: Liquidity = Liquidity.Liquid,
     onFundsLaneChange: (Liquidity) -> Unit = {},
     openFundsDetail: Boolean = false,
@@ -343,9 +352,14 @@ private fun TabbedDestination(
             when (tab) {
                 SakuTab.Home -> HomeScreen(
                     portfolio = portfolio,
+                    commitments = commitments,
+                    onCommitmentsChange = onCommitmentsChange,
                     onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
                     onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
                     onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
+                    // Until Expenses can be opened on its Scheduled segment, both actions land on the
+                    // page; the schedule's own half is phase 2 of the commitments work.
+                    onOpenScheduled = { onSelectTab(SakuTab.Expenses) },
                     onOpenBudgets = onOpenBudgets,
                     onOpenSettings = { navigator.navigateTo(SakuRoute.Settings) },
                     onOpenFunds = { filter ->

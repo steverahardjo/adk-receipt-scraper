@@ -7,6 +7,8 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -33,6 +37,8 @@ import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
+import sjrah.saku.designsystem.components.BodyLevel
+import sjrah.saku.designsystem.components.SakuBody
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
 import sjrah.saku.designsystem.components.SakuChromeEdge
@@ -53,11 +59,24 @@ import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
-import sjrah.saku.domain.AssetKind
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.BudgetPeriod
+import sjrah.saku.domain.BudgetSnapshot
+import sjrah.saku.domain.CalendarMonth
+import sjrah.saku.domain.CommitmentLedger
+import sjrah.saku.domain.Goal
+import sjrah.saku.domain.sampleBudget
+import sjrah.saku.domain.sampleCommitments
+import sjrah.saku.domain.sampleToday
+import sjrah.saku.designsystem.components.SakuCard
+import sjrah.saku.designsystem.components.SakuCardVariant
+import sjrah.saku.domain.Commitment
+import sjrah.saku.feature.expenses.CommitmentDetailHost
+import sjrah.saku.feature.expenses.CommitmentRow
+import sjrah.saku.feature.expenses.rememberCommitmentDetailState
 import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.sampleLedger
@@ -74,28 +93,35 @@ import kotlin.math.roundToInt
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
  *
  * Header + hero sit on the darkest surface; everything below rides on an elevated sheet that overlaps
- * it, exactly like the mockup's "bottom 70%" overlay. The sheet holds where the money sits and the
- * recent expenses.
+ * it, exactly like the mockup's "bottom 70%" overlay.
  *
- * Between the figure and the pages sits the stratified rail: the one number at the top broken into the
- * two lanes it is made of, each band a way into Funds. The Sources & pockets deck used to live here and
- * moved to the page that owns those holdings, so Home answers "how much" and "where" rather than
- * "which pocket" as well.
+ * The hero answers "how much, and where" — the figure, the two lanes it is made of, and the pages of
+ * evidence behind it. The sheet below is a stack of widgets, each answering one question with one
+ * figure and a way into the page that owns the answer: what this month has cost, what is still coming,
+ * what the goals are doing, and what actually happened. A dashboard is skimmed, not read, so no widget
+ * may need a second glance to be understood.
  *
- * The hero itself pages: the tier grid, then this week's net worth, then the run since tracking
- * started. The net worth figure and the two actions stay put across all three.
+ * The Sources & pockets deck used to live here and moved to Funds; "Where it sits" moved with it, since
+ * an inventory of eight kinds is a vault reading and not a dashboard one.
  */
 @Composable
 fun HomeScreen(
     onLogExpense: () -> Unit,
     onAskSakuAi: () -> Unit,
     onSeeAllExpenses: () -> Unit,
+    onOpenScheduled: () -> Unit,
     onOpenBudgets: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenFunds: (FundsFilter) -> Unit,
     modifier: Modifier = Modifier,
     /** The vault the tiers and shares are drawn from; the shell owns it so Funds and Home agree. */
     portfolio: PortfolioSnapshot = samplePortfolio,
+    /** The month's caps, which "This month" reads against — the same snapshot Budgets draws. */
+    budget: BudgetSnapshot = sampleBudget(BudgetPeriod.December),
+    /** The schedule; settled and rolled here, because the fixture is written as it was entered. */
+    commitments: CommitmentLedger = sampleCommitments,
+    /** Writes a settled or cancelled commitment back, so the ledger the shell owns stays the truth. */
+    onCommitmentsChange: (CommitmentLedger) -> Unit = {},
     /** Hero page to start on, as an index into [HeroPage]; the screenshot harness opens the charts. */
     initialHeroPage: Int = 0,
 ) {
@@ -113,8 +139,16 @@ fun HomeScreen(
     var scrubIndex by remember { mutableStateOf<Int?>(null) }
     // The row whose detail is open; the strip below the fold opens the same sheet Expenses does.
     val detail = rememberTransactionDetailState()
+    // The commitment whose sheet is open — the same host Expenses will use for its schedule.
+    val commitmentDetail = rememberCommitmentDetailState()
     // What actually happened, newest first: three rows is a strip, not a ledger read.
     val recentRows = remember { sampleLedger.inPeriod(PeriodSelection.Month(sampleMonth)).take(RecentCount) }
+    // The schedule as it stands today. Settled first, then rolled forward: a subscription the ledger
+    // already paid reads as paid, and an unpaid repeating one moves to the occurrence that is next due
+    // rather than sitting in a month that has gone.
+    val schedule = remember(commitments) {
+        commitments.settle(sampleLedger, today = sampleToday).expanded(sampleToday)
+    }
 
     Box(
         modifier = modifier
@@ -306,33 +340,22 @@ fun HomeScreen(
                         .background(colors.outlineVariant),
                 )
 
-                Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                    SakuSectionHeader(title = "Where it sits") {
-                        SakuMono(
-                            text = "SHARE OF NET WORTH",
-                            level = MonoLevel.Caption,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                        )
-                    }
+                ThisMonthWidget(
+                    budget = budget,
+                    schedule = schedule,
+                    onOpen = onOpenBudgets,
+                )
 
-                    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                        // Ranked, because the point of the list is which holding dominates the
-                        // figure at the top of the page.
-                        val kinds = AssetKind.entries
-                            .map { kind -> kind to portfolio.share(kind) }
-                            .filter { (_, share) -> share > 0f }
-                            .sortedByDescending { (_, share) -> share }
-                        kinds.forEach { (kind, share) ->
-                            HoldingShareRow(
-                                kind = kind,
-                                share = share,
-                                amount = formatUsd(portfolio.totalOf(kind), compact = true),
-                                onClick = { onOpenFunds(FundsFilter(kind.liquidity, kind)) },
-                            )
-                        }
-                    }
-                }
+                ComingUpWidget(
+                    schedule = schedule,
+                    onOpen = onOpenScheduled,
+                    onOpenCommitment = { commitmentDetail.open(it) },
+                )
+
+                GoalsWidget(
+                    portfolio = portfolio,
+                    onOpen = { onOpenFunds(FundsFilter(Liquidity.Illiquid)) },
+                )
 
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                     SakuSectionHeader(title = "Recent expenses") {
@@ -372,6 +395,16 @@ fun HomeScreen(
     // Outside the page's scroll column and inside the shell's Box: a sheet is an overlay, not a
     // section of the page it was opened from.
     TransactionDetailHost(state = detail)
+    CommitmentDetailHost(
+        state = commitmentDetail,
+        today = sampleToday,
+        onSettle = { commitment, status ->
+            // The row the sheet was opened from is a *settled* copy of a stored commitment; the write
+            // goes to the stored one, matched by id, and the schedule re-derives from it.
+            val stored = commitments.commitment(commitment.id) ?: commitment
+            onCommitmentsChange(commitments.updating(stored.copy(status = status)))
+        },
+    )
 }
 
 /** How many charges the recent strip shows before "See all" is the honest way on. */
@@ -388,6 +421,8 @@ private fun HeroStats(
     val weekChange = sampleNetWorth.changeCents(NetWorthRange.Week)
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+        // Three tiers, one row: liquid, illiquid, and what the week did. The goals tile moved to the
+        // sheet's own Goals widget, which has room to draw each goal's rail rather than one figure.
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
             SakuStatTile(
                 label = "Liquid",
@@ -403,15 +438,6 @@ private fun HeroStats(
                 modifier = Modifier.weight(1f),
                 onClick = { onOpenFunds(FundsFilter(Liquidity.Illiquid)) },
             )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
-            SakuStatTile(
-                label = "Goals funded",
-                value = formatUsd(portfolio.goalsFundedCents, compact = true),
-                caption = "of ${formatUsd(portfolio.goalsTargetCents, compact = true)}",
-                modifier = Modifier.weight(1f),
-                onClick = { onOpenFunds(FundsFilter(Liquidity.Illiquid, AssetKind.Fund)) },
-            )
             SakuStatTile(
                 label = "7d change",
                 value = sampleNetWorth.changeLabel(NetWorthRange.Week),
@@ -424,31 +450,203 @@ private fun HeroStats(
 }
 
 /**
- * One kind's slice of net worth: what it is, how much of the whole it is, and the rail that says so.
+ * One dashboard widget: the question it answers, its single figure, and the way into the page that
+ * owns the answer.
  *
- * Tapping goes to Funds in that lane with the kind lifted to the top, which is the only way this row
- * can honestly answer "what is in there".
+ * The header is the tap target, not the whole card: the body holds rails and rows that are readings in
+ * their own right, and a card that opened a page every time somebody tried to read it would be a trap.
+ *
+ * A widget that has nothing to say is not drawn at all — an empty card is a promise of content that is
+ * not there, and Home's job is the figure at the top, not a checklist of sections.
  */
 @Composable
-private fun HoldingShareRow(
-    kind: AssetKind,
-    share: Float,
-    amount: String,
+private fun HomeWidget(
+    title: String,
+    figure: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    figureColor: Color = Color.Unspecified,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
-    val tint = when (kind.liquidity) {
-        Liquidity.Liquid -> colors.primary
-        Liquidity.Illiquid -> SakuTheme.semantic.positive
+
+    SakuCard(
+        modifier = modifier.fillMaxWidth(),
+        variant = SakuCardVariant.Action,
+        contentPadding = PaddingValues(spacing.md),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(SakuShapes.sm)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(vertical = spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SakuLabel(
+                text = title,
+                level = LabelLevel.Large,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
+            SakuMono(
+                text = figure,
+                level = MonoLevel.Small,
+                color = figureColor,
+                maxLines = 1,
+            )
+            Icon(
+                imageVector = SakuIcons.ChevronRight,
+                contentDescription = null,
+                tint = colors.onSurfaceVariant,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+        content()
     }
+}
+
+/**
+ * What the month has cost against its cap, and what is still owed in it.
+ *
+ * Spent and committed are printed apart because they are different questions — the rail draws what has
+ * happened, the sentence says what has not yet — and Budgets owns both figures' detail.
+ */
+@Composable
+private fun ThisMonthWidget(
+    budget: BudgetSnapshot,
+    schedule: CommitmentLedger,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = SakuTheme.colors
+    val semantic = SakuTheme.semantic
+    val spacing = SakuTheme.spacing
+    val remaining = budget.capCents - budget.spentCents
+    val owed = schedule.owedIn(sampleMonth)
+    val progress = if (budget.capCents <= 0) 0f else budget.spentCents.toFloat() / budget.capCents
+
+    HomeWidget(
+        title = "This month",
+        figure = "${formatUsd(budget.spentCents, compact = true)} of " +
+            formatUsd(budget.capCents, compact = true),
+        onClick = onOpen,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(top = spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            SakuProgressBar(
+                progress = progress.coerceIn(0f, 1f),
+                color = if (remaining < 0) semantic.negative else colors.primary,
+                trackColor = colors.surfaceContainerHighest,
+                height = 6.dp,
+            )
+            SakuMono(
+                text = buildString {
+                    append(
+                        if (remaining < 0) {
+                            "${formatUsd(-remaining, compact = true)} over"
+                        } else {
+                            "${formatUsd(remaining, compact = true)} left"
+                        },
+                    )
+                    append(" \u00B7 ")
+                    append(
+                        when (owed.size) {
+                            0 -> "nothing due"
+                            1 -> "1 still due"
+                            else -> "${owed.size} still due"
+                        },
+                    )
+                },
+                level = MonoLevel.Caption,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * The next few things with a date, overdue first, and what they add up to.
+ *
+ * A window of seven days rather than thirty: what Home promises is "this week", and a month-long list
+ * on a dashboard is a page that has lost its opinion. `See all` on Expenses is the way to the schedule.
+ */
+@Composable
+private fun ComingUpWidget(
+    schedule: CommitmentLedger,
+    onOpen: () -> Unit,
+    onOpenCommitment: (Commitment) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val upcoming = schedule.upcoming(sampleToday, days = ComingUpDays).take(ComingUpCount)
+    if (upcoming.isEmpty()) return
+
+    HomeWidget(
+        title = "Coming up",
+        figure = "${formatUsd(schedule.dueCents(sampleToday, days = ComingUpDays))} due",
+        onClick = onOpen,
+        modifier = modifier,
+    ) {
+        Column(modifier = Modifier.padding(top = SakuTheme.spacing.xs)) {
+            upcoming.forEachIndexed { index, commitment ->
+                CommitmentRow(
+                    commitment = commitment,
+                    today = sampleToday,
+                    showDivider = index > 0,
+                    onClick = { onOpenCommitment(commitment) },
+                )
+            }
+        }
+    }
+}
+
+/**
+ * How far each goal has got, one rail apiece, with the pair and the month it is heading for.
+ *
+ * The pace verdict is printed because it is the goal's own answer to "is this going to happen" — the
+ * card in Funds prints the same words, so the two screens cannot disagree.
+ */
+@Composable
+private fun GoalsWidget(
+    portfolio: PortfolioSnapshot,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (portfolio.goals.isEmpty()) return
+
+    HomeWidget(
+        title = "Goals",
+        figure = "${(portfolio.goalsProgress * 100).roundToInt()}% funded",
+        onClick = onOpen,
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier.padding(top = SakuTheme.spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.md),
+        ) {
+            portfolio.goals.forEach { goal -> GoalRail(goal = goal, onClick = onOpen) }
+        }
+    }
+}
+
+/** One goal's rail: what it is for, how much of it is funded, and when it is meant to land. */
+@Composable
+private fun GoalRail(goal: Goal, onClick: () -> Unit) {
+    val colors = SakuTheme.colors
+    val semantic = SakuTheme.semantic
+    val spacing = SakuTheme.spacing
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(SakuShapes.sm)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = spacing.xs),
+            .clickable(role = Role.Button, onClick = onClick),
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         Row(
@@ -456,32 +654,51 @@ private fun HoldingShareRow(
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            SakuBody(
+                text = goal.title,
+                level = BodyLevel.Medium,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
             SakuMono(
-                text = kind.label.uppercase(),
+                text = "${(goal.progress * 100).roundToInt()}%",
+                level = MonoLevel.Caption,
+                color = if (goal.progress >= 1f) semantic.positive else colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+        }
+        SakuProgressBar(
+            progress = goal.progress,
+            color = semantic.positive,
+            trackColor = colors.surfaceContainerHighest,
+            height = 4.dp,
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SakuMono(
+                text = goal.fundingLabel,
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
             SakuMono(
-                text = "${(share * 100).roundToInt()}%",
+                text = "${goal.dueLabel} \u00B7 ${goal.paceLabel(sampleMonth)}",
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
             )
-            SakuMono(
-                text = amount,
-                level = MonoLevel.Small,
-                color = colors.onSurface,
-                maxLines = 1,
-            )
         }
-        SakuProgressBar(
-            progress = share,
-            color = tint,
-            trackColor = colors.surfaceContainerHighest,
-            height = 3.dp,
-        )
     }
 }
+
+/** What "coming up" means on Home: this week, not the whole schedule. */
+private const val ComingUpDays = 7
+
+/** Three rows is a glance; the fourth is a list nobody finishes on a dashboard. */
+private const val ComingUpCount = 3
+
 
