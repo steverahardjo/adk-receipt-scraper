@@ -179,7 +179,7 @@ fun ExpensesScreen(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
-                .padding(top = spacing.lg, bottom = 72.dp),
+                .padding(top = spacing.lg, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(spacing.section),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {

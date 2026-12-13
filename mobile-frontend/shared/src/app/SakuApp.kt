@@ -29,9 +29,8 @@ import sjrah.saku.designsystem.LocalSakuAppearance
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.designsystem.components.LocalSakuChrome
-import sjrah.saku.designsystem.components.SakuChromeEdge
-import sjrah.saku.designsystem.components.SakuNavItem
-import sjrah.saku.designsystem.components.SakuNavigationBar
+import sjrah.saku.designsystem.components.SakuDock
+import sjrah.saku.designsystem.components.SakuDockItem
 import sjrah.saku.designsystem.components.SakuToastData
 import sjrah.saku.designsystem.components.SakuToastDuration
 import sjrah.saku.designsystem.components.SakuToastHost
@@ -40,7 +39,6 @@ import sjrah.saku.designsystem.components.SakuToastState
 import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.rememberSakuToastState
 import sjrah.saku.designsystem.components.rememberSakuChromeState
-import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.feature.addrecord.AddRecordScreen
 import sjrah.saku.feature.aiplanner.AiPlannerScreen
 import sjrah.saku.feature.budgets.BudgetsScreen
@@ -124,8 +122,8 @@ private fun SakuAppContent(
 ) {
     val navigator = rememberSakuNavigator()
     val toastState = rememberSakuToastState()
-    // Toasts float above the tab bar, which occupies the bottom 72dp plus its 8dp margin.
-    val toastInset = if (navigator.current is SakuRoute.Tab) 80.dp else SakuTheme.spacing.xl
+    // Clear of the dock *and* the disc standing 14dp proud of its top edge.
+    val toastInset = if (navigator.current is SakuRoute.Tab) 96.dp else SakuTheme.spacing.xl
 
     SakuToastProvider(toastState) {
         Box(
@@ -223,6 +221,7 @@ private fun SakuDestination(
                 tab = route.tab,
                 onSelectTab = navigator::selectTab,
                 navigator = navigator,
+                onAdd = { navigator.navigateTo(SakuRoute.AddRecord) },
                 portfolio = portfolio,
                 commitments = commitments,
                 onCommitmentsChange = { commitments = it },
@@ -324,6 +323,7 @@ private fun TabbedDestination(
     tab: SakuTab,
     onSelectTab: (SakuTab) -> Unit,
     navigator: SakuNavigator,
+    onAdd: () -> Unit,
     onOpenBudgets: () -> Unit,
     portfolio: PortfolioSnapshot = samplePortfolio,
     commitments: CommitmentLedger = sampleCommitments,
@@ -392,18 +392,18 @@ private fun TabbedDestination(
                 SakuTab.AiPlanner -> AiPlannerScreen()
             }
 
-            // Floating pill nav: sits over the scrolling content, matching the mockups' shadowed
-            // capsule. It rides the same collapse as the header, so a reading scroll gets the full
-            // height of the page back and an upward gesture brings the bar straight back.
-            SakuNavigationBar(
-                items = SakuTab.entries.map { SakuNavItem(label = it.label, icon = it.icon) },
+            // The dock: four tabs and the app's one create action. It does not ride the collapse —
+            // navigation can afford to get out of the way, but the moment somebody decides to add
+            // something is exactly the moment a hiding button would be gone.
+            SakuDock(
+                items = SakuTab.entries.map { SakuDockItem(label = it.label, icon = it.icon) },
                 selectedIndex = SakuTab.entries.indexOf(tab),
                 onSelect = { index -> onSelectTab(SakuTab.entries[index]) },
+                onCreate = onAdd,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
-                    .sakuChrome(chrome, SakuChromeEdge.Bottom),
+                    .padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
             )
         }
     }
@@ -456,7 +456,7 @@ fun SakuPreviewApp(
                     SakuToastHost(
                         state = toastState,
                         modifier = Modifier.align(Alignment.BottomCenter),
-                        bottomPadding = 80.dp,
+                        bottomPadding = 96.dp,
                     )
                 }
             }

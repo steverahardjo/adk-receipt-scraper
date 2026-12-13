@@ -45,7 +45,7 @@ fun FeaturePlaceholder(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = spacing.pageMargin)
-            .padding(bottom = 72.dp),
+            .padding(bottom = 88.dp),
         verticalArrangement = Arrangement.spacedBy(spacing.section),
     ) {
         SakuTopBar(

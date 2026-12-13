@@ -291,7 +291,7 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                 .fillMaxWidth()
                 .padding(horizontal = spacing.pageMargin)
                 // Clear the floating tab bar drawn by the shell.
-                .padding(bottom = 72.dp + spacing.sm),
+                .padding(bottom = 88.dp + spacing.sm),
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {

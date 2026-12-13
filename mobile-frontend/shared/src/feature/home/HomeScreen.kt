@@ -327,8 +327,8 @@ fun HomeScreen(
                         start = spacing.pageMargin,
                         end = spacing.pageMargin,
                         top = spacing.md,
-                        // Clears the floating tab bar.
-                        bottom = 72.dp,
+                        // Clears the dock and the disc standing above it.
+                        bottom = 88.dp,
                     ),
                 verticalArrangement = Arrangement.spacedBy(spacing.section),
             ) {

@@ -1,8 +1,11 @@
 /**
  * The frame a screen wears: top bar, floating header, nav bar, scroll chrome, profile button.
  *
- * Merged from `SakuTopBar.kt`, `SakuFloatingHeader.kt`, `SakuNavigationBar.kt`, `SakuScrollChrome.kt` and `SakuProfileButton.kt`:
+ * Merged from `SakuTopBar.kt`, `SakuFloatingHeader.kt`, `SakuScrollChrome.kt` and `SakuProfileButton.kt`:
  * one package, one register, and the seams between them are private helpers nobody imports.
+ *
+ * The navigation bar that used to live here became [SakuDock], which is a different object with a
+ * different job — it carries the app's one create action — and no longer rides the collapse below.
  */
 package sjrah.saku.designsystem.components
 
@@ -239,119 +242,11 @@ fun SakuHeaderAction(
     )
 }
 
-/** One entry of the floating bottom navigation bar. */
-@Immutable
-data class SakuNavItem(
-    val label: String,
-    val icon: ImageVector,
-)
-
-/**
- * The floating pill navigation from the mockups: a `surfaceContainerHigh` capsule holding the four
- * primary destinations.
- *
- * The selected item sits in a `secondaryContainer` pill with its label raised to `onSurface`.
- */
-@Composable
-fun SakuNavigationBar(
-    items: List<SakuNavItem>,
-    selectedIndex: Int,
-    onSelect: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(SakuShapes.pill)
-            .background(SakuTheme.colors.surfaceContainerHigh)
-            .padding(horizontal = SakuTheme.spacing.sm, vertical = SakuTheme.spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(SakuTheme.spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        items.forEachIndexed { index, item ->
-            SakuNavSlot(
-                item = item,
-                selected = index == selectedIndex,
-                onClick = { onSelect(index) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun SakuNavSlot(
-    item: SakuNavItem,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = SakuTheme.colors
-    val motion = SakuTheme.motion
-    val interactionSource = remember { MutableInteractionSource() }
-    val hovered by interactionSource.collectIsHoveredAsState()
-
-    val pill by animateColorAsState(
-        targetValue = when {
-            selected -> colors.secondaryContainer
-            hovered -> colors.surfaceContainerHighest
-            else -> colors.surfaceContainerHigh
-        },
-        animationSpec = tween(motion.stateChangeDurationMillis, easing = motion.stateChangeEasing),
-        label = "SakuNavSlot pill",
-    )
-    val content by animateColorAsState(
-        targetValue = when {
-            selected -> colors.onSecondaryContainer
-            hovered -> colors.onSurface
-            else -> colors.onSurfaceVariant
-        },
-        animationSpec = tween(motion.stateChangeDurationMillis, easing = motion.stateChangeEasing),
-        label = "SakuNavSlot content",
-    )
-
-    Column(
-        modifier = modifier
-            .clip(SakuShapes.pill)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(bounded = true),
-                role = Role.Tab,
-                onClick = onClick,
-            )
-            .semantics { this.selected = selected }
-            .padding(vertical = SakuTheme.spacing.xs),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.xs),
-    ) {
-        Row(
-            modifier = Modifier
-                .clip(SakuShapes.pill)
-                .background(pill)
-                .padding(horizontal = SakuTheme.spacing.md, vertical = SakuTheme.spacing.xs),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = item.icon,
-                contentDescription = null,
-                tint = content,
-                modifier = Modifier.size(18.dp),
-            )
-        }
-        SakuLabel(
-            text = item.label,
-            level = LabelLevel.Medium,
-            color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-            maxLines = 1,
-        )
-    }
-}
-
 /** Which window edge a piece of floating chrome slides out of. */
 enum class SakuChromeEdge { Top, Bottom }
 
 /**
- * Direction-aware collapse state for the floating chrome — the header pill and the bottom nav bar.
+ * Direction-aware collapse state for the floating chrome — the header pill.
  *
  * Scrolling down (content moving up, positive deltas) collapses the chrome once the finger has
  * travelled [triggerPx]; scrolling back up expands it. The threshold, rather than a one-pixel
@@ -360,8 +255,10 @@ enum class SakuChromeEdge { Top, Bottom }
  * rebound never counts as a deliberate gesture.
  *
  * Deliberately Compose-runtime only (no layout or drawing): the tab shell owns one of these and
- * hands it to every screen through [LocalSakuChrome], so the header a screen draws and the nav bar
- * the shell draws always agree.
+ * hands it to every screen through [LocalSakuChrome], so the header a screen draws and the state it
+ * rides always agree.
+ *
+ * The dock does not take one: a primary action that hides is a primary action that is not there.
  */
 @Stable
 class SakuChromeState(private val triggerPx: Float = DefaultTriggerPx) {
