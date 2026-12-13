@@ -83,6 +83,10 @@ ICONS: dict[str, str] = {
     "TrendingUp": "trending_up",
     "TrendingDown": "trending_down",
     "CalendarMonth": "calendar_month",
+    # commitments: a bill, a booking, and the day a schedule sits on
+    "Receipt": "receipt",
+    "Event": "event",
+    "Flight": "flight",
     # holdings and the vault register
     "CreditCard": "credit_card",
     "Diamond": "diamond",
