@@ -8,6 +8,7 @@ import sjrah.saku.designsystem.components.SakuToastData
 import sjrah.saku.designsystem.components.SakuToastDuration
 import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.SakuThemeMode
+import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.feature.funds.AddAssetMode
 import sjrah.saku.nfc.DEMO_HOLDING_PAYLOAD
@@ -40,6 +41,36 @@ fun renderScreenshots(outputDir: String, only: List<String> = emptyList()) {
     val captures = listOf(
         Capture("home-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Home)),
         Capture("home-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Home)),
+        // The dock and the chooser behind its disc: the two things every screen now shares, so they
+        // get both themes. `dock-*` is Home because the disc has to be loud on the busiest page.
+        Capture("dock-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Home), height = 900),
+        Capture("dock-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Home), height = 900),
+        Capture(
+            name = "create-sheet-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Home),
+            openCreateSheet = true,
+            height = 1500,
+        ),
+        Capture(
+            name = "create-sheet-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Home),
+            openCreateSheet = true,
+            height = 1500,
+        ),
+        Capture(
+            name = "add-booking-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.AddCommitment(CommitmentKind.Booking),
+            height = 1500,
+        ),
+        Capture(
+            name = "add-booking-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.AddCommitment(CommitmentKind.Booking),
+            height = 1500,
+        ),
         Capture("welcome-dark", SakuThemeMode.Dark, SakuRoute.Welcome),
         Capture("welcome-light", SakuThemeMode.Light, SakuRoute.Welcome),
         Capture("onboarding-dark", SakuThemeMode.Dark, SakuRoute.Onboarding),
@@ -256,6 +287,7 @@ fun renderScreenshots(outputDir: String, only: List<String> = emptyList()) {
                 openFundsIlliquid = capture.openFundsIlliquid,
                 addAssetMode = capture.addAssetMode,
                 addAssetPayload = capture.addAssetPayload,
+                openCreateSheet = capture.openCreateSheet,
                 height = capture.height,
             ),
         )
@@ -279,6 +311,7 @@ private data class Capture(
     val openFundsIlliquid: Boolean = false,
     val addAssetMode: AddAssetMode = AddAssetMode.Form,
     val addAssetPayload: String? = null,
+    val openCreateSheet: Boolean = false,
     val height: Int = 884,
 )
 
@@ -295,6 +328,7 @@ private fun renderRoute(
     openFundsIlliquid: Boolean = false,
     addAssetMode: AddAssetMode = AddAssetMode.Form,
     addAssetPayload: String? = null,
+    openCreateSheet: Boolean = false,
     height: Int = 884,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
@@ -311,6 +345,7 @@ private fun renderRoute(
             openFundsIlliquid = openFundsIlliquid,
             addAssetMode = addAssetMode,
             addAssetPayload = addAssetPayload,
+            openCreateSheet = openCreateSheet,
         )
     }
     try {

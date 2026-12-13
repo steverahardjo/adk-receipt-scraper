@@ -411,6 +411,7 @@ private fun TabbedDestination(
                     onOpenSettings = { navigator.navigateTo(SakuRoute.Settings) },
                     commitmentToOpen = commitmentToOpen,
                     onCommitmentOpened = onCommitmentOpened,
+                    onCreateCommitment = onAdd,
                     onOpenFunds = { filter ->
                         fundsFilter = filter
                         onSelectTab(SakuTab.Funds)

@@ -42,6 +42,8 @@ import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.designsystem.components.SakuBody
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
+import sjrah.saku.designsystem.components.SakuChip
+import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuChromeEdge
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuDeltaBadge
@@ -129,6 +131,8 @@ fun HomeScreen(
     commitmentToOpen: Commitment? = null,
     /** Clears the hand-off once the sheet is up, so coming back later does not reopen it. */
     onCommitmentOpened: () -> Unit = {},
+    /** Opens the create chooser — the same one the dock's disc opens. */
+    onCreateCommitment: () -> Unit = {},
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
@@ -364,6 +368,7 @@ fun HomeScreen(
                     schedule = schedule,
                     onOpen = onOpenScheduled,
                     onOpenCommitment = { commitmentDetail.open(it) },
+                    onCreateCommitment = onCreateCommitment,
                 )
 
                 GoalsWidget(
@@ -480,6 +485,8 @@ private fun HomeWidget(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     figureColor: Color = Color.Unspecified,
+    /** A verb that belongs to the widget rather than to the page it opens. */
+    action: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = SakuTheme.colors
@@ -505,6 +512,7 @@ private fun HomeWidget(
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
+            action?.invoke()
             SakuMono(
                 text = figure,
                 level = MonoLevel.Small,
@@ -596,25 +604,55 @@ private fun ComingUpWidget(
     schedule: CommitmentLedger,
     onOpen: () -> Unit,
     onOpenCommitment: (Commitment) -> Unit,
+    onCreateCommitment: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
     val upcoming = schedule.upcoming(sampleToday, days = ComingUpDays).take(ComingUpCount)
-    if (upcoming.isEmpty()) return
 
     HomeWidget(
         title = "Coming up",
-        figure = "${formatUsd(schedule.dueCents(sampleToday, days = ComingUpDays))} due",
+        // An empty week is not a zero: nothing is due because nothing is scheduled, and the widget
+        // says which of the two it is.
+        figure = if (upcoming.isEmpty()) {
+            "Nothing due"
+        } else {
+            "${formatUsd(schedule.dueCents(sampleToday, days = ComingUpDays))} due"
+        },
         onClick = onOpen,
         modifier = modifier,
+        action = {
+            // The schedule is the page this action most obviously belongs to, and the page has no
+            // way to add to it — so the way in lives here, where the empty week is felt.
+            SakuChip(
+                text = "Plan",
+                variant = SakuChipVariant.Action,
+                onClick = onCreateCommitment,
+            )
+        },
     ) {
-        Column(modifier = Modifier.padding(top = SakuTheme.spacing.xs)) {
-            upcoming.forEachIndexed { index, commitment ->
-                CommitmentRow(
-                    commitment = commitment,
-                    today = sampleToday,
-                    showDivider = index > 0,
-                    onClick = { onOpenCommitment(commitment) },
-                )
+        if (upcoming.isEmpty()) {
+            SakuBody(
+                text = "Nothing scheduled. Add a bill or a booking.",
+                level = BodyLevel.Medium,
+                color = colors.onSurfaceVariant,
+                modifier = Modifier
+                    .padding(top = spacing.xs)
+                    .clip(SakuShapes.sm)
+                    .clickable(role = Role.Button, onClick = onCreateCommitment)
+                    .padding(vertical = spacing.xs),
+            )
+        } else {
+            Column(modifier = Modifier.padding(top = spacing.xs)) {
+                upcoming.forEachIndexed { index, commitment ->
+                    CommitmentRow(
+                        commitment = commitment,
+                        today = sampleToday,
+                        showDivider = index > 0,
+                        onClick = { onOpenCommitment(commitment) },
+                    )
+                }
             }
         }
     }
