@@ -23,6 +23,9 @@ data class CalendarDay(val year: Int, val month: Int, val day: Int) : Comparable
     /** `Sun 13 Dec` — one day, as a period prints it. */
     val label: String get() = "$weekdayShort $day ${monthShort(month)}"
 
+    /** `Dec` — the month on its own, for a day cell that stacks the number over it. */
+    val monthLabel: String get() = monthShort(month)
+
     /** `Sun 13 Dec 2026` — one day in full, for a record that outlives its period. */
     val longLabel: String get() = "$label $year"
 

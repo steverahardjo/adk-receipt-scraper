@@ -52,6 +52,20 @@ class CommitmentTest {
     }
 
     @Test
+    fun `the sheet rounds a distance into the unit that reads`() {
+        // Days for the fortnight ahead, weeks for the quarter, months beyond it.
+        assertEquals("in 5 days", sampleCommitments.commitment("electricity")!!.dueSentence(today))
+        assertEquals("in 13 days", commitment("w", today.plusDays(13), 100).dueSentence(today))
+        assertEquals("in 2 weeks", commitment("w", today.plusDays(14), 100).dueSentence(today))
+        assertEquals("in 3 weeks", commitment("w", today.plusDays(21), 100).dueSentence(today))
+        // The flight is 63 days out: a booking is thought about in months, not in days.
+        assertEquals("in 2 months", sampleCommitments.commitment("flight-sin")!!.dueSentence(today))
+        assertEquals("9 days ago", sampleCommitments.commitment("netflix")!!.dueSentence(today))
+        assertEquals("yesterday", commitment("y", today.plusDays(-1), 100).dueSentence(today))
+        assertEquals("today", commitment("t", today, 100).dueSentence(today))
+    }
+
+    @Test
     fun `an unknown amount prints as unknown, not as zero`() {
         val flight = sampleCommitments.commitment("flight-sin")!!
         assertFalse(flight.hasAmount)

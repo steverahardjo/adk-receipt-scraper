@@ -108,6 +108,30 @@ data class Commitment(
 
     /** `Subscription · in 5 days` — the mono meta line under the title. */
     fun metaLabel(today: CalendarDay): String = "${kind.label} \u00B7 ${dueLabel(today)}"
+
+    /**
+     * The same distance, in the unit that reads at that range: days this fortnight, weeks this quarter,
+     * months beyond it.
+     *
+     * `in 63 days` is true and tells nobody anything — a flight is thought about in weeks and a goal in
+     * months. The row keeps the precise count; the sheet, which has room for a sentence, rounds.
+     */
+    fun dueSentence(today: CalendarDay): String {
+        val days = today.daysUntil(dueDay)
+        val magnitude = abs(days)
+        val (count, unit) = when {
+            magnitude < 14 -> magnitude to "day"
+            magnitude < 60 -> ((magnitude + 3) / 7) to "week"
+            else -> ((magnitude + 15) / 30) to "month"
+        }
+        return when {
+            days == 0 -> "today"
+            days == 1 -> "tomorrow"
+            days == -1 -> "yesterday"
+            days > 0 -> "in $count $unit${if (count == 1) "" else "s"}"
+            else -> "$count $unit${if (count == 1) "" else "s"} ago"
+        }
+    }
 }
 
 /**
@@ -161,6 +185,10 @@ data class CommitmentLedger(val commitments: List<Commitment> = emptyList()) {
     fun dueCents(today: CalendarDay, days: Int = 30): Int =
         upcoming(today, days).sumOf { it.amountCents ?: 0 }
 
+    /** Still owed in [month] — what Budgets adds to `spent` and what a dashboard counts. */
+    fun owedIn(month: CalendarMonth): List<Commitment> =
+        commitments.filter { it.isOpen && it.dueDay in month }.sortedWith(order)
+
     /**
      * What each pocket still owes inside [month].
      *
@@ -168,8 +196,7 @@ data class CommitmentLedger(val commitments: List<Commitment> = emptyList()) {
      * counting the same rupiah twice: a settled commitment is already in `spent`.
      */
     fun committedByPocket(month: CalendarMonth): Map<String, Int> =
-        commitments
-            .filter { it.isOpen && it.dueDay in month }
+        owedIn(month)
             .mapNotNull { commitment -> commitment.amountCents?.let { commitment.pocket to it } }
             .groupBy({ it.first }, { it.second })
             .mapValues { (_, amounts) -> amounts.sum() }
@@ -218,6 +245,16 @@ data class CommitmentLedger(val commitments: List<Commitment> = emptyList()) {
     }
 
     fun commitment(id: String): Commitment? = commitments.firstOrNull { it.id == id }
+
+    /**
+     * The ledger with one commitment replaced, matched by id.
+     *
+     * A member rather than the `plus` operator: a sheet hands back a new status, and the screen writing
+     * it down should not have to import an operator to do it.
+     */
+    fun updating(replacement: Commitment): CommitmentLedger = CommitmentLedger(
+        commitments.map { if (it.id == replacement.id) replacement else it },
+    )
     /**
      * A free id for a commitment called [title]: `netflix`, then `netflix-2`.
      *
