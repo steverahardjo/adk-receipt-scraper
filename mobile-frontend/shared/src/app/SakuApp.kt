@@ -43,6 +43,9 @@ import sjrah.saku.feature.addrecord.AddRecordScreen
 import sjrah.saku.feature.commitment.AddCommitmentScreen
 import sjrah.saku.feature.aiplanner.AiPlannerScreen
 import sjrah.saku.feature.budgets.BudgetsScreen
+import sjrah.saku.feature.create.CreateSheet
+import sjrah.saku.feature.create.CreateSheetState
+import sjrah.saku.feature.create.rememberCreateSheetState
 import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
@@ -176,6 +179,7 @@ private fun SakuDestination(
     openFundsIlliquid: Boolean = false,
     addAssetMode: AddAssetMode = AddAssetMode.Form,
     addAssetPayload: String? = null,
+    openCreateSheet: Boolean = false,
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
@@ -194,6 +198,8 @@ private fun SakuDestination(
     // The commitment the last toast asked to see. Home owns the sheet, so the shell hands it the row
     // and Home clears it once the sheet is open — the same hand-off as `fundsLane` above.
     var commitmentToOpen by remember { mutableStateOf<Commitment?>(null) }
+    // The chooser behind the dock's disc: what the one create action offers before a form exists.
+    val createSheet = rememberCreateSheetState(openCreateSheet)
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
@@ -227,7 +233,8 @@ private fun SakuDestination(
                 tab = route.tab,
                 onSelectTab = navigator::selectTab,
                 navigator = navigator,
-                onAdd = { navigator.navigateTo(SakuRoute.AddRecord) },
+                onAdd = { createSheet.show() },
+                createSheet = createSheet,
                 portfolio = portfolio,
                 commitments = commitments,
                 onCommitmentsChange = { commitments = it },
@@ -361,6 +368,7 @@ private fun TabbedDestination(
     onSelectTab: (SakuTab) -> Unit,
     navigator: SakuNavigator,
     onAdd: () -> Unit,
+    createSheet: CreateSheetState,
     onOpenBudgets: () -> Unit,
     portfolio: PortfolioSnapshot = samplePortfolio,
     commitments: CommitmentLedger = sampleCommitments,
@@ -446,6 +454,19 @@ private fun TabbedDestination(
                     .fillMaxWidth()
                     .padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
             )
+
+            // The chooser answers the disc. It closes itself on a pick, then the pick pushes the
+            // route, so the sheet is never left sitting over the form it opened.
+            if (createSheet.open) {
+                CreateSheet(
+                    onDismiss = createSheet::dismiss,
+                    onExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
+                    onBill = { navigator.navigateTo(SakuRoute.AddCommitment(CommitmentKind.Bill)) },
+                    onBooking = {
+                        navigator.navigateTo(SakuRoute.AddCommitment(CommitmentKind.Booking))
+                    },
+                )
+            }
         }
     }
 }
@@ -470,6 +491,7 @@ fun SakuPreviewApp(
     openFundsIlliquid: Boolean = false,
     addAssetMode: AddAssetMode = AddAssetMode.Form,
     addAssetPayload: String? = null,
+    openCreateSheet: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -493,6 +515,7 @@ fun SakuPreviewApp(
                         openFundsIlliquid = openFundsIlliquid,
                         addAssetMode = addAssetMode,
                         addAssetPayload = addAssetPayload,
+                        openCreateSheet = openCreateSheet,
                     )
                     SakuToastHost(
                         state = toastState,
