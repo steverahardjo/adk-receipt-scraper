@@ -44,8 +44,6 @@ import sjrah.saku.designsystem.components.SakuButtonVariant
 import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuSectionHeader
-import sjrah.saku.designsystem.components.SakuStratifiedBar
-import sjrah.saku.designsystem.components.SakuStratum
 import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.SakuTopBarActions
 import sjrah.saku.designsystem.components.SakuVaultRow
@@ -117,19 +115,6 @@ fun FundsScreen(
     val sources = remember(portfolio) { portfolio.liquidSources() }
     val laneOptions = remember(portfolio) {
         Liquidity.entries.map { it.option(portfolio) }
-    }
-    val strata = remember(portfolio, colors, semantic) {
-        Liquidity.entries.map { liquidity ->
-            SakuStratum(
-                label = liquidity.label,
-                amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
-                fraction = portfolio.share(liquidity),
-                color = when (liquidity) {
-                    Liquidity.Liquid -> colors.primaryContainer
-                    Liquidity.Illiquid -> semantic.positive
-                },
-            )
-        }
     }
     var lane by remember { mutableStateOf(initialLane) }
     // The kind another screen pointed at; it leads the lane until the lane is switched by hand.
@@ -218,11 +203,9 @@ fun FundsScreen(
                         },
                         label = "Holdings lane",
                     )
-                    SakuStratifiedBar(
-                        strata = strata,
-                        onSelectStratum = { index ->
-                            selectLane(Liquidity.entries[index])
-                        },
+                    LiquidityStrata(
+                        portfolio = portfolio,
+                        onSelectStratum = { selectLane(it) },
                     )
                 }
 

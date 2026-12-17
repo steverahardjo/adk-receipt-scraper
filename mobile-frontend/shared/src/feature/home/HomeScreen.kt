@@ -56,8 +56,6 @@ import sjrah.saku.designsystem.components.SakuProfileButton
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuProgressBar
 import sjrah.saku.designsystem.components.SakuStatTile
-import sjrah.saku.designsystem.components.SakuStratifiedBar
-import sjrah.saku.designsystem.components.SakuStratum
 import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.SakuTopBarActions
 import sjrah.saku.designsystem.components.rememberSakuChrome
@@ -81,6 +79,7 @@ import sjrah.saku.feature.expenses.CommitmentDetailHost
 import sjrah.saku.feature.expenses.CommitmentRow
 import sjrah.saku.feature.expenses.rememberCommitmentDetailState
 import sjrah.saku.feature.funds.FundsFilter
+import sjrah.saku.feature.funds.LiquidityStrata
 import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.sampleLedger
 import sjrah.saku.domain.sampleMonth
@@ -166,19 +165,6 @@ fun HomeScreen(
     val schedule = remember(commitments) {
         commitments.settledAndExpanded(sampleLedger, today = sampleToday)
     }
-    val strata = remember(portfolio, colors, semantic) {
-        Liquidity.entries.map { liquidity ->
-            SakuStratum(
-                label = liquidity.label,
-                amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
-                fraction = portfolio.share(liquidity),
-                color = when (liquidity) {
-                    Liquidity.Liquid -> colors.primaryContainer
-                    Liquidity.Illiquid -> semantic.positive
-                },
-            )
-        }
-    }
     val currentHeroPage by rememberUpdatedState(heroPage)
 
     Box(
@@ -247,11 +233,9 @@ fun HomeScreen(
 
                     // The hero figure is a sum; this says what it is made of, and each band is a way
                     // into the lane that holds it.
-                    SakuStratifiedBar(
-                        strata = strata,
-                        onSelectStratum = { index ->
-                            onOpenFunds(FundsFilter(Liquidity.entries[index]))
-                        },
+                    LiquidityStrata(
+                        portfolio = portfolio,
+                        onSelectStratum = { liquidity -> onOpenFunds(FundsFilter(liquidity)) },
                     )
 
                     Box(
