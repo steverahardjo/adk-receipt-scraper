@@ -33,9 +33,6 @@ import sjrah.saku.designsystem.components.SakuProofRow
 import sjrah.saku.designsystem.components.SakuProofViewer
 import sjrah.saku.designsystem.components.SakuSheet
 import sjrah.saku.designsystem.components.SakuTitle
-import sjrah.saku.designsystem.components.SakuToastData
-import sjrah.saku.designsystem.components.SakuToastDuration
-import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.domain.CalendarDay
@@ -269,14 +266,7 @@ fun CommitmentDetailHost(
         },
         onAddProof = {
             // Same seam the receipt sheet names: the picker is a platform pass, not a missing button.
-            toast?.show(
-                SakuToastData(
-                    title = "Not wired yet",
-                    message = "Attaching a confirmation needs the document picker.",
-                    tone = SakuToastTone.Neutral,
-                    duration = SakuToastDuration.Long,
-                ),
-            )
+            toast?.show(pendingDocumentPickerToast("a confirmation"))
         },
     )
 }

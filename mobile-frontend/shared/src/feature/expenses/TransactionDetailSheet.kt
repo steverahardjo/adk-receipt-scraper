@@ -42,9 +42,6 @@ import sjrah.saku.designsystem.components.SakuRuleHeader
 import sjrah.saku.designsystem.components.SakuSheet
 import sjrah.saku.designsystem.components.SakuTag
 import sjrah.saku.designsystem.components.SakuTitle
-import sjrah.saku.designsystem.components.SakuToastData
-import sjrah.saku.designsystem.components.SakuToastDuration
-import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.domain.Proof
 import sjrah.saku.domain.ProofKind
@@ -369,14 +366,7 @@ fun TransactionDetailHost(
         onDismiss = state::close,
         onAddProof = {
             // The picker is a platform seam like the CSV export's: say so instead of pretending.
-            toast?.show(
-                SakuToastData(
-                    title = "Not wired yet",
-                    message = "Attaching a proof needs the document picker.",
-                    tone = SakuToastTone.Neutral,
-                    duration = SakuToastDuration.Long,
-                ),
-            )
+            toast?.show(pendingDocumentPickerToast("a proof"))
         },
         initialProofIndex = initialProofIndex,
     )
