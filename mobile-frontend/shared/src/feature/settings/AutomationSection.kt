@@ -80,7 +80,20 @@ internal fun AutomationSection(
         }
 
         SettingsBlock(title = copy.mobileDaemon) {
-            NotificationDaemonCard(preferences, onOpenDaemonApps)
+            val status = daemonStatus(
+                preferences.notificationDaemon,
+                preferences.notificationAccessGranted,
+                preferences.watchedApps,
+            )
+            SakuListCard {
+                SakuListRow(
+                    title = copy.mobileDaemon,
+                    subtitle = daemonStatusLabel(status, preferences.watchedApps),
+                    icon = SakuIcons.FilterList,
+                    trailing = { ChevronTrailing() },
+                    onClick = onOpenDaemonApps,
+                )
+            }
         }
 
         SettingsBlock(title = copy.sakuAi) {
@@ -109,94 +122,6 @@ internal fun AutomationSection(
                     icon = SakuIcons.CurrencyExchange,
                     trailing = { ChevronTrailing() },
                     onClick = onOpenRates,
-                )
-            }
-        }
-    }
-}
-
-/**
- * The mobile daemon: reads the payment notifications the banking apps post, so a spend is filed the
- * moment it lands instead of waiting for a statement.
- *
- * The card only carries the switch and the current state. Choosing which apps may be read is a
- * decision worth its own page, so switching the daemon on (or tapping the row afterwards) opens
- * [DaemonAppsScreen] — that is the one moment the user has to answer "which apps".
- */
-@Composable
-private fun NotificationDaemonCard(
-    preferences: SakuPreferences,
-    onOpenDaemonApps: () -> Unit,
-) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    val copy = SakuStrings.current.settings
-    val daemonOn = preferences.notificationDaemon
-    val access = preferences.notificationAccessGranted
-    val watched = preferences.watchedApps
-
-    SakuCard(variant = SakuCardVariant.Elevated) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            DaemonStatusRow(
-                status = daemonStatus(daemonOn, access, watched),
-                watched = watched,
-            )
-
-            SakuText(
-                text = copy.daemonBlurb,
-                style = SakuTheme.type.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-
-            InlineSwitch(
-                title = copy.readBankingNotifications,
-                subtitle = copy.readBankingNotificationsSubtitle,
-                checked = daemonOn,
-                onCheckedChange = { enabled ->
-                    preferences.notificationDaemon = enabled
-                    // Switching it on is the consent moment: choose the apps straight away.
-                    if (enabled) onOpenDaemonApps()
-                },
-            )
-
-            if (daemonOn) {
-                SakuListRow(
-                    title = copy.daemonAppsTitle,
-                    subtitle = if (access) {
-                        copy.daemonAppsSubtitleOn
-                    } else {
-                        copy.daemonAppsSubtitleOff
-                    },
-                    icon = SakuIcons.FilterList,
-                    onClick = onOpenDaemonApps,
-                    trailing = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            SakuMono(
-                                text = copy.watchSummary(
-                                    sampleWatchedApps.count { it.id in watched },
-                                    sampleWatchedApps.size,
-                                ),
-                                level = MonoLevel.Small,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                            Icon(
-                                imageVector = SakuIcons.ChevronRight,
-                                contentDescription = null,
-                                tint = colors.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    },
-                )
-            } else {
-                SakuText(
-                    text = copy.daemonOffBlurb,
-                    style = SakuTheme.type.bodySmall,
-                    color = colors.onSurfaceVariant,
                 )
             }
         }

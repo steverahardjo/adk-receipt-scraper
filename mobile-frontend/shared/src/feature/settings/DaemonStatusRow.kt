@@ -27,13 +27,7 @@ internal fun DaemonStatusRow(status: DaemonStatus, watched: Set<String>) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val copy = SakuStrings.current.settings
-    val count = sampleWatchedApps.count { it.id in watched }
-    val label = when (status) {
-        DaemonStatus.Off -> copy.daemonOff
-        DaemonStatus.WaitingForAccess -> copy.daemonWaiting
-        DaemonStatus.NoApps -> copy.daemonNoApps
-        DaemonStatus.Listening -> copy.daemonListeningTemplate.fill(copy.watchSummary(count, sampleWatchedApps.size))
-    }
+    val label = daemonStatusLabel(status, watched)
     val tone = when (status) {
         DaemonStatus.Off -> colors.onSurfaceVariant
         DaemonStatus.WaitingForAccess -> semantic.warning
@@ -60,5 +54,18 @@ internal fun DaemonStatusRow(status: DaemonStatus, watched: Set<String>) {
             level = LabelLevel.Medium,
             color = tone,
         )
+    }
+}
+
+/** The daemon's status as one localized line, shared by the hub row and its apps page. */
+@Composable
+internal fun daemonStatusLabel(status: DaemonStatus, watched: Set<String>): String {
+    val copy = SakuStrings.current.settings
+    val count = sampleWatchedApps.count { it.id in watched }
+    return when (status) {
+        DaemonStatus.Off -> copy.daemonOff
+        DaemonStatus.WaitingForAccess -> copy.daemonWaiting
+        DaemonStatus.NoApps -> copy.daemonNoApps
+        DaemonStatus.Listening -> copy.daemonListeningTemplate.fill(copy.watchSummary(count, sampleWatchedApps.size))
     }
 }
