@@ -36,3 +36,9 @@ more than a PNG they did not ask for.
 
 Either way, never call a UI change verified on the strength of a build passing: a successful compile says nothing
 about what is on screen.
+
+## Command output
+
+Capture test/build output instead of dumping it. On success report only a one-line confirmation (e.g.
+`Tests: successful` or `Build: successful`). If something fails, print only the failing test name(s) or
+error lines with the minimal surrounding context — never the full log.
