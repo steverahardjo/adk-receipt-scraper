@@ -38,6 +38,7 @@ import sjrah.saku.designsystem.components.SakuProofContent
 import sjrah.saku.designsystem.components.SakuProofKind
 import sjrah.saku.designsystem.components.SakuProofRow
 import sjrah.saku.designsystem.components.SakuProofViewer
+import sjrah.saku.designsystem.components.SakuRuleHeader
 import sjrah.saku.designsystem.components.SakuSheet
 import sjrah.saku.designsystem.components.SakuTag
 import sjrah.saku.designsystem.components.SakuTitle
@@ -181,7 +182,7 @@ private fun DetailsSection(row: Transaction) {
     val spacing = SakuTheme.spacing
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SectionHeader(title = "Details", trailing = "READ ONLY")
+        SakuRuleHeader(title = "Details", trailing = "READ ONLY")
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -265,7 +266,7 @@ internal fun ProofsSection(
     val spacing = SakuTheme.spacing
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SectionHeader(
+        SakuRuleHeader(
             title = label,
             trailing = when (proofs.size) {
                 0 -> "NONE"
@@ -296,38 +297,6 @@ internal fun ProofsSection(
             leadingIcon = SakuIcons.AttachFile,
             containerColor = colors.surfaceContainerHigh,
             contentColor = colors.onSurface,
-        )
-    }
-}
-
-/** A section rule: uppercase mono title on the left, a mono count or caveat on the right. */
-@Composable
-private fun SectionHeader(title: String, trailing: String) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        SakuMono(
-            text = title.uppercase(),
-            level = MonoLevel.Caption,
-            color = colors.onSurface,
-            maxLines = 1,
-        )
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .height(1.dp)
-                .background(colors.outlineVariant),
-        )
-        SakuMono(
-            text = trailing,
-            level = MonoLevel.Caption,
-            color = colors.onSurfaceVariant,
-            maxLines = 1,
         )
     }
 }
