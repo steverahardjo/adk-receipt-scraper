@@ -46,6 +46,12 @@ import sjrah.saku.domain.ChartPoint
 /** Horizontal breathing room between the plot and the chart edges; the scrub mapping shares it. */
 private val PlotInset = 6.dp
 
+/** The vertical extent of a series, derived once from its data and range mode. */
+private class LineChartBounds(
+    val span: Float,
+    val rangeProvider: CartesianLayerRangeProvider,
+)
+
 /**
  * `line-chart` — a trend line over dashed horizontal gridlines.
  *
@@ -150,28 +156,28 @@ fun SakuLineChart(
                 data[value.toInt().coerceIn(data.indices)].label
             }
         }
-        val span = remember(data, tightRange) {
+        val bounds = remember(data, tightRange) {
             val minValue = data.minOf { it.value }
             val maxValue = data.maxOf { it.value }
             val spread = maxValue - minValue
             // A spend series runs from near zero, so a floor of a fifth of its peak keeps the line
             // from filling the plot with noise. A net-worth series never comes near zero, and that
             // same floor would flatten it into a straight line; tightRange drops the floor.
-            if (tightRange) {
+            val span = if (tightRange) {
                 spread.coerceAtLeast(maxValue * 0.01f).coerceAtLeast(1f)
             } else {
                 spread.coerceAtLeast(maxValue * 0.2f).coerceAtLeast(1f)
             }
-        }
-        val rangeProvider = remember(data) {
-            val minValue = data.minOf { it.value }
-            val maxValue = data.maxOf { it.value }
-            CartesianLayerRangeProvider.fixed(
-                minY = (minValue - span * 0.3f).toDouble(),
-                maxY = (maxValue + span * 0.3f).toDouble(),
+            LineChartBounds(
+                span = span,
+                rangeProvider = CartesianLayerRangeProvider.fixed(
+                    minY = (minValue - span * 0.3f).toDouble(),
+                    maxY = (maxValue + span * 0.3f).toDouble(),
+                ),
             )
         }
-        val gridStep = remember(span) { (span / 2f).toDouble() }
+        val rangeProvider = bounds.rangeProvider
+        val gridStep = remember(bounds.span) { (bounds.span / 2f).toDouble() }
         val chart = rememberCartesianChart(
             rememberLineCartesianLayer(
                 lineProvider = remember(line) { LineCartesianLayer.LineProvider.series(line) },
