@@ -44,3 +44,19 @@ fun watchSummary(apps: List<WatchedApp>, watched: Set<String>): String {
     val count = apps.count { it.id in watched }
     return "$count of ${apps.size} apps"
 }
+
+/** What the daemon's status dot and line say right now. */
+enum class DaemonStatus {
+    Off,
+    WaitingForAccess,
+    NoApps,
+    Listening,
+}
+
+/** The status read: consent first, then whether any app is actually allowed. */
+fun daemonStatus(enabled: Boolean, accessGranted: Boolean, watched: Set<String>): DaemonStatus = when {
+    !enabled -> DaemonStatus.Off
+    !accessGranted -> DaemonStatus.WaitingForAccess
+    watched.isEmpty() -> DaemonStatus.NoApps
+    else -> DaemonStatus.Listening
+}

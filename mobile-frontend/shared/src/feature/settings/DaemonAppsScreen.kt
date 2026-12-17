@@ -2,13 +2,11 @@ package sjrah.saku.feature.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -17,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.MonoLevel
@@ -39,6 +36,7 @@ import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.rememberSakuChromeState
 import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.SakuPreferences
+import sjrah.saku.domain.daemonStatus
 import sjrah.saku.domain.WatchedApp
 import sjrah.saku.domain.sampleWatchedApps
 import sjrah.saku.domain.watchSummary
@@ -57,7 +55,6 @@ fun DaemonAppsScreen(
     modifier: Modifier = Modifier,
 ) {
     val colors = SakuTheme.colors
-    val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val chrome = rememberSakuChromeState()
     val scrollState = rememberScrollState()
@@ -109,36 +106,10 @@ fun DaemonAppsScreen(
 
             SakuCard(variant = SakuCardVariant.Elevated) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(SakuShapes.pill)
-                                .background(
-                                    when {
-                                        !daemonOn -> colors.outlineVariant
-                                        !access -> semantic.warning
-                                        else -> semantic.success
-                                    },
-                                ),
-                        )
-                        SakuLabel(
-                            text = when {
-                                !daemonOn -> "Off"
-                                !access -> "Waiting for notification access"
-                                else -> "Listening to ${watchSummary(sampleWatchedApps, watched)}"
-                            },
-                            level = LabelLevel.Medium,
-                            color = when {
-                                !daemonOn -> colors.onSurfaceVariant
-                                !access -> semantic.warning
-                                else -> semantic.success
-                            },
-                        )
-                    }
+                    DaemonStatusRow(
+                        status = daemonStatus(daemonOn, access, watched),
+                        watched = watched,
+                    )
 
                     InlineSwitch(
                         title = "Mobile daemon",

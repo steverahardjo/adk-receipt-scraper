@@ -75,6 +75,14 @@ class NotificationDaemonTest {
     }
 
     @Test
+    fun `the daemon status names the first thing missing`() {
+        assertEquals(DaemonStatus.Off, daemonStatus(enabled = false, accessGranted = false, watched = emptySet()))
+        assertEquals(DaemonStatus.WaitingForAccess, daemonStatus(true, false, setOf("jago")))
+        assertEquals(DaemonStatus.NoApps, daemonStatus(true, true, emptySet()))
+        assertEquals(DaemonStatus.Listening, daemonStatus(true, true, setOf("jago")))
+    }
+
+    @Test
     fun `emptying the watch list is kept, not reset to the defaults`() {
         val preferences = SakuPreferences(watchedApps = emptySet())
         assertEquals(emptySet(), preferences.watchedApps)

@@ -72,6 +72,7 @@ import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.SakuUser
 import sjrah.saku.domain.SampleUser
+import sjrah.saku.domain.daemonStatus
 import sjrah.saku.domain.sampleWatchedApps
 import sjrah.saku.domain.watchSummary
 
@@ -557,44 +558,16 @@ private fun NotificationDaemonCard(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
-    val semantic = SakuTheme.semantic
     val daemonOn = preferences.notificationDaemon
     val access = preferences.notificationAccessGranted
     val watched = preferences.watchedApps
 
     SakuCard(variant = SakuCardVariant.Elevated) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(SakuShapes.pill)
-                        .background(
-                            when {
-                                !daemonOn -> colors.outlineVariant
-                                !access -> semantic.warning
-                                else -> semantic.success
-                            },
-                        ),
-                )
-                SakuLabel(
-                    text = when {
-                        !daemonOn -> "Off"
-                        !access -> "Waiting for notification access"
-                        watched.isEmpty() -> "No apps allowed"
-                        else -> "Listening to ${watchSummary(sampleWatchedApps, watched)}"
-                    },
-                    level = LabelLevel.Medium,
-                    color = when {
-                        !daemonOn -> colors.onSurfaceVariant
-                        !access -> semantic.warning
-                        else -> semantic.success
-                    },
-                )
-            }
+            DaemonStatusRow(
+                status = daemonStatus(daemonOn, access, watched),
+                watched = watched,
+            )
 
             SakuText(
                 text = "Android hands Saku the alerts your banking apps post, so a payment is " +
