@@ -38,6 +38,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.localization.SakuStrings
 import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.MonoLevel
@@ -172,7 +173,7 @@ fun SourceDetailCard(
             }
             SakuIconButton(
                 icon = SakuIcons.Close,
-                contentDescription = "Close pocket details",
+                contentDescription = SakuStrings.current.sources.closeDetails,
                 onClick = onDismiss,
                 containerColor = colors.surfaceContainer,
                 size = 36.dp,
@@ -185,7 +186,7 @@ fun SourceDetailCard(
             verticalArrangement = Arrangement.spacedBy(spacing.xs),
         ) {
             SakuLabel(
-                text = "Current balance",
+                text = SakuStrings.current.sources.currentBalance,
                 level = LabelLevel.Medium,
                 color = colors.onSurfaceVariant,
             )
@@ -270,7 +271,7 @@ fun SourceDetailCard(
                 verticalArrangement = Arrangement.spacedBy(spacing.sm),
             ) {
                 SakuLabel(
-                    text = "Recent activity",
+                    text = SakuStrings.current.sources.recentActivity,
                     level = LabelLevel.Medium,
                     color = colors.onSurfaceVariant,
                 )
@@ -330,13 +331,13 @@ fun SourceDetailCard(
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
             SakuButton(
-                text = "Open pocket",
+                text = SakuStrings.current.sources.openPocket,
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f),
             )
             if (onSetCap != null) {
                 SakuButton(
-                    text = "Set cap",
+                    text = SakuStrings.current.sources.setCap,
                     onClick = onSetCap,
                     variant = SakuButtonVariant.Tonal,
                 )

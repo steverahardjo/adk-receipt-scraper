@@ -9,6 +9,8 @@ import sjrah.saku.designsystem.components.SakuStratum
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.liquidity
 
 /**
  * The liquid/illiquid split of a portfolio as the one stratified rail both Home and Funds wear.
@@ -25,10 +27,11 @@ fun LiquidityStrata(
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
-    val strata = remember(portfolio, colors, semantic) {
+    val labels = SakuStrings.current.labels
+    val strata = remember(portfolio, colors, semantic, labels) {
         Liquidity.entries.map { liquidity ->
             SakuStratum(
-                label = liquidity.label,
+                label = labels.liquidity(liquidity),
                 amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
                 fraction = portfolio.share(liquidity),
                 color = when (liquidity) {

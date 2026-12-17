@@ -42,6 +42,19 @@ class NetWorthTest {
     }
 
     @Test
+    fun `the percent label states the move and its window`() {
+        assertEquals("+1.0% 7d", sampleNetWorth.changePercentLabel(NetWorthRange.Week))
+        val falling = NetWorthTrend(
+            week = listOf(
+                NetWorthPoint("Mon", "Mon 7 Dec", 500_000),
+                NetWorthPoint("Tue", "Tue 8 Dec", 403_600),
+            ),
+            sinceStart = emptyList(),
+        )
+        assertEquals("-19.3% 7d", falling.changePercentLabel(NetWorthRange.Week))
+    }
+
+    @Test
     fun `low and high bracket every reading in the range`() {
         assertEquals(4_244_000, sampleNetWorth.lowCents(NetWorthRange.Week))
         assertEquals(4_302_400, sampleNetWorth.highCents(NetWorthRange.Week))

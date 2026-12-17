@@ -72,8 +72,7 @@ import sjrah.saku.feature.expenses.rememberTransactionDetailState
 import sjrah.saku.domain.SampleUser
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.*
 
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
@@ -121,6 +120,7 @@ fun HomeScreen(
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val motion = SakuTheme.motion
+    val strings = SakuStrings.current
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState)
@@ -149,6 +149,8 @@ fun HomeScreen(
     val schedule = remember(commitments) {
         commitments.settledAndExpanded(sampleLedger, today = sampleToday)
     }
+    // The week's move drives both the badge and the stat tile; read it once so they cannot disagree.
+    val weekChange = sampleNetWorth.changeCents(NetWorthRange.Week)
     val currentHeroPage by rememberUpdatedState(heroPage)
 
     Box(
@@ -163,7 +165,7 @@ fun HomeScreen(
         // Floating header rides the shell's chrome state: it slides away as the page scrolls down
         // and comes back on the way up, rather than covering the pockets it is summarising.
         SakuTopBar(
-            title = stringResource(Res.string.title_home),
+            title = SakuStrings.current.home.title,
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
@@ -189,13 +191,16 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(spacing.xs),
                     ) {
                         SakuLabel(
-                            text = "Total net worth",
+                            text = strings.home.totalNetWorth,
                             level = LabelLevel.Medium,
                             color = colors.onSurfaceVariant,
                         )
-                        SakuDisplay(text = "$42,850.00")
+                        SakuDisplay(text = formatUsd(portfolio.netWorthCents))
                     }
-                    SakuDeltaBadge(text = "+3.4% 30d")
+                    SakuDeltaBadge(
+                        text = strings.labels.netWorthPercentLabel(sampleNetWorth, NetWorthRange.Week),
+                        positive = weekChange >= 0,
+                    )
                     // The face belongs with the person, not with the system: settings stays one tap
                     // from the top of the app without sitting in a bar every tab shares.
                     SakuProfileButton(
@@ -257,6 +262,7 @@ fun HomeScreen(
                             when (page) {
                                 HeroPage.Stats -> HeroStats(
                                     portfolio = portfolio,
+                                    weekChange = weekChange,
                                     onOpenFunds = onOpenFunds,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -284,13 +290,13 @@ fun HomeScreen(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                     SakuButton(
-                        text = stringResource(Res.string.log_expense),
+                        text = SakuStrings.current.home.logExpense,
                         onClick = onLogExpense,
                         icon = SakuIcons.Add,
                         modifier = Modifier.weight(1f),
                     )
                     SakuButton(
-                        text = stringResource(Res.string.ask_saku_ai),
+                        text = SakuStrings.current.home.askSakuAi,
                         onClick = onAskSakuAi,
                         variant = SakuButtonVariant.Tonal,
                         icon = SakuBrandIcons.Gemini,
@@ -342,9 +348,9 @@ fun HomeScreen(
                 )
 
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                    SakuSectionHeader(title = "Recent expenses") {
+                    SakuSectionHeader(title = strings.home.recentExpenses) {
                         SakuLabel(
-                            text = "Budgets",
+                            text = strings.home.budgets,
                             level = LabelLevel.Medium,
                             color = colors.primary,
                             modifier = Modifier
@@ -353,7 +359,7 @@ fun HomeScreen(
                                 .padding(horizontal = spacing.sm, vertical = spacing.xs),
                         )
                         SakuLabel(
-                            text = "See all",
+                            text = strings.home.seeAll,
                             level = LabelLevel.Medium,
                             color = colors.primary,
                             modifier = Modifier
@@ -397,35 +403,40 @@ private const val RecentCount = 3
 @Composable
 private fun HeroStats(
     portfolio: PortfolioSnapshot,
+    weekChange: Int,
     onOpenFunds: (FundsFilter) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = SakuTheme.spacing
     val semantic = SakuTheme.semantic
-    val weekChange = sampleNetWorth.changeCents(NetWorthRange.Week)
+    val strings = SakuStrings.current
+    val labels = strings.labels
+    val home = strings.home
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         // Three tiers, one row: liquid, illiquid, and what the week did. The goals tile moved to the
         // sheet's own Goals widget, which has room to draw each goal's rail rather than one figure.
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
             SakuStatTile(
-                label = "Liquid",
+                label = labels.liquidity(Liquidity.Liquid),
                 value = formatUsd(portfolio.liquidCents, compact = true),
-                caption = "${portfolio.count(Liquidity.Liquid)} accounts",
+                caption = (if (portfolio.count(Liquidity.Liquid) == 1) home.accountCountOne else home.accountCountMany)
+                    .fill(portfolio.count(Liquidity.Liquid)),
                 modifier = Modifier.weight(1f),
                 onClick = { onOpenFunds(FundsFilter(Liquidity.Liquid)) },
             )
             SakuStatTile(
-                label = "Illiquid",
+                label = labels.liquidity(Liquidity.Illiquid),
                 value = formatUsd(portfolio.illiquidCents, compact = true),
-                caption = "${portfolio.count(Liquidity.Illiquid)} holdings",
+                caption = (if (portfolio.count(Liquidity.Illiquid) == 1) home.holdingCountOne else home.holdingCountMany)
+                    .fill(portfolio.count(Liquidity.Illiquid)),
                 modifier = Modifier.weight(1f),
                 onClick = { onOpenFunds(FundsFilter(Liquidity.Illiquid)) },
             )
             SakuStatTile(
-                label = "7d change",
+                label = home.sevenDayChange,
                 value = sampleNetWorth.changeLabel(NetWorthRange.Week),
-                caption = "this week",
+                caption = home.thisWeek,
                 valueColor = if (weekChange >= 0) semantic.positive else semantic.negative,
                 modifier = Modifier.weight(1f),
             )

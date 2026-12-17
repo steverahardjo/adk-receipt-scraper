@@ -1,5 +1,8 @@
 package sjrah.saku.domain
 
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
 /**
  * One reading in the net-worth history.
  *
@@ -62,6 +65,17 @@ data class NetWorthTrend(
     fun changeLabel(range: NetWorthRange): String {
         val change = changeCents(range)
         return if (change > 0) "+${formatUsd(change)}" else formatUsd(change)
+    }
+
+    /** `+1.0% 7d` / `-19.3% 7d` — the range's move as a percentage, with its window spelled out. */
+    fun changePercentLabel(range: NetWorthRange): String {
+        val tenths = (changePercent(range) * 10).roundToInt()
+        val sign = if (tenths >= 0) "+" else ""
+        val window = when (range) {
+            NetWorthRange.Week -> "7d"
+            NetWorthRange.SinceStart -> "since start"
+        }
+        return "$sign${tenths / 10}.${abs(tenths % 10)}% $window"
     }
 }
 

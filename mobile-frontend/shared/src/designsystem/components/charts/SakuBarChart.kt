@@ -31,6 +31,8 @@ import com.patrykandpatrick.vico.compose.common.component.rememberLineComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.domain.ChartPoint
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
 
 /**
  * `bar-chart` — a compact column chart for daily spend velocity and other short series.
@@ -71,7 +73,7 @@ fun SakuBarChart(
     val motion = SakuTheme.motion
     val quietColor = if (barColor == Color.Unspecified) colors.surfaceContainerHighest else barColor
     val accentColor = if (highlightColor == Color.Unspecified) colors.primaryContainer else highlightColor
-    val description = contentDescription ?: "Bar chart: ${data.spokenSummary()}"
+    val description = contentDescription ?: SakuStrings.current.components.barChartPrefix.fill(data.spokenSummary())
     val modelProducer = remember { CartesianChartModelProducer() }
     val values = remember(data) { data.map { it.value } }
 

@@ -49,6 +49,9 @@ import androidx.compose.ui.unit.sp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
+import sjrah.saku.localization.weekdayInitials
 
 /** How much a day spent, as one of four buckets. Nothing draws an unbucketed figure in a cell. */
 enum class SakuCalendarIntensity {
@@ -120,6 +123,8 @@ fun SakuCalendar(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current.components
+    val weekdayInitials = SakuStrings.current.labels.weekdayInitials
     val rows = ((leadingBlanks + daysInMonth) + 6) / 7
     var gridSize by remember { mutableStateOf(IntSize.Zero) }
     // The day the current drag started on; the span grows from here as the finger moves.
@@ -147,7 +152,7 @@ fun SakuCalendar(
         ) {
             SakuIconButton(
                 icon = SakuIcons.ChevronLeft,
-                contentDescription = "Previous month",
+                contentDescription = strings.previousMonth,
                 onClick = onPreviousMonth,
                 containerColor = Color.Transparent,
                 size = 32.dp,
@@ -156,7 +161,7 @@ fun SakuCalendar(
             SakuLabel(text = monthLabel, level = LabelLevel.Large)
             SakuIconButton(
                 icon = SakuIcons.ChevronRight,
-                contentDescription = "Next month",
+                contentDescription = strings.nextMonth,
                 onClick = onNextMonth,
                 containerColor = Color.Transparent,
                 size = 32.dp,
@@ -165,7 +170,7 @@ fun SakuCalendar(
         }
 
         Row(modifier = Modifier.fillMaxWidth()) {
-            WeekdayInitials.forEach { initial ->
+            weekdayInitials.forEach { initial ->
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                     SakuMono(
                         text = initial,
@@ -249,6 +254,7 @@ private fun DayCell(
     val semantic = SakuTheme.semantic
     val motion = SakuTheme.motion
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current.components
     val interaction = remember { MutableInteractionSource() }
 
     // Neutral → accent → filled: a low day is a quiet tile, not a faint wash of the accent, because
@@ -290,9 +296,15 @@ private fun DayCell(
             )
             .semantics {
                 contentDescription = buildString {
-                    append(if (isToday) "Day $day, today" else "Day $day")
-                    if (marker == SakuCalendarMarker.Overdue) append(", overdue")
-                    else if (marker == SakuCalendarMarker.Scheduled) append(", scheduled")
+                    append(
+                        if (isToday) {
+                            strings.dayTodayDescriptionTemplate.fill(day)
+                        } else {
+                            strings.dayDescriptionTemplate.fill(day)
+                        },
+                    )
+                    if (marker == SakuCalendarMarker.Overdue) append(strings.dayOverdueSuffix)
+                    else if (marker == SakuCalendarMarker.Scheduled) append(strings.dayScheduledSuffix)
                 }
             },
         contentAlignment = Alignment.Center,
@@ -321,8 +333,6 @@ private fun DayCell(
         }
     }
 }
-
-private val WeekdayInitials = listOf("M", "T", "W", "T", "F", "S", "S")
 
 /**
  * One thing on a schedule: when, what, how much, and how it stands.
@@ -428,7 +438,16 @@ fun SakuCommitmentRow(
                     color = if (settled) colors.onSurfaceVariant else colors.onSurface,
                     maxLines = 1,
                 )
-                SakuDuePill(tone = tone)
+                val labels = SakuStrings.current.labels
+                SakuDuePill(
+                    tone = tone,
+                    text = when (tone) {
+                        SakuDueTone.Due -> labels.stateDue
+                        SakuDueTone.Overdue -> labels.stateOverdue
+                        SakuDueTone.Paid -> labels.statePaid
+                        SakuDueTone.Cancelled -> labels.stateCancelled
+                    },
+                )
             }
         }
     }

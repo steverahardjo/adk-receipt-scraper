@@ -39,7 +39,8 @@ import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.daemonStatus
 import sjrah.saku.domain.WatchedApp
 import sjrah.saku.domain.sampleWatchedApps
-import sjrah.saku.domain.watchSummary
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.watchSummary
 
 /**
  * The mobile daemon's consent list, on a page of its own.
@@ -56,6 +57,8 @@ fun DaemonAppsScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.settings
     val chrome = rememberSakuChromeState()
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState, chrome)
@@ -69,8 +72,8 @@ fun DaemonAppsScreen(
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = "Saku",
-            subtitle = "Mobile daemon",
+            title = strings.app.name,
+            subtitle = copy.mobileDaemon,
             onBack = onBack,
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
@@ -88,16 +91,15 @@ fun DaemonAppsScreen(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 SakuLabel(
-                    text = "Reads payment alerts",
+                    text = copy.readsPaymentAlerts,
                     level = LabelLevel.Medium,
                     color = colors.onSurfaceVariant,
                 )
                 SakuText(
                     text = if (watched.isEmpty()) {
-                        "No apps allowed yet. Saku reads nothing until you switch one on."
+                        copy.daemonNoAppsBlurb
                     } else {
-                        "Saku reads the notifications these apps post, and only the ones that " +
-                            "look like a payment. The text is parsed here on this device."
+                        copy.daemonReadsBlurb
                     },
                     style = SakuTheme.type.bodyMedium,
                     color = colors.onSurfaceVariant,
@@ -112,8 +114,8 @@ fun DaemonAppsScreen(
                     )
 
                     InlineSwitch(
-                        title = "Mobile daemon",
-                        subtitle = "Read payment notifications from the apps you allow",
+                        title = copy.mobileDaemon,
+                        subtitle = copy.mobileDaemonSubtitle,
                         checked = daemonOn,
                         onCheckedChange = { preferences.notificationDaemon = it },
                     )
@@ -123,16 +125,14 @@ fun DaemonAppsScreen(
             if (!access) {
                 SakuCard(variant = SakuCardVariant.Action) {
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                        SakuLabel(text = "Allow notification access", level = LabelLevel.Large)
+                        SakuLabel(text = copy.allowNotificationAccess, level = LabelLevel.Large)
                         SakuText(
-                            text = "Android has to hand Saku the alerts before any app on this " +
-                                "list can be read. Saku asks for access once; the switch lives in " +
-                                "system settings afterwards.",
+                            text = copy.allowAccessBlurb,
                             style = SakuTheme.type.bodySmall,
                             color = colors.onSurfaceVariant,
                         )
                         SakuButton(
-                            text = "Allow access",
+                            text = copy.allowAccess,
                             onClick = { preferences.notificationAccessGranted = true },
                             variant = SakuButtonVariant.Tonal,
                             icon = SakuIcons.Lock,
@@ -143,9 +143,12 @@ fun DaemonAppsScreen(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                SakuSectionHeader(title = "Apps") {
+                SakuSectionHeader(title = copy.apps) {
                     SakuMono(
-                        text = watchSummary(sampleWatchedApps, watched),
+                        text = copy.watchSummary(
+                            sampleWatchedApps.count { it.id in watched },
+                            sampleWatchedApps.size,
+                        ),
                         level = MonoLevel.Small,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
@@ -166,13 +169,12 @@ fun DaemonAppsScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                 SakuText(
-                    text = "An app switched off here is never read again, and revoking notification " +
-                        "access in system settings stops all of them at once.",
+                    text = copy.daemonFooter,
                     style = SakuTheme.type.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
                 SakuButton(
-                    text = "Done",
+                    text = copy.done,
                     onClick = onBack,
                     variant = SakuButtonVariant.Tonal,
                     icon = SakuIcons.Check,

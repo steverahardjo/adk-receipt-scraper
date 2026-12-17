@@ -60,13 +60,17 @@ import sjrah.saku.domain.expenseStats
 import sjrah.saku.domain.sampleCommitments
 import sjrah.saku.domain.sampleLedger
 import sjrah.saku.domain.sampleToday
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.*
 
 /** The two halves of the same month: what was recorded, and what is still coming. */
-enum class ExpensesSegment(val label: String) {
-    Ledger("Ledger"),
-    Scheduled("Scheduled"),
+enum class ExpensesSegment {
+    Ledger,
+    Scheduled,
+}
+
+private fun ExpensesSegment.label(strings: ExpensesStrings): String = when (this) {
+    ExpensesSegment.Ledger -> strings.segmentLedger
+    ExpensesSegment.Scheduled -> strings.segmentScheduled
 }
 
 /**
@@ -117,6 +121,9 @@ fun ExpensesScreen(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val labels = strings.labels
+    val copy = strings.expenses
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState)
@@ -216,10 +223,10 @@ fun ExpensesScreen(
         }
     }
     val palette = SakuTheme.chartPalette
-    val categorySlices = remember(stats, palette) {
+    val categorySlices = remember(stats, palette, labels) {
         stats.categories.mapIndexed { index, category ->
             SakuChartSlice(
-                label = category.pocket,
+                label = labels.pocket(category.pocket),
                 value = category.share * 100f,
                 color = palette[index % palette.size],
             )
@@ -239,7 +246,7 @@ fun ExpensesScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
-            title = stringResource(Res.string.title_expenses),
+            title = SakuStrings.current.expenses.title,
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
@@ -258,7 +265,7 @@ fun ExpensesScreen(
                 SakuTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = "Search merchant, pocket, or note...",
+                    placeholder = copy.searchPlaceholder,
                     leadingIcon = SakuIcons.Search,
                     minHeight = 48.dp,
                 )
@@ -268,7 +275,7 @@ fun ExpensesScreen(
                 ) {
                     TxFilter.entries.forEach { option ->
                         SakuChip(
-                            text = option.label,
+                            text = option.label(copy),
                             variant = SakuChipVariant.Filter,
                             selected = filter == option,
                             onClick = { filter = option },
@@ -280,7 +287,7 @@ fun ExpensesScreen(
             SakuCard(variant = SakuCardVariant.Action) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                     SakuCalendar(
-                        monthLabel = month.label,
+                        monthLabel = labels.monthLabel(month),
                         daysInMonth = month.daysInMonth,
                         leadingBlanks = month.leadingBlanks,
                         selected = selectedDays,
@@ -319,14 +326,18 @@ fun ExpensesScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SakuMono(
-                            text = "${selection.label} · ${formatUsd(outflow)} · $rowCount tx",
+                            text = copy.periodSummaryTemplate.fill(
+                                labels.periodLabel(selection),
+                                formatUsd(outflow),
+                                rowCount,
+                            ),
                             level = MonoLevel.Small,
                             color = colors.onSurfaceVariant,
                             modifier = Modifier.weight(1f),
                             maxLines = 1,
                         )
                         SakuChip(
-                            text = "Today",
+                            text = copy.today,
                             onClick = {
                                 month = CalendarMonth.of(sampleToday)
                                 selection = PeriodSelection.Day(sampleToday)
@@ -336,7 +347,7 @@ fun ExpensesScreen(
                         )
                         if (segment == ExpensesSegment.Ledger) {
                             SakuChip(
-                                text = "Stats",
+                                text = copy.stats,
                                 onClick = { statsOpen = true },
                                 leadingIcon = SakuIcons.ShowChart,
                                 containerColor = colors.primaryContainer,
@@ -346,7 +357,7 @@ fun ExpensesScreen(
                     }
 
                     SakuSegmentedControl(
-                        segments = ExpensesSegment.entries.map { SakuSegment(label = it.label) },
+                        segments = ExpensesSegment.entries.map { SakuSegment(label = it.label(copy)) },
                         selectedIndex = segment.ordinal,
                         onSelect = { index -> segment = ExpensesSegment.entries[index] },
                     )
@@ -356,13 +367,13 @@ fun ExpensesScreen(
             if (segment == ExpensesSegment.Ledger) {
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                     CashflowCard(
-                        label = "${selection.label} inflow",
+                        label = copy.inflowTemplate.fill(labels.periodLabel(selection)),
                         amount = "+${formatUsd(income)}",
                         amountColor = semantic.positive,
                         modifier = Modifier.weight(1f),
                     )
                     CashflowCard(
-                        label = "${selection.label} outflow",
+                        label = copy.outflowTemplate.fill(labels.periodLabel(selection)),
                         amount = "-${formatUsd(outflow)}",
                         amountColor = colors.onSurface,
                         modifier = Modifier.weight(1f),
@@ -373,7 +384,7 @@ fun ExpensesScreen(
                 // here instead of the "nothing was recorded" card the day would otherwise get.
                 if (selectedCommitments.isNotEmpty()) {
                     SelectedSchedule(
-                        label = selection.label,
+                        label = labels.periodLabel(selection),
                         commitments = selectedCommitments,
                         today = sampleToday,
                         onOpen = commitmentDetail::open,
@@ -383,16 +394,16 @@ fun ExpensesScreen(
                 if (days.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                         SakuChip(
-                            text = "Download CSV · $rowCount rows",
+                            text = copy.downloadCsvTemplate.fill(rowCount),
                             onClick = {
                                 // What is on screen, not the whole month: a filtered export is the
                                 // one people regret.
                                 val name = csvFileName(selection)
                                 val visible = days.flatMap { it.transactions }
                                 exportMessage = if (saveExport(name, transactionsToCsv(visible))) {
-                                    "Saved $name"
+                                    copy.exportSavedTemplate.fill(name)
                                 } else {
-                                    "Could not save the file on this device"
+                                    copy.exportFailed
                                 }
                             },
                             leadingIcon = SakuIcons.Description,
@@ -413,12 +424,16 @@ fun ExpensesScreen(
                 if (days.isEmpty() && selectedCommitments.isEmpty()) {
                     SakuCard(variant = SakuCardVariant.Action) {
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                            SakuTitle(text = "Nothing matches yet", level = TitleLevel.Small)
+                            SakuTitle(text = copy.nothingMatchesTitle, level = TitleLevel.Small)
                             SakuBody(
                                 text = when {
-                                    query.isNotBlank() -> "No transactions match \"$query\"."
-                                    filter != TxFilter.All -> "No ${filter.label.lowercase()} in ${selection.label}."
-                                    else -> "Nothing was recorded in ${selection.label}."
+                                    query.isNotBlank() -> copy.noQueryMatchesTemplate.fill(query)
+                                    filter != TxFilter.All ->
+                                        copy.noFilterMatchesTemplate.fill(
+                                            filter.label(copy).lowercase(),
+                                            labels.periodLabel(selection),
+                                        )
+                                    else -> copy.nothingRecordedTemplate.fill(labels.periodLabel(selection))
                                 },
                                 level = BodyLevel.Medium,
                                 color = colors.onSurfaceVariant,

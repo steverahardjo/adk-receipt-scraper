@@ -58,6 +58,7 @@ import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatMask
 import sjrah.saku.domain.parseUsdToCents
 import sjrah.saku.domain.sanitizeUsdInput
+import sjrah.saku.localization.*
 import sjrah.saku.nfc.NFC_SCAN_WINDOW_MILLIS
 import sjrah.saku.nfc.NfcScan
 import sjrah.saku.nfc.NfcScanner
@@ -94,9 +95,16 @@ fun AddAssetScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.funds
+    val labels = strings.labels
     val toast = LocalSakuToast.current
     val scanner = rememberNfcScanner()
     val kinds = AssetKind.entries.filter { it.liquidity == liquidity }
+    val modes = listOf(
+        SakuSegment(label = copy.typeIt, icon = SakuIcons.Edit),
+        SakuSegment(label = copy.tapTag, icon = SakuIcons.Nfc),
+    )
 
     var mode by remember { mutableStateOf(initialMode) }
     // A capture can arrive holding a tag rather than waiting for one; the state starts there so the
@@ -142,7 +150,7 @@ fun AddAssetScreen(
                 institution = institution.trim(),
                 mask = formatMask(mask),
                 amountCents = signed,
-                deltaLabel = if (signed < 0) "Owed" else "",
+                deltaLabel = if (signed < 0) copy.owed else "",
                 deltaPositive = signed >= 0,
             ),
         )
@@ -154,14 +162,14 @@ fun AddAssetScreen(
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = "Add holding",
-            subtitle = "${liquidity.label} · ${kinds.size} kinds",
+            title = copy.addHolding,
+            subtitle = copy.subtitleTemplate.fill(labels.liquidity(liquidity), kinds.size),
             onBack = onBack,
             modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
             actions = {
                 SakuHeaderAction(
                     icon = SakuIcons.Nfc,
-                    contentDescription = "Read a holding tag",
+                    contentDescription = copy.readTag,
                     onClick = { mode = AddAssetMode.Tag },
                     highlighted = mode == AddAssetMode.Tag,
                 )
@@ -177,7 +185,7 @@ fun AddAssetScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.section),
         ) {
             SakuSegmentedControl(
-                segments = AddAssetModes,
+                segments = modes,
                 selectedIndex = mode.ordinal,
                 onSelect = { mode = AddAssetMode.entries[it] },
             )
@@ -188,30 +196,30 @@ fun AddAssetScreen(
                         SakuChipPicker(
                             options = kinds,
                             selected = kind,
-                            optionLabel = { it.label },
+                            optionLabel = { labels.assetKind(it) },
                             onSelect = { picked ->
                                 kind = picked
                                 owed = picked == AssetKind.Credit
                             },
-                            heading = "Kind",
+                            heading = copy.kind,
                         )
                         SakuTextField(
                             value = name,
                             onValueChange = { name = it },
-                            label = "Name",
+                            label = copy.nameLabel,
                             placeholder = kind.namePlaceholder(),
                         )
                         SakuTextField(
                             value = institution,
                             onValueChange = { institution = it },
-                            label = "Institution or detail",
+                            label = copy.institutionDetail,
                             placeholder = kind.institutionPlaceholder(),
                         )
                         if (kind.hasAccountNumber) {
                             SakuTextField(
                                 value = mask,
                                 onValueChange = { mask = it.filter(Char::isDigit).take(4) },
-                                label = "Last four digits",
+                                label = copy.lastFour,
                                 placeholder = "4821",
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             )
@@ -219,7 +227,7 @@ fun AddAssetScreen(
                         SakuTextField(
                             value = amount,
                             onValueChange = { amount = sanitizeUsdInput(it) },
-                            label = if (kind == AssetKind.Credit) "Statement balance" else "Current value",
+                            label = if (kind == AssetKind.Credit) copy.statementBalance else copy.currentValue,
                             placeholder = "0.00",
                             prefix = "$",
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -232,12 +240,12 @@ fun AddAssetScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     SakuLabel(
-                                        text = "I owe this amount",
+                                        text = copy.iOwe,
                                         level = LabelLevel.Medium,
                                         color = colors.onSurface,
                                     )
                                     SakuMono(
-                                        text = "Held as a negative figure, so liquid stays net of debt",
+                                        text = copy.iOweHelp,
                                         level = MonoLevel.Small,
                                         color = colors.onSurfaceVariant,
                                         maxLines = 2,
@@ -247,7 +255,7 @@ fun AddAssetScreen(
                             }
                         }
                         SakuButton(
-                            text = "Add to ${liquidity.label.lowercase()}",
+                            text = copy.addToTemplate.fill(labels.liquidity(liquidity).lowercase()),
                             onClick = ::save,
                             enabled = canSave,
                             icon = SakuIcons.Add,
@@ -264,8 +272,8 @@ fun AddAssetScreen(
                             mode = AddAssetMode.Form
                             toast?.show(
                                 SakuToastData(
-                                    title = "Tag read",
-                                    message = "Confirm the balance, then add the holding.",
+                                    title = copy.tagReadTitle,
+                                    message = copy.tagReadMessage,
                                     tone = SakuToastTone.Success,
                                 ),
                             )
@@ -289,11 +297,6 @@ private sealed interface TagHandling {
     data class WrongLane(val kind: AssetKind) : TagHandling
 }
 
-private val AddAssetModes = listOf(
-    SakuSegment(label = "Type it", icon = SakuIcons.Edit),
-    SakuSegment(label = "Tap tag", icon = SakuIcons.Nfc),
-)
-
 /**
  * The waiting room: a reader, a status line that tells the truth about the hardware, and one button.
  *
@@ -309,6 +312,9 @@ private fun TagPanel(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.funds
+    val labels = strings.labels
     val scope = rememberCoroutineScope()
 
     var scanning by remember { mutableStateOf(false) }
@@ -352,16 +358,15 @@ private fun TagPanel(
                     modifier = Modifier.size(26.dp),
                 )
             }
-            SakuTitle(text = "Hold the tag still", level = TitleLevel.Medium)
+            SakuTitle(text = copy.holdTagStill, level = TitleLevel.Medium)
             SakuBody(
-                text = "Saku reads the name, the institution and the masked tail off the tag. " +
-                    "The balance is typed by hand — a figure burned into a sticker is wrong by now.",
+                text = copy.holdTagBody,
                 level = BodyLevel.Medium,
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             SakuMono(
-                text = status.caption(),
+                text = status.caption(copy),
                 level = MonoLevel.Small,
                 color = when (status) {
                     NfcStatus.Ready -> semantic.positive
@@ -383,9 +388,9 @@ private fun TagPanel(
 
         SakuButton(
             text = when {
-                scanning -> "Waiting for a tag…"
-                status.isSimulated -> "Simulate a tap"
-                else -> "Start scanning"
+                scanning -> copy.waitingForTag
+                status.isSimulated -> copy.simulateTap
+                else -> copy.startScanning
             },
             onClick = {
                 scanning = true
@@ -394,16 +399,17 @@ private fun TagPanel(
                     val scan = scanner.scan()
                     scanning = false
                     if (scan == null) {
-                        message = "No tag in ${NFC_SCAN_WINDOW_MILLIS / 1000}s · the reader stopped waiting."
+                        message = copy.noTagTemplate.fill(NFC_SCAN_WINDOW_MILLIS / 1000)
                         return@launch
                     }
                     lastTagId = scan.tagId
                     message = when (val handling = onScan(scan)) {
                         TagHandling.Applied -> null
-                        TagHandling.NoDetails -> "Tag ${scan.tagId} carried no holding details."
-                        is TagHandling.WrongLane ->
-                            "This tag is ${handling.kind.label} · ${handling.kind.liquidity.label.lowercase()}. " +
-                                "Open Funds and add it there."
+                        TagHandling.NoDetails -> copy.tagNoDetailsTemplate.fill(scan.tagId)
+                        is TagHandling.WrongLane -> copy.tagWrongLaneTemplate.fill(
+                            labels.assetKind(handling.kind),
+                            labels.liquidity(handling.kind.liquidity).lowercase(),
+                        )
                     }
                 }
             },
@@ -414,7 +420,7 @@ private fun TagPanel(
 
         if (lastTagId.isNotEmpty() && message == null) {
             SakuMono(
-                text = "Last tag · $lastTagId",
+                text = copy.lastTagTemplate.fill(lastTagId),
                 level = MonoLevel.Small,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -424,11 +430,11 @@ private fun TagPanel(
 }
 
 /** The one line the panel is allowed to say about the hardware. */
-private fun NfcStatus.caption(): String = when (this) {
-    NfcStatus.Ready -> "NFC ready · hold the tag to the top of the phone"
-    NfcStatus.Disabled -> "NFC is off · turn it on in system settings"
-    NfcStatus.Unsupported -> "No NFC reader here · type the holding in instead"
-    NfcStatus.Simulated -> "Simulated tag · this build has no reader"
+private fun NfcStatus.caption(copy: FundsStrings): String = when (this) {
+    NfcStatus.Ready -> copy.nfcReady
+    NfcStatus.Disabled -> copy.nfcDisabled
+    NfcStatus.Unsupported -> copy.nfcUnsupported
+    NfcStatus.Simulated -> copy.nfcSimulated
 }
 
 /** Accounts are the holdings that carry a tail; a house or a gold bar does not. */

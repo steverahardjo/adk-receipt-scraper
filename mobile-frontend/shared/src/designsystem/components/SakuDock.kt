@@ -33,8 +33,7 @@ import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
 
 /**
  * One destination in the dock: its word, its glyph and nothing else.
@@ -196,7 +195,7 @@ private fun SakuCreateDisc(
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
     val pressed by interactionSource.collectIsPressedAsState()
-    val addSomething = stringResource(Res.string.add_something_action)
+    val addSomething = SakuStrings.current.create.addSomethingAction
 
     val container by animateColorAsState(
         targetValue = when {

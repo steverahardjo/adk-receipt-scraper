@@ -13,8 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
@@ -22,7 +20,8 @@ import sjrah.saku.designsystem.components.SakuActionCard
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuSheet
-import sjrah.saku.resources.*
+import sjrah.saku.localization.CreateStrings
+import sjrah.saku.localization.SakuStrings
 
 /**
  * Whether the create chooser is up.
@@ -57,16 +56,28 @@ fun rememberCreateSheetState(initialOpen: Boolean = false): CreateSheetState =
  * The order is the order they are offered in: the daily act first, then the dated ones, then the
  * portfolio ones when the page is about holdings.
  */
-enum class CreateAction(
-    val title: StringResource,
-    val line: StringResource,
-    val icon: ImageVector,
-) {
-    Expense(Res.string.create_expense, Res.string.create_expense_line, SakuIcons.Payments),
-    Bill(Res.string.create_bill, Res.string.create_bill_line, SakuIcons.Receipt),
-    Booking(Res.string.create_booking, Res.string.create_booking_line, SakuIcons.Event),
-    Holding(Res.string.create_holding, Res.string.create_holding_line, SakuIcons.AccountBalance),
-    Goal(Res.string.create_goal, Res.string.create_goal_line, SakuIcons.Savings),
+enum class CreateAction(val icon: ImageVector) {
+    Expense(SakuIcons.Payments),
+    Bill(SakuIcons.Receipt),
+    Booking(SakuIcons.Event),
+    Holding(SakuIcons.AccountBalance),
+    Goal(SakuIcons.Savings),
+}
+
+private fun CreateStrings.titleOf(action: CreateAction): String = when (action) {
+    CreateAction.Expense -> expense
+    CreateAction.Bill -> bill
+    CreateAction.Booking -> booking
+    CreateAction.Holding -> holding
+    CreateAction.Goal -> goal
+}
+
+private fun CreateStrings.lineOf(action: CreateAction): String = when (action) {
+    CreateAction.Expense -> expenseLine
+    CreateAction.Bill -> billLine
+    CreateAction.Booking -> bookingLine
+    CreateAction.Holding -> holdingLine
+    CreateAction.Goal -> goalLine
 }
 
 /**
@@ -101,14 +112,15 @@ fun CreateSheet(
         onSelect(action)
     }
 
+    val strings = SakuStrings.current.create
     SakuSheet(onDismiss = onDismiss, modifier = modifier) {
-        SakuSectionHeader(title = stringResource(Res.string.add_something))
+        SakuSectionHeader(title = strings.addSomething)
 
         Column(verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm)) {
             actions.forEach { action ->
                 CreateCard(
-                    title = stringResource(action.title),
-                    line = stringResource(action.line),
+                    title = strings.titleOf(action),
+                    line = strings.lineOf(action),
                     icon = action.icon,
                     onClick = { pick(action) },
                 )
@@ -117,7 +129,7 @@ fun CreateSheet(
 
         if (CreateAction.Bill in actions) {
             SakuLabel(
-                text = stringResource(Res.string.create_subscription_note),
+                text = strings.subscriptionNote,
                 level = LabelLevel.Medium,
                 color = SakuTheme.colors.onSurfaceVariant,
             )

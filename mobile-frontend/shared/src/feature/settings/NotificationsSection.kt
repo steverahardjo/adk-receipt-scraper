@@ -10,18 +10,19 @@ import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.icon
 import sjrah.saku.domain.SakuPreferences
+import sjrah.saku.localization.SakuStrings
 
 @Composable
 internal fun NotificationsSection(preferences: SakuPreferences) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            SakuSectionHeader(title = "Notifications")
+            SakuSectionHeader(title = copy.notifications)
             SakuText(
-                text = "The only four reasons Saku will interrupt you. Anything else stays in " +
-                    "the app.",
+                text = copy.notificationsBlurb,
                 style = SakuTheme.type.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
@@ -29,31 +30,31 @@ internal fun NotificationsSection(preferences: SakuPreferences) {
 
         SakuListCard {
             SwitchRow(
-                title = "Bill dates",
-                subtitle = "Three days before a recurring charge",
+                title = copy.billDates,
+                subtitle = copy.billDatesSubtitle,
                 icon = SakuIcons.CalendarMonth,
                 checked = preferences.billDateAlerts,
                 onCheckedChange = { preferences.billDateAlerts = it },
             )
             SwitchRow(
-                title = "Budget & limit",
-                subtitle = "When a pocket passes 90% of its cap",
+                title = copy.budgetLimit,
+                subtitle = copy.budgetLimitSubtitle,
                 icon = SakuIcons.Warning,
                 checked = preferences.budgetAlerts,
                 onCheckedChange = { preferences.budgetAlerts = it },
                 showDivider = true,
             )
             SwitchRow(
-                title = "Daily reminder",
-                subtitle = "An evening nudge to log the day's spending",
+                title = copy.dailyReminder,
+                subtitle = copy.dailyReminderSubtitle,
                 icon = SakuIcons.Schedule,
                 checked = preferences.dailyReminder,
                 onCheckedChange = { preferences.dailyReminder = it },
                 showDivider = true,
             )
             SwitchRow(
-                title = "Weekly check",
-                subtitle = "Sunday recap of the week's spend",
+                title = copy.weeklyCheck,
+                subtitle = copy.weeklyCheckSubtitle,
                 icon = SakuIcons.Mail,
                 checked = preferences.weeklyCheck,
                 onCheckedChange = { preferences.weeklyCheck = it },

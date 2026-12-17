@@ -61,6 +61,7 @@ import sjrah.saku.domain.sampleBudget
 import sjrah.saku.domain.sampleCommitments
 import sjrah.saku.domain.sampleLedger
 import sjrah.saku.domain.sampleToday
+import sjrah.saku.localization.*
 import kotlin.math.roundToInt
 
 /**
@@ -85,6 +86,9 @@ fun BudgetsScreen(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.budgets
+    val labels = strings.labels
 
     var period by remember { mutableStateOf(BudgetPeriod.December) }
     var editingCaps by remember { mutableStateOf(false) }
@@ -127,10 +131,10 @@ fun BudgetsScreen(
     val overallProgress = (snapshot.spentCents + overallCommitted).toFloat() / overallCap
 
     val palette = SakuTheme.chartPalette
-    val slices = remember(snapshot, palette) {
+    val slices = remember(snapshot, palette, labels) {
         snapshot.categories.mapIndexed { index, category ->
             SakuChartSlice(
-                label = category.label,
+                label = labels.pocket(category.label),
                 value = category.percent,
                 color = palette[index % palette.size],
             )
@@ -154,8 +158,8 @@ fun BudgetsScreen(
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = "Saku",
-            subtitle = "Budget & spending",
+            title = strings.app.name,
+            subtitle = copy.subtitle,
             onBack = onBack,
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
@@ -174,7 +178,7 @@ fun BudgetsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 BudgetPeriod.entries.forEach { option ->
                     SakuChip(
-                        text = option.label,
+                        text = labels.budgetPeriod(option),
                         variant = SakuChipVariant.Filter,
                         selected = period == option,
                         onClick = { period = option },
@@ -194,14 +198,14 @@ fun BudgetsScreen(
                             verticalArrangement = Arrangement.spacedBy(spacing.xs),
                         ) {
                             SakuLabel(
-                                text = "Spent in ${period.label}",
+                                text = copy.spentInTemplate.fill(labels.budgetPeriod(period)),
                                 level = LabelLevel.Medium,
                                 color = colors.onSurfaceVariant,
                             )
                             SakuDisplay(text = formatUsd(snapshot.spentCents))
                         }
                         SakuDeltaBadge(
-                            text = snapshot.deltaLabel,
+                            text = copy.deltaLabel(snapshot.deltaLabel),
                             positive = snapshot.deltaPositive,
                             containerColor = colors.surfaceContainer,
                         )
@@ -214,15 +218,17 @@ fun BudgetsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             SakuLabel(
-                                text = "${(overallProgress * 100).roundToInt()}% of " +
-                                    "${formatUsd(overallCap, compact = true)} cap",
+                                text = copy.ofCapTemplate.fill(
+                                    (overallProgress * 100).roundToInt(),
+                                    formatUsd(overallCap, compact = true),
+                                ),
                                 level = LabelLevel.Medium,
                                 numeric = true,
                                 color = colors.onSurfaceVariant,
                                 modifier = Modifier.weight(1f),
                             )
                             SakuMono(
-                                text = "${formatUsd(remaining)} left",
+                                text = copy.leftTemplate.fill(formatUsd(remaining)),
                                 level = MonoLevel.Small,
                                 color = if (remaining < 0) semantic.negative else colors.onSurface,
                                 maxLines = 1,
@@ -235,9 +241,11 @@ fun BudgetsScreen(
                             trackColor = colors.surfaceContainer,
                         )
                         SakuMono(
-                            text = "${formatUsd(snapshot.spentCents)} spent · " +
-                                "${formatUsd(overallCommitted)} committed · " +
-                                "${formatUsd(overallCap)} cap",
+                            text = copy.spentCommittedCapTemplate.fill(
+                                formatUsd(snapshot.spentCents),
+                                formatUsd(overallCommitted),
+                                formatUsd(overallCap),
+                            ),
                             level = MonoLevel.Caption,
                             color = colors.onSurfaceVariant,
                             maxLines = 1,
@@ -252,12 +260,12 @@ fun BudgetsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             SakuLabel(
-                                text = "Daily spend velocity",
+                                text = copy.dailyVelocity,
                                 level = LabelLevel.Medium,
                                 color = colors.onSurfaceVariant,
                             )
                             SakuMono(
-                                text = "Avg ${formatUsd(snapshot.averagePerDayCents, compact = true)}/day",
+                                text = copy.averagePerDayTemplate.fill(formatUsd(snapshot.averagePerDayCents, compact = true)),
                                 level = MonoLevel.Small,
                                 color = colors.onSurfaceVariant,
                             )
@@ -278,12 +286,12 @@ fun BudgetsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         SakuTitle(
-                            text = "6-month spend trend",
+                            text = copy.trendTitle,
                             level = TitleLevel.Medium,
                             modifier = Modifier.weight(1f),
                         )
                         SakuMono(
-                            text = snapshot.trendLabel,
+                            text = labels.localizeDateText(snapshot.trendLabel),
                             level = MonoLevel.Small,
                             color = if (snapshot.trendPositive) semantic.positive else semantic.negative,
                             maxLines = 1,
@@ -300,9 +308,9 @@ fun BudgetsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        SakuTitle(text = "Category breakdown", level = TitleLevel.Medium)
+                        SakuTitle(text = copy.categoryBreakdown, level = TitleLevel.Medium)
                         SakuMono(
-                            text = "${slices.size} pockets",
+                            text = copy.pocketsCountTemplate.fill(slices.size),
                             level = MonoLevel.Small,
                             color = colors.onSurfaceVariant,
                         )
@@ -319,7 +327,7 @@ fun BudgetsScreen(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 SakuMono(text = snapshot.spentShort, level = MonoLevel.Medium)
                                 SakuLabel(
-                                    text = "Total",
+                                    text = copy.total,
                                     level = LabelLevel.Small,
                                     color = colors.onSurfaceVariant,
                                 )
@@ -334,9 +342,9 @@ fun BudgetsScreen(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-                SakuSectionHeader(title = "Pocket budgets") {
+                SakuSectionHeader(title = copy.pocketBudgets) {
                     SakuChip(
-                        text = if (editingCaps) "Done" else "Edit caps",
+                        text = if (editingCaps) copy.done else copy.editCaps,
                         variant = SakuChipVariant.Filter,
                         selected = editingCaps,
                         leadingIcon = if (editingCaps) SakuIcons.Check else SakuIcons.Tune,
@@ -369,7 +377,7 @@ fun BudgetsScreen(
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                             SakuLabel(
-                                text = "Committed outside a pocket cap",
+                                text = copy.committedOutside,
                                 level = LabelLevel.Medium,
                                 color = colors.onSurfaceVariant,
                             )
@@ -380,13 +388,13 @@ fun BudgetsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     SakuLabel(
-                                        text = pocket,
+                                        text = labels.pocket(pocket),
                                         level = LabelLevel.Medium,
                                         color = colors.onSurface,
                                         maxLines = 1,
                                     )
                                     SakuMono(
-                                        text = "${formatUsd(cents)} committed",
+                                        text = copy.committedTemplate.fill(formatUsd(cents)),
                                         level = MonoLevel.Small,
                                         color = colors.onSurfaceVariant,
                                         maxLines = 1,
@@ -412,6 +420,9 @@ private fun PocketBudgetCard(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.budgets
+    val labels = strings.labels
 
     // Spent + committed is the claim on the cap; the two segments stay distinct on the rail.
     val spentRatio = pocket.spentCents.toFloat() / cap
@@ -431,9 +442,9 @@ private fun PocketBudgetCard(
         else -> colors.primaryContainer
     }
     val status = when {
-        overCap -> "${formatUsd(claimed - cap)} over cap"
-        nearCap -> "${(ratio * 100).roundToInt()}% of monthly cap"
-        else -> "${formatUsd(cap - claimed)} left"
+        overCap -> copy.overCapTemplate.fill(formatUsd(claimed - cap))
+        nearCap -> copy.percentOfCapTemplate.fill((ratio * 100).roundToInt())
+        else -> copy.leftTemplate.fill(formatUsd(cap - claimed))
     }
 
     SakuCard(
@@ -458,7 +469,7 @@ private fun PocketBudgetCard(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(spacing.xs),
                 ) {
-                    SakuTitle(text = pocket.name, level = TitleLevel.Medium, maxLines = 1)
+                    SakuTitle(text = labels.pocket(pocket.name), level = TitleLevel.Medium, maxLines = 1)
                     SakuLabel(
                         text = status,
                         level = LabelLevel.Medium,
@@ -470,9 +481,11 @@ private fun PocketBudgetCard(
             }
 
             SakuMono(
-                text = "${formatUsd(pocket.spentCents)} spent · " +
-                    "${formatUsd(committed)} committed · " +
-                    "${formatUsd(cap)} cap",
+                text = copy.spentCommittedCapTemplate.fill(
+                    formatUsd(pocket.spentCents),
+                    formatUsd(committed),
+                    formatUsd(cap),
+                ),
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -493,17 +506,17 @@ private fun PocketBudgetCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     SakuLabel(
-                        text = "Monthly cap",
+                        text = copy.monthlyCap,
                         level = LabelLevel.Medium,
                         color = colors.onSurfaceVariant,
                     )
                     Spacer(Modifier.weight(1f))
                     SakuChip(
-                        text = "-\$25",
+                        text = copy.editMinus25,
                         onClick = { onCapChange(-CapStepCents) },
                     )
                     SakuChip(
-                        text = "+\$25",
+                        text = copy.editPlus25,
                         onClick = { onCapChange(CapStepCents) },
                     )
                 }

@@ -59,6 +59,8 @@ import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 
+import sjrah.saku.localization.SakuStrings
+
 /**
  * Welcome / sign-in (design: `design/screens/onboarding_welcome_mode_choice`), step 1 of 2.
  *
@@ -74,6 +76,8 @@ fun WelcomeScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.welcome
 
     Box(
         modifier = modifier
@@ -100,9 +104,9 @@ fun WelcomeScreen(
                 ) {
                     GradientLogoBadge()
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        SakuTitle(text = "Saku", level = TitleLevel.Medium, maxLines = 1)
+                        SakuTitle(text = strings.app.name, level = TitleLevel.Medium, maxLines = 1)
                         SakuLabel(
-                            text = "Step 1 of 2",
+                            text = copy.step,
                             level = LabelLevel.Small,
                             color = colors.onSurfaceVariant,
                         )
@@ -114,7 +118,7 @@ fun WelcomeScreen(
                 ) {
                     SakuThemeToggle()
                     SakuChip(
-                        text = "Replay",
+                        text = copy.replay,
                         onClick = onReplayIntro,
                         leadingIcon = SakuIcons.Replay,
                         contentColor = colors.onSurface,
@@ -131,25 +135,25 @@ fun WelcomeScreen(
                 verticalArrangement = Arrangement.spacedBy(spacing.sm),
             ) {
                 SakuLabel(
-                    text = "Get started",
+                    text = copy.getStarted,
                     level = LabelLevel.Medium,
                     color = colors.primary,
                 )
                 SakuDisplay(
-                    text = "Welcome,",
+                    text = copy.heading,
                     mobile = false,
                     numeric = false,
                     textAlign = TextAlign.End,
                 )
                 SakuDisplay(
-                    text = "___",
+                    text = copy.placeholder,
                     mobile = false,
                     numeric = false,
                     color = colors.primary,
                     textAlign = TextAlign.End,
                 )
                 SakuBody(
-                    text = "Pick an account below to sign in and continue.",
+                    text = copy.pickAccount,
                     level = BodyLevel.Large,
                     color = colors.onSurfaceVariant,
                     textAlign = TextAlign.End,
@@ -163,13 +167,13 @@ fun WelcomeScreen(
                 verticalArrangement = Arrangement.spacedBy(spacing.md),
             ) {
                 ProviderButton(
-                    label = "Continue with GitHub",
+                    label = copy.continueGithub,
                     icon = SakuBrandIcons.GitHub,
                     iconTint = colors.onSurface,
                     onClick = onSignIn,
                 )
                 ProviderButton(
-                    label = "Continue with Google",
+                    label = copy.continueGoogle,
                     icon = SakuBrandIcons.Google,
                     iconTint = Color.Unspecified,
                     onClick = onSignIn,

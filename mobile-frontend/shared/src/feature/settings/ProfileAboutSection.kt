@@ -26,11 +26,17 @@ import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.icon
 import sjrah.saku.domain.SakuUser
+import sjrah.saku.domain.PortfolioSnapshot
+import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.samplePortfolio
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
 
 @Composable
-internal fun ProfileCard(user: SakuUser) {
+internal fun ProfileCard(user: SakuUser, portfolio: PortfolioSnapshot = samplePortfolio) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
 
     SakuCard(variant = SakuCardVariant.Elevated) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
@@ -79,15 +85,15 @@ internal fun ProfileCard(user: SakuUser) {
                         color = colors.onSurfaceVariant,
                     )
                     SakuLabel(
-                        text = "Member since ${user.memberSince}",
+                        text = copy.memberSinceTemplate.fill(user.memberSince),
                         level = LabelLevel.Medium,
                         color = colors.onSurfaceVariant,
                     )
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    SakuTitle(text = "$42,850.00", level = TitleLevel.Large, numeric = true)
+                    SakuTitle(text = formatUsd(portfolio.netWorthCents), level = TitleLevel.Large, numeric = true)
                     SakuLabel(
-                        text = "net worth",
+                        text = copy.netWorth,
                         level = LabelLevel.Medium,
                         color = colors.onSurfaceVariant,
                     )
@@ -100,25 +106,26 @@ internal fun ProfileCard(user: SakuUser) {
 @Composable
 internal fun AboutSection() {
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "About")
+        SakuSectionHeader(title = copy.about)
         SakuListCard {
             SakuListRow(
-                title = "Version",
-                subtitle = "1.4.0 \u00B7 build 212",
+                title = copy.version,
+                subtitle = copy.versionValue,
                 icon = SakuIcons.Info,
             )
             SakuListRow(
-                title = "Design references",
-                subtitle = "The Stitch screens this build follows",
+                title = copy.designReferences,
+                subtitle = copy.designReferencesSubtitle,
                 icon = SakuIcons.Description,
                 showDivider = true,
                 trailing = { ChevronTrailing() },
             )
             SakuListRow(
-                title = "Licences",
-                subtitle = "Open-source notices",
+                title = copy.licences,
+                subtitle = copy.licencesSubtitle,
                 icon = SakuIcons.Description,
                 showDivider = true,
                 trailing = { ChevronTrailing() },

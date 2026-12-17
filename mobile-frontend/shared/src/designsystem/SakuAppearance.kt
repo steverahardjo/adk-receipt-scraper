@@ -11,8 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
 
 /**
  * How the app decides between the obsidian (dark) and porcelain (light) schemes.
@@ -29,13 +28,14 @@ enum class SakuThemeMode(val label: String) {
 
 /** The mode's translated name in settings and accessibility descriptions. */
 @Composable
-fun SakuThemeMode.localizedLabel(): String = stringResource(
-    when (this) {
-        SakuThemeMode.System -> Res.string.theme_system
-        SakuThemeMode.Light -> Res.string.theme_light
-        SakuThemeMode.Dark -> Res.string.theme_dark
-    },
-)
+fun SakuThemeMode.localizedLabel(): String {
+    val strings = SakuStrings.current.app
+    return when (this) {
+        SakuThemeMode.System -> strings.themeSystem
+        SakuThemeMode.Light -> strings.themeLight
+        SakuThemeMode.Dark -> strings.themeDark
+    }
+}
 
 /** The icon that represents each mode in the toggle. */
 val SakuThemeMode.icon: ImageVector

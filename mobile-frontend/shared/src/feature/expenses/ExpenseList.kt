@@ -20,6 +20,9 @@ import sjrah.saku.domain.DaySpend
 import sjrah.saku.domain.Transaction
 import sjrah.saku.domain.TransactionKind
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.dayLabel
+import sjrah.saku.localization.pocket
 
 /**
  * The ledger as the app draws it: a day, what it took, and the rows themselves.
@@ -76,6 +79,7 @@ fun ExpenseRows(
 internal fun DaySection(day: DaySpend, onOpenRow: (Transaction) -> Unit) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val labels = SakuStrings.current.labels
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         Row(
@@ -84,7 +88,7 @@ internal fun DaySection(day: DaySpend, onOpenRow: (Transaction) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SakuLabel(
-                text = day.day.label,
+                text = labels.dayLabel(day.day),
                 level = LabelLevel.Medium,
                 color = colors.onSurfaceVariant,
             )
@@ -116,6 +120,7 @@ internal fun TransactionRow(
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
+    val labels = SakuStrings.current.labels
     val amountColor = when (row.kind) {
         TransactionKind.Expense -> colors.onSurface
         TransactionKind.Income -> semantic.positive
@@ -129,7 +134,7 @@ internal fun TransactionRow(
 
     SakuListRow(
         title = row.merchant,
-        subtitle = "${row.pocket} · ${row.time}",
+        subtitle = "${labels.pocket(row.pocket)} · ${row.time}",
         icon = row.pocket.icon(),
         showDivider = showDivider,
         iconContentColor = iconColor,

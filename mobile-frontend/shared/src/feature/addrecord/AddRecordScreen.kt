@@ -51,7 +51,9 @@ import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.SakuTextField
 import sjrah.saku.designsystem.components.SakuText
+import sjrah.saku.domain.TransactionKind
 import sjrah.saku.domain.sanitizeUsdInput
+import sjrah.saku.localization.*
 
 /**
  * Add record (design: `design/screens/add_record_ocr_manual`).
@@ -69,13 +71,22 @@ fun AddRecordScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.record
+    val labels = strings.labels
+    val recordTypes = TransactionKind.entries.map { labels.transactionKind(it) }
+    val categories = listOf("Dining", "Groceries", "Transport", "Subscriptions").map { labels.pocket(it) }
+    val entryModes = listOf(
+        SakuSegment(label = copy.entryManual, icon = SakuIcons.Edit),
+        SakuSegment(label = copy.entryOcr, icon = SakuIcons.DocumentScanner),
+    )
 
     var mode by remember { mutableStateOf(EntryMode.Manual) }
-    var recordType by remember { mutableStateOf(RecordTypes.first()) }
+    var recordType by remember { mutableStateOf(recordTypes.first()) }
     var amount by remember { mutableStateOf("48.50") }
     var merchant by remember { mutableStateOf("") }
     var source by remember { mutableStateOf(SourceAccounts.first()) }
-    var category by remember { mutableStateOf(Categories.first()) }
+    var category by remember { mutableStateOf(categories.first()) }
 
     Column(
         modifier = modifier
@@ -83,14 +94,14 @@ fun AddRecordScreen(
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = "Add record",
-            subtitle = "OCR scan or manual",
+            title = copy.title,
+            subtitle = copy.subtitle,
             onBack = onBack,
             modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
             actions = {
                 SakuHeaderAction(
                     icon = SakuIcons.DocumentScanner,
-                    contentDescription = "Quick scan receipt",
+                    contentDescription = copy.scanAction,
                     onClick = { mode = EntryMode.Ocr },
                     highlighted = true,
                 )
@@ -106,7 +117,7 @@ fun AddRecordScreen(
             verticalArrangement = Arrangement.spacedBy(spacing.section),
         ) {
             SakuSegmentedControl(
-                segments = EntryModes,
+                segments = entryModes,
                 selectedIndex = mode.ordinal,
                 onSelect = { mode = EntryMode.entries[it] },
             )
@@ -114,7 +125,7 @@ fun AddRecordScreen(
             when (mode) {
                 EntryMode.Manual -> {
                     Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                        RecordTypes.forEach { type ->
+                        recordTypes.forEach { type ->
                             SakuChip(
                                 text = type,
                                 variant = SakuChipVariant.Filter,
@@ -132,8 +143,8 @@ fun AddRecordScreen(
                     SakuTextField(
                         value = merchant,
                         onValueChange = { merchant = it },
-                        label = "Merchant or title",
-                        placeholder = "e.g. Whole Foods Market",
+                        label = copy.merchantLabel,
+                        placeholder = copy.merchantPlaceholder,
                     )
 
                     SourcePicker(
@@ -142,16 +153,16 @@ fun AddRecordScreen(
                     )
 
                     SakuChipPicker(
-                        options = Categories,
+                        options = categories,
                         selected = category,
                         optionLabel = { it },
                         onSelect = { category = it },
                         modifier = Modifier.fillMaxWidth(),
-                        heading = "Category",
+                        heading = copy.category,
                     )
 
                     SakuButton(
-                        text = "Save record",
+                        text = copy.save,
                         onClick = onSave,
                         icon = SakuIcons.Check,
                         modifier = Modifier
@@ -172,8 +183,6 @@ fun AddRecordScreen(
     }
 }
 
-private val RecordTypes = listOf("Expense", "Income", "Transfer")
-
 private val SourceAccounts = listOf(
     SourceAccount("Bank Jago", "4821"),
     SourceAccount("GoPay", "9104"),
@@ -181,18 +190,11 @@ private val SourceAccounts = listOf(
     SourceAccount("Vanguard", "3019"),
 )
 
-private val Categories = listOf("Dining", "Groceries", "Transport", "Subscriptions")
-
 /** A wallet or bank account a record can be booked against. */
 private data class SourceAccount(val name: String, val last4: String)
 
 /** Manual typing vs receipt scanning. */
 private enum class EntryMode { Manual, Ocr }
-
-private val EntryModes = listOf(
-    SakuSegment(label = "Type manually", icon = SakuIcons.Edit),
-    SakuSegment(label = "Scan OCR", icon = SakuIcons.DocumentScanner),
-)
 
 /**
  * The scan panel: a capture dropzone and a sample parse. "Use data" pushes the parsed merchant and
@@ -205,6 +207,7 @@ private fun OcrPanel(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.record
 
     Column(
         modifier = modifier
@@ -237,9 +240,9 @@ private fun OcrPanel(
                     modifier = Modifier.size(26.dp),
                 )
             }
-            SakuTitle(text = "Scan receipt or invoice", level = TitleLevel.Medium)
+            SakuTitle(text = copy.ocrTitle, level = TitleLevel.Medium)
             SakuBody(
-                text = "Extracts merchant, amount, date and category automatically.",
+                text = copy.ocrBlurb,
                 level = BodyLevel.Medium,
                 color = colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -260,7 +263,7 @@ private fun OcrPanel(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 SakuMono(
-                    text = "OCR ready · 98% match",
+                    text = copy.ocrReady,
                     level = MonoLevel.Small,
                     color = SakuTheme.semantic.success,
                 )
@@ -271,7 +274,7 @@ private fun OcrPanel(
                 )
             }
             SakuChip(
-                text = "Use data",
+                text = copy.useData,
                 onClick = onUseData,
                 containerColor = colors.primaryContainer,
                 contentColor = colors.onPrimaryContainer,
@@ -308,7 +311,7 @@ private fun AmountCard(
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         SakuLabel(
-            text = "Amount ($currency)",
+            text = SakuStrings.current.record.amountLabelTemplate.fill(currency),
             level = LabelLevel.Medium,
             color = colors.onSurfaceVariant,
         )
@@ -358,7 +361,7 @@ private fun SourcePicker(
         verticalArrangement = Arrangement.spacedBy(spacing.sm),
     ) {
         SakuLabel(
-            text = "Source account",
+            text = SakuStrings.current.record.sourceAccount,
             level = LabelLevel.Medium,
             color = colors.onSurfaceVariant,
         )

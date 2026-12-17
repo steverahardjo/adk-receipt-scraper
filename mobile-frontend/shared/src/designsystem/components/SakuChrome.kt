@@ -60,8 +60,7 @@ import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuLogoMark
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
 
 /**
  * The floating header pill from the mockups: the screen's own word on the left, icon actions on the
@@ -159,7 +158,7 @@ fun SakuLogo(
     val darkSurface = SakuTheme.colors.surface.luminance() <= 0.5f
     Image(
         painter = rememberVectorPainter(SakuLogoMark.forDarkSurface(darkSurface)),
-        contentDescription = "Saku",
+        contentDescription = SakuStrings.current.app.name,
         modifier = modifier.size(size),
     )
 }
@@ -201,7 +200,7 @@ fun SakuFloatingHeader(
         } else if (onBack != null) {
             SakuIconButton(
                 icon = SakuIcons.ArrowBack,
-                contentDescription = stringResource(Res.string.back),
+                contentDescription = SakuStrings.current.app.back,
                 onClick = onBack,
                 containerColor = colors.surfaceContainer,
                 hoverColor = colors.surfaceContainerHighest,
@@ -263,7 +262,7 @@ fun SakuHeaderAction(
 fun SakuNotificationsAction(modifier: Modifier = Modifier) {
     SakuIconButton(
         icon = SakuIcons.Notifications,
-        contentDescription = stringResource(Res.string.open_notifications),
+        contentDescription = SakuStrings.current.app.openNotifications,
         onClick = {},
         modifier = modifier,
     )
@@ -456,7 +455,7 @@ fun SakuProfileButton(
     contentDescription: String? = null,
     size: Dp = 40.dp,
 ) {
-    val description = contentDescription ?: stringResource(Res.string.open_profile_settings)
+    val description = contentDescription ?: SakuStrings.current.app.openProfileSettings
     val motion = SakuTheme.motion
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()

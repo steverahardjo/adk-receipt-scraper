@@ -41,6 +41,11 @@ import sjrah.saku.designsystem.components.SakuCardVariant
 import sjrah.saku.domain.Commitment
 import sjrah.saku.feature.expenses.CommitmentRow
 import sjrah.saku.domain.sampleMonth
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
+import sjrah.saku.localization.goalDueLabel
+import sjrah.saku.localization.goalFundingLabel
+import sjrah.saku.localization.goalPaceLabel
 import kotlin.math.roundToInt
 
 /**
@@ -121,14 +126,17 @@ internal fun ThisMonthWidget(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current.home
     val remaining = budget.capCents - budget.spentCents
     val owed = schedule.owedIn(sampleMonth)
     val progress = if (budget.capCents <= 0) 0f else budget.spentCents.toFloat() / budget.capCents
 
     HomeWidget(
-        title = "This month",
-        figure = "${formatUsd(budget.spentCents, compact = true)} of " +
+        title = strings.thisMonth,
+        figure = strings.ofCapTemplate.fill(
+            formatUsd(budget.spentCents, compact = true),
             formatUsd(budget.capCents, compact = true),
+        ),
         onClick = onOpen,
         modifier = modifier,
     ) {
@@ -146,17 +154,17 @@ internal fun ThisMonthWidget(
                 text = buildString {
                     append(
                         if (remaining < 0) {
-                            "${formatUsd(-remaining, compact = true)} over"
+                            strings.overCapTemplate.fill(formatUsd(-remaining, compact = true))
                         } else {
-                            "${formatUsd(remaining, compact = true)} left"
+                            strings.remainingTemplate.fill(formatUsd(remaining, compact = true))
                         },
                     )
                     append(" \u00B7 ")
                     append(
                         when (owed.size) {
-                            0 -> "nothing due"
-                            1 -> "1 still due"
-                            else -> "${owed.size} still due"
+                            0 -> strings.nothingDue
+                            1 -> strings.stillDueOne
+                            else -> strings.stillDueMany.fill(owed.size)
                         },
                     )
                 },
@@ -184,16 +192,17 @@ internal fun ComingUpWidget(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current.home
     val upcoming = schedule.upcoming(sampleToday, days = ComingUpDays).take(ComingUpCount)
 
     HomeWidget(
-        title = "Coming up",
+        title = strings.comingUp,
         // An empty week is not a zero: nothing is due because nothing is scheduled, and the widget
         // says which of the two it is.
         figure = if (upcoming.isEmpty()) {
-            "Nothing due"
+            strings.nothingDueValue
         } else {
-            "${formatUsd(schedule.dueCents(sampleToday, days = ComingUpDays))} due"
+            strings.dueAmountTemplate.fill(formatUsd(schedule.dueCents(sampleToday, days = ComingUpDays)))
         },
         onClick = onOpen,
         modifier = modifier,
@@ -201,7 +210,7 @@ internal fun ComingUpWidget(
             // The schedule is the page this action most obviously belongs to, and the page has no
             // way to add to it — so the way in lives here, where the empty week is felt.
             SakuChip(
-                text = "Plan",
+                text = strings.plan,
                 variant = SakuChipVariant.Action,
                 onClick = onCreateCommitment,
             )
@@ -209,7 +218,7 @@ internal fun ComingUpWidget(
     ) {
         if (upcoming.isEmpty()) {
             SakuBody(
-                text = "Nothing scheduled. Add a bill or a booking.",
+                text = strings.nothingScheduled,
                 level = BodyLevel.Medium,
                 color = colors.onSurfaceVariant,
                 modifier = Modifier
@@ -246,10 +255,11 @@ internal fun GoalsWidget(
     modifier: Modifier = Modifier,
 ) {
     if (portfolio.goals.isEmpty()) return
+    val strings = SakuStrings.current
 
     HomeWidget(
-        title = "Goals",
-        figure = "${(portfolio.goalsProgress * 100).roundToInt()}% funded",
+        title = strings.home.goals,
+        figure = strings.home.fundedPercentTemplate.fill((portfolio.goalsProgress * 100).roundToInt()),
         onClick = onOpen,
         modifier = modifier,
     ) {
@@ -268,6 +278,7 @@ private fun GoalRail(goal: Goal, onClick: () -> Unit) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val labels = SakuStrings.current.labels
 
     Column(
         modifier = Modifier
@@ -306,14 +317,14 @@ private fun GoalRail(goal: Goal, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SakuMono(
-                text = goal.fundingLabel,
+                text = labels.goalFundingLabel(goal),
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
                 modifier = Modifier.weight(1f),
             )
             SakuMono(
-                text = "${goal.dueLabel} \u00B7 ${goal.paceLabel(sampleMonth)}",
+                text = "${labels.goalDueLabel(goal)} \u00B7 ${labels.goalPaceLabel(goal, sampleMonth)}",
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,

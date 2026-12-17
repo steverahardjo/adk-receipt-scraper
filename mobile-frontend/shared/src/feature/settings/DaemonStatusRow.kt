@@ -17,17 +17,22 @@ import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.domain.DaemonStatus
 import sjrah.saku.domain.sampleWatchedApps
 import sjrah.saku.domain.watchSummary
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
+import sjrah.saku.localization.watchSummary
 
 /** The daemon's dot and one-line status, shared by the settings card and its apps page. */
 @Composable
 internal fun DaemonStatusRow(status: DaemonStatus, watched: Set<String>) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
+    val copy = SakuStrings.current.settings
+    val count = sampleWatchedApps.count { it.id in watched }
     val label = when (status) {
-        DaemonStatus.Off -> "Off"
-        DaemonStatus.WaitingForAccess -> "Waiting for notification access"
-        DaemonStatus.NoApps -> "No apps allowed"
-        DaemonStatus.Listening -> "Listening to ${watchSummary(sampleWatchedApps, watched)}"
+        DaemonStatus.Off -> copy.daemonOff
+        DaemonStatus.WaitingForAccess -> copy.daemonWaiting
+        DaemonStatus.NoApps -> copy.daemonNoApps
+        DaemonStatus.Listening -> copy.daemonListeningTemplate.fill(copy.watchSummary(count, sampleWatchedApps.size))
     }
     val tone = when (status) {
         DaemonStatus.Off -> colors.onSurfaceVariant

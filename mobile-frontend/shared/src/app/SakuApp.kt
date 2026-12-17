@@ -24,7 +24,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.stringResource
 import sjrah.saku.designsystem.LocalSakuAppearance
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
@@ -79,7 +78,8 @@ import sjrah.saku.navigation.SakuNavigator
 import sjrah.saku.navigation.SakuRoute
 import sjrah.saku.navigation.SakuTab
 import sjrah.saku.navigation.rememberSakuNavigator
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.SakuStringsProvider
 import sjrah.saku.designsystem.rememberSakuAppearanceState
 
 /**
@@ -186,14 +186,15 @@ private fun SakuDestination(
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
-    SakuLocalization(preferences.language) {
-        val viewLabel = stringResource(Res.string.view)
-        val savedTitle = stringResource(Res.string.toast_saved)
-        val expenseAddedMessage = stringResource(Res.string.toast_expense_added)
-        val bookingAddedTitle = stringResource(Res.string.toast_booking_added)
-        val billAddedTitle = stringResource(Res.string.toast_bill_added)
-        val addedTitle = stringResource(Res.string.toast_added)
-        val goalAddedTitle = stringResource(Res.string.toast_goal_added)
+    SakuStringsProvider(preferences.language) {
+        val strings = SakuStrings.current
+        val viewLabel = strings.app.view
+        val savedTitle = strings.app.toastSaved
+        val expenseAddedMessage = strings.app.toastExpenseAdded
+        val bookingAddedTitle = strings.app.toastBookingAdded
+        val billAddedTitle = strings.app.toastBillAdded
+        val addedTitle = strings.app.toastAdded
+        val goalAddedTitle = strings.app.toastGoalAdded
 
         AnimatedContent(
             targetState = navigator.current,
@@ -349,6 +350,7 @@ private fun SakuDestination(
 
                 SakuRoute.Settings -> SettingsScreen(
                     preferences = preferences,
+                    portfolio = portfolio,
                     onBack = { navigator.back() },
                     onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
                     onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },
@@ -366,14 +368,15 @@ private fun SakuDestination(
 }
 
 @Composable
-private fun tabLabel(tab: SakuTab): String = stringResource(
-    when (tab) {
-        SakuTab.Home -> Res.string.tab_home
-        SakuTab.Funds -> Res.string.tab_funds
-        SakuTab.Expenses -> Res.string.tab_expenses
-        SakuTab.AiPlanner -> Res.string.tab_ai_plan
-    },
-)
+private fun tabLabel(tab: SakuTab): String {
+    val strings = SakuStrings.current
+    return when (tab) {
+        SakuTab.Home -> strings.app.tabHome
+        SakuTab.Funds -> strings.app.tabFunds
+        SakuTab.Expenses -> strings.app.tabExpenses
+        SakuTab.AiPlanner -> strings.app.tabAiPlan
+    }
+}
 
 /**
  * What the dock's disc can add on one tab: spending pages create records, Funds creates holdings and
@@ -474,7 +477,7 @@ private fun TabbedDestination(
                     initialProofIndex = if (preview.openExpensesProof) 0 else null,
                     initialCommitmentId = preview.openExpensesCommitmentId,
                 )
-                SakuTab.AiPlanner -> AiPlannerScreen()
+                SakuTab.AiPlanner -> AiPlannerScreen(portfolio = portfolio)
             }
 
             // The dock: four tabs and the app's one create action. It does not ride the collapse —

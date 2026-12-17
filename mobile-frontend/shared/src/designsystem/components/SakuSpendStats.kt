@@ -16,6 +16,8 @@ import sjrah.saku.designsystem.components.charts.SakuChartLegendItem
 import sjrah.saku.designsystem.components.charts.SakuChartSlice
 import sjrah.saku.designsystem.components.charts.SakuDonutChart
 import sjrah.saku.domain.ChartPoint
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
 
 /** One ranked row in [SakuSpendStats]: who took the money, how often, how much, what share. */
 data class SakuMerchantSpend(
@@ -51,6 +53,7 @@ fun SakuSpendStats(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current.components
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
@@ -59,7 +62,7 @@ fun SakuSpendStats(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SakuTitle(text = "Where you spend", level = TitleLevel.Large)
+                SakuTitle(text = strings.whereYouSpend, level = TitleLevel.Large)
                 SakuMono(
                     text = periodLabel,
                     level = MonoLevel.Small,
@@ -89,7 +92,7 @@ fun SakuSpendStats(
         }
 
         if (merchants.isNotEmpty()) {
-            StatsSection(title = "Top merchants") {
+            StatsSection(title = strings.topMerchants) {
                 merchants.forEachIndexed { index, merchant ->
                     MerchantRow(rank = index + 1, merchant = merchant)
                 }
@@ -97,7 +100,7 @@ fun SakuSpendStats(
         }
 
         if (slices.isNotEmpty()) {
-            StatsSection(title = "By pocket") {
+            StatsSection(title = strings.byPocket) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(spacing.md),
@@ -107,9 +110,9 @@ fun SakuSpendStats(
                         slices = slices,
                         diameter = 104.dp,
                         ringThickness = 15.dp,
-                        contentDescription = slices.joinToString(prefix = "Spend by pocket: ") {
-                            "${it.label} ${it.value.toInt()}%"
-                        },
+                        contentDescription = strings.spendByPocketTemplate.fill(
+                            slices.joinToString(separator = ", ") { "${it.label} ${it.value.toInt()}%" },
+                        ),
                     )
                     SakuChartLegend(
                         items = slices.map { slice ->
@@ -127,7 +130,7 @@ fun SakuSpendStats(
         }
 
         if (rhythm.isNotEmpty()) {
-            StatsSection(title = "When") {
+            StatsSection(title = strings.whenLabel) {
                 SakuBarChart(data = rhythm, highlightIndex = rhythm.indices.maxByOrNull { rhythm[it].value })
             }
         }

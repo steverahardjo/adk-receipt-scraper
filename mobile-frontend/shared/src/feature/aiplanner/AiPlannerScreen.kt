@@ -57,8 +57,10 @@ import sjrah.saku.designsystem.components.SakuNotificationsAction
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.*
+import sjrah.saku.domain.PortfolioSnapshot
+import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.samplePortfolio
 
 /**
  * Saku AI (design: `design/screens/ai_financial_planner_chat`).
@@ -69,9 +71,14 @@ import sjrah.saku.resources.*
  * planner will return.
  */
 @Composable
-fun AiPlannerScreen(modifier: Modifier = Modifier) {
+fun AiPlannerScreen(
+    modifier: Modifier = Modifier,
+    portfolio: PortfolioSnapshot = samplePortfolio,
+) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.planner
     val chrome = rememberSakuChrome()
 
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(SampleThread) } }
@@ -86,7 +93,7 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
     val thumbnail = remember { receiptThumbnail() }
 
     val send: (String) -> Unit = { prompt ->
-        val text = prompt.ifBlank { "Here is the receipt." }
+        val text = prompt.ifBlank { copy.receiptPrompt }
         messages += ChatMessage.User(text)
         messages += replyTo(text)
         draft = ""
@@ -103,8 +110,8 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = stringResource(Res.string.title_ai_planner),
-            subtitle = stringResource(Res.string.subtitle_ai_planner),
+            title = copy.title,
+            subtitle = copy.subtitle,
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
@@ -131,13 +138,13 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.size(18.dp),
                 )
                 SakuLabel(
-                    text = "Context: 4 sources · $42,850",
+                    text = copy.contextTemplate.fill(portfolio.assets.size, formatUsd(portfolio.netWorthCents, compact = true)),
                     level = LabelLevel.Medium,
                     color = colors.onSurfaceVariant,
                 )
             }
             SakuMono(
-                text = "Synced",
+                text = copy.synced,
                 level = MonoLevel.Small,
                 color = SakuTheme.semantic.success,
             )
@@ -249,7 +256,7 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                                 )
                             },
                             onSourceClick = { source ->
-                                send("Where does the ${source.label} figure come from?")
+                                send(copy.sourcePromptTemplate.fill(source.label))
                             },
                         )
                     }
@@ -292,7 +299,7 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                     attachments += SakuChatAttachment.image(
                         id = nextAttachmentId++,
                         name = "receipt-${nextAttachmentId}.jpg",
-                        detail = "JPEG · 1.2 MB",
+                        detail = copy.attachJpeg,
                         thumbnail = thumbnail,
                     )
                 },
@@ -300,7 +307,7 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                     attachments += SakuChatAttachment.file(
                         id = nextAttachmentId++,
                         name = "q4-statement.pdf",
-                        detail = "PDF · 482 KB",
+                        detail = copy.attachPdf,
                     )
                 },
             )
@@ -320,7 +327,7 @@ private fun BrandBadge(size: androidx.compose.ui.unit.Dp = 36.dp) {
     ) {
         Icon(
             imageVector = SakuBrandIcons.Gemini,
-            contentDescription = "Saku AI",
+            contentDescription = copy.sakuAiIcon,
             tint = SakuTheme.colors.primary,
             modifier = Modifier.size(size * 0.56f),
         )

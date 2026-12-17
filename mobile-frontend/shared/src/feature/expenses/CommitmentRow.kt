@@ -7,6 +7,7 @@ import sjrah.saku.designsystem.components.SakuDueTone
 import sjrah.saku.domain.CalendarDay
 import sjrah.saku.domain.Commitment
 import sjrah.saku.domain.CommitmentState
+import sjrah.saku.localization.*
 
 /**
  * How a commitment's state reads in the design system's colours.
@@ -38,12 +39,13 @@ fun CommitmentRow(
     showDivider: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
+    val labels = SakuStrings.current.labels
     SakuCommitmentRow(
         day = commitment.dueDay.day.toString(),
-        month = commitment.dueDay.monthLabel,
+        month = labels.dayMonthLabel(commitment.dueDay),
         title = commitment.title,
-        meta = commitment.metaLabel(today),
-        amount = commitment.amountLabel,
+        meta = labels.commitmentMetaLabel(commitment, today),
+        amount = labels.commitmentAmountLabel(commitment),
         tone = commitment.stateOn(today).dueTone(),
         modifier = modifier,
         showDivider = showDivider,

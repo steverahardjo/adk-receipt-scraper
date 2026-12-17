@@ -43,6 +43,7 @@ import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.TitleLevel
+import sjrah.saku.localization.SakuStrings
 
 /**
  * Setup mode choice (design: `design/screens/onboarding_step_2_mode_choice`), step 2 of 2.
@@ -60,6 +61,7 @@ fun OnboardingScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.onboarding
 
     var agenticSelected by remember { mutableStateOf(true) }
 
@@ -77,7 +79,7 @@ fun OnboardingScreen(
         ) {
             SakuIconButton(
                 icon = SakuIcons.ArrowBack,
-                contentDescription = "Back to sign in",
+                contentDescription = copy.backToSignIn,
                 onClick = onBack,
             )
             Column(
@@ -85,7 +87,7 @@ fun OnboardingScreen(
                 verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
                 SakuLabel(
-                    text = "Setup mode",
+                    text = copy.setupMode,
                     level = LabelLevel.Medium,
                     color = colors.onSurfaceVariant,
                 )
@@ -95,9 +97,9 @@ fun OnboardingScreen(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            SakuHeadline(text = "Personalize your start", level = HeadlineLevel.Large)
+            SakuHeadline(text = copy.headline, level = HeadlineLevel.Large)
             SakuBody(
-                text = "Choose an AI-guided setup in chat, or jump straight into your workspace.",
+                text = copy.blurb,
                 level = BodyLevel.Large,
                 color = colors.onSurfaceVariant,
             )
@@ -105,19 +107,17 @@ fun OnboardingScreen(
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
             SetupModeCard(
-                title = "Agentic onboarding",
-                badge = "AI chat",
-                description = "Start in Saku AI to map your pockets, monthly budget and linked " +
-                    "accounts conversationally.",
+                title = copy.agenticTitle,
+                badge = copy.agenticBadge,
+                description = copy.agenticDesc,
                 icon = SakuBrandIcons.Gemini,
                 selected = agenticSelected,
                 onClick = { agenticSelected = true },
             )
             SetupModeCard(
-                title = "Normal onboarding",
-                badge = "Direct",
-                description = "Skip the chat and go straight to your home overview to organise " +
-                    "wallets and expenses yourself.",
+                title = copy.normalTitle,
+                badge = copy.normalBadge,
+                description = copy.normalDesc,
                 icon = SakuIcons.Tune,
                 selected = !agenticSelected,
                 onClick = { agenticSelected = false },
@@ -125,7 +125,7 @@ fun OnboardingScreen(
         }
 
         SakuButton(
-            text = if (agenticSelected) "Continue to Saku AI chat" else "Go to my workspace",
+            text = if (agenticSelected) copy.continueAi else copy.goWorkspace,
             onClick = { onFinish(agenticSelected) },
             icon = if (agenticSelected) SakuBrandIcons.Gemini else SakuIcons.ArrowForward,
             modifier = Modifier.fillMaxWidth(),

@@ -35,6 +35,8 @@ import sjrah.saku.domain.AppPin
 import sjrah.saku.domain.AppPinLength
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.SakuUser
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
 
 /** The PIN prompt currently open under the security card. */
 private enum class PinPrompt {
@@ -56,31 +58,32 @@ internal fun AccountSecuritySection(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
     val pin = preferences.pin
 
     // The card's last unhandled choice: `null` while no PIN editor is open.
     var prompt by remember { mutableStateOf<PinPrompt?>(null) }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-        SakuSectionHeader(title = "Account & security")
+        SakuSectionHeader(title = copy.accountSecurity)
         SakuText(
-            text = "Who is signed in, and what Saku asks for before it shows your balances.",
+            text = copy.accountSecurityBlurb,
             style = SakuTheme.type.bodyMedium,
             color = colors.onSurfaceVariant,
         )
 
         SakuListCard {
             SakuListRow(
-                title = "Signed in as",
+                title = copy.signedInAs,
                 subtitle = user.email,
                 icon = SakuIcons.Mail,
             )
             SwitchRow(
-                title = "App PIN",
+                title = copy.appPin,
                 subtitle = if (pin.isEnabled) {
-                    "$AppPinLength digits, asked for on open"
+                    copy.appPinEnabledTemplate.fill(AppPinLength)
                 } else {
-                    "Ask for a code when Saku opens"
+                    copy.appPinDisabled
                 },
                 icon = SakuIcons.Lock,
                 checked = pin.isEnabled,
@@ -93,8 +96,8 @@ internal fun AccountSecuritySection(
             )
             if (pin.isEnabled) {
                 SakuListRow(
-                    title = "Change PIN",
-                    subtitle = "Pick a different code",
+                    title = copy.changePin,
+                    subtitle = copy.changePinSubtitle,
                     icon = SakuIcons.Dialpad,
                     showDivider = true,
                     trailing = { ChevronTrailing() },
@@ -102,11 +105,11 @@ internal fun AccountSecuritySection(
                 )
             }
             SwitchRow(
-                title = "Biometric unlock",
+                title = copy.biometric,
                 subtitle = if (pin.isEnabled) {
-                    "Face or fingerprint instead of the code"
+                    copy.biometricEnabled
                 } else {
-                    "Face or fingerprint on open"
+                    copy.biometricDisabled
                 },
                 icon = SakuIcons.Fingerprint,
                 checked = preferences.biometricUnlock,
@@ -125,7 +128,7 @@ internal fun AccountSecuritySection(
         }
 
         SakuButton(
-            text = "Sign out",
+            text = copy.signOut,
             onClick = {
                 pin.forget()
                 onSignOut()
@@ -150,6 +153,7 @@ private fun PinCard(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
     val locking = mode != PinPrompt.Disable
 
     // Keyed on the mode so switching from "enable" to "change" starts from empty fields.
@@ -158,18 +162,13 @@ private fun PinCard(
     var error by remember(mode) { mutableStateOf<String?>(null) }
 
     val title = when (mode) {
-        PinPrompt.Enable -> "Set an app PIN"
-        PinPrompt.Change -> "Change your PIN"
-        PinPrompt.Disable -> "Turn off the app PIN"
+        PinPrompt.Enable -> copy.pinEnableTitle
+        PinPrompt.Change -> copy.pinChangeTitle
+        PinPrompt.Disable -> copy.pinDisableTitle
     }
     val blurb = when (mode) {
-        PinPrompt.Disable ->
-            "Enter your current $AppPinLength-digit code to remove it. Saku will open without " +
-                "asking, so keep the phone's own lock screen on."
-
-        else ->
-            "Choose $AppPinLength digits. Saku asks for them when it opens, and again after a " +
-                "minute in the background."
+        PinPrompt.Disable -> copy.pinDisableBlurbTemplate.fill(AppPinLength)
+        else -> copy.pinEnableBlurbTemplate.fill(AppPinLength)
     }
 
     SakuCard(variant = SakuCardVariant.Elevated) {
@@ -182,7 +181,7 @@ private fun PinCard(
             )
 
             PinField(
-                label = if (locking) "New PIN" else "Current PIN",
+                label = if (locking) copy.newPin else copy.currentPin,
                 value = first,
                 onValueChange = {
                     first = it
@@ -191,7 +190,7 @@ private fun PinCard(
             )
             if (locking) {
                 PinField(
-                    label = "Confirm PIN",
+                    label = copy.confirmPin,
                     value = second,
                     onValueChange = {
                         second = it
@@ -206,17 +205,17 @@ private fun PinCard(
 
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 SakuButton(
-                    text = if (locking) "Save PIN" else "Turn off PIN",
+                    text = if (locking) copy.savePin else copy.turnOffPin,
                     onClick = {
                         val done = if (locking) {
                             when {
                                 !pin.isWellFormed(first) -> {
-                                    error = "Use exactly $AppPinLength digits."
+                                    error = copy.pinErrorLengthTemplate.fill(AppPinLength)
                                     false
                                 }
 
                                 first != second -> {
-                                    error = "The two codes don't match."
+                                    error = copy.pinErrorMismatch
                                     false
                                 }
 
@@ -226,7 +225,7 @@ private fun PinCard(
                             if (pin.disable(first)) {
                                 true
                             } else {
-                                error = "That code doesn't match."
+                                error = copy.pinErrorWrong
                                 false
                             }
                         }
@@ -236,7 +235,7 @@ private fun PinCard(
                     modifier = Modifier.weight(1f),
                 )
                 SakuButton(
-                    text = "Cancel",
+                    text = copy.cancel,
                     onClick = onDismiss,
                     variant = SakuButtonVariant.Ghost,
                 )

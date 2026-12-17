@@ -44,6 +44,7 @@ import sjrah.saku.domain.Repeat
 import sjrah.saku.domain.parseUsdToCents
 import sjrah.saku.domain.sampleToday
 import sjrah.saku.domain.sanitizeUsdInput
+import sjrah.saku.localization.*
 
 /**
  * Add a bill or a booking (design: the `add_record` task flow, answering a different question).
@@ -75,6 +76,9 @@ fun AddCommitmentScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.commitment
+    val labels = strings.labels
 
     var title by remember { mutableStateOf("") }
     var dueDay by remember { mutableStateOf(today.plusDays(DefaultLeadDays)) }
@@ -123,8 +127,8 @@ fun AddCommitmentScreen(
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = if (chosenKind == CommitmentKind.Booking) "New booking" else "New bill",
-            subtitle = if (chosenKind == CommitmentKind.Booking) "Something with a date" else "Money to pay",
+            title = if (chosenKind == CommitmentKind.Booking) copy.newBooking else copy.newBill,
+            subtitle = if (chosenKind == CommitmentKind.Booking) copy.subtitleBooking else copy.subtitleBill,
             onBack = onBack,
             modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
         )
@@ -140,11 +144,11 @@ fun AddCommitmentScreen(
             SakuTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = "What",
+                label = copy.what,
                 placeholder = if (chosenKind == CommitmentKind.Booking) {
-                    "Flight to Singapore"
+                    copy.placeholderFlight
                 } else {
-                    "Electricity"
+                    copy.placeholderElectricity
                 },
             )
 
@@ -166,21 +170,21 @@ fun AddCommitmentScreen(
             SakuChipPicker(
                 options = repeats,
                 selected = repeat,
-                optionLabel = { it.label },
+                optionLabel = { labels.repeat(it) },
                 onSelect = { repeat = it },
-                heading = "Repeats",
+                heading = copy.repeats,
             )
 
             SakuTextField(
                 value = amount,
                 onValueChange = { amount = sanitizeUsdInput(it) },
-                label = "How much",
-                placeholder = if (amountTbd) "Not known yet" else "0.00",
+                label = copy.howMuch,
+                placeholder = if (amountTbd) copy.amountPlaceholder else "0.00",
                 prefix = "$",
                 enabled = !amountTbd,
                 trailingContent = {
                     SakuChip(
-                        text = "Amount TBD",
+                        text = copy.amountTbdToggle,
                         variant = SakuChipVariant.Filter,
                         selected = amountTbd,
                         onClick = {
@@ -195,22 +199,22 @@ fun AddCommitmentScreen(
             SakuChipPicker(
                 options = CommitmentPockets,
                 selected = pocket,
-                optionLabel = { it },
+                optionLabel = { labels.pocket(it) },
                 onSelect = { pocket = it },
-                heading = "Pocket",
+                heading = copy.pocketHeading,
             )
 
             SakuTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = "Note",
-                placeholder = "Optional",
+                label = copy.note,
+                placeholder = copy.optional,
                 singleLine = false,
                 minHeight = 88.dp,
             )
 
             SakuButton(
-                text = if (chosenKind == CommitmentKind.Booking) "Add booking" else "Add bill",
+                text = if (chosenKind == CommitmentKind.Booking) copy.addBooking else copy.addBill,
                 onClick = ::save,
                 enabled = canSave,
                 icon = SakuIcons.Add,
@@ -243,9 +247,12 @@ private fun WhenPicker(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.commitment
+    val labels = strings.labels
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SakuLabel(text = "When", level = LabelLevel.Medium, color = colors.onSurfaceVariant)
+        SakuLabel(text = copy.whenLabel, level = LabelLevel.Medium, color = colors.onSurfaceVariant)
 
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -254,12 +261,12 @@ private fun WhenPicker(
         ) {
             SakuIconButton(
                 icon = SakuIcons.ChevronLeft,
-                contentDescription = "One day earlier",
+                contentDescription = copy.previousDay,
                 onClick = { onStep(-1) },
                 enabled = dueDay > today,
             )
             SakuMono(
-                text = dueDay.longLabel,
+                text = labels.dayLongLabel(dueDay),
                 level = MonoLevel.Medium,
                 color = colors.onSurface,
                 maxLines = 1,
@@ -267,7 +274,7 @@ private fun WhenPicker(
             )
             SakuIconButton(
                 icon = SakuIcons.ChevronRight,
-                contentDescription = "One day later",
+                contentDescription = copy.nextDay,
                 onClick = { onStep(1) },
             )
         }
@@ -276,9 +283,9 @@ private fun WhenPicker(
             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             verticalArrangement = Arrangement.spacedBy(spacing.sm),
         ) {
-            JumpChip("+1 day", onJump = { onStep(1) })
-            JumpChip("+1 week", onJump = { onSet(dueDay.plusDays(7)) })
-            JumpChip("+1 month", onJump = { onSet(dueDay.plusMonths(1)) })
+            JumpChip(copy.jumpDay, onJump = { onStep(1) })
+            JumpChip(copy.jumpWeek, onJump = { onSet(dueDay.plusDays(7)) })
+            JumpChip(copy.jumpMonth, onJump = { onSet(dueDay.plusMonths(1)) })
         }
     }
 }
@@ -296,9 +303,10 @@ private fun JumpChip(label: String, onJump: () -> Unit) {
 /** Bill or booking: the one question the chooser answers, kept here so a wrong pick costs one tap. */
 @Composable
 private fun KindPicker(selected: CommitmentKind, onSelect: (CommitmentKind) -> Unit) {
+    val labels = SakuStrings.current.labels
     val options = listOf(CommitmentKind.Bill, CommitmentKind.Booking)
     SakuSegmentedControl(
-        segments = options.map { SakuSegment(label = it.label) },
+        segments = options.map { SakuSegment(label = labels.commitmentKind(it)) },
         selectedIndex = options.indexOf(selected).coerceAtLeast(0),
         onSelect = { index -> onSelect(options[index]) },
     )

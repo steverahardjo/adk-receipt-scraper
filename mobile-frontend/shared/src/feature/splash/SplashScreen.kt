@@ -30,8 +30,7 @@ import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuLogo
 import sjrah.saku.designsystem.components.SakuTitle
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
 
 /** Entrance: the mark settles in. */
 private const val EntranceMillis = 820
@@ -154,7 +153,7 @@ fun SplashScreen(
             ) {
                 SakuTitle(text = "Saku", level = sjrah.saku.designsystem.components.TitleLevel.Large)
                 SakuLabel(
-                    text = stringResource(Res.string.splash_subtitle),
+                    text = SakuStrings.current.splash.subtitle,
                     level = LabelLevel.Medium,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,

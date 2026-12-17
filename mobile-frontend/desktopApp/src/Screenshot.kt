@@ -11,6 +11,7 @@ import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.Liquidity
+import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.feature.funds.AddAssetMode
 import sjrah.saku.nfc.DEMO_HOLDING_PAYLOAD
 import sjrah.saku.navigation.SakuRoute
@@ -33,7 +34,11 @@ import java.io.File
  * @param only capture names (or prefixes) to render; empty renders the whole set. Prefixes exist so
  *   `--only funds` re-renders the five funds shots instead of the thirty the file knows about.
  */
-fun renderScreenshots(outputDir: String, only: List<String> = emptyList()) {
+fun renderScreenshots(
+    outputDir: String,
+    only: List<String> = emptyList(),
+    language: SakuLanguage = SakuLanguage.English,
+) {
     val directory = File(outputDir).apply { mkdirs() }
     val selected = { name: String ->
         only.isEmpty() || only.any { name == it || name.startsWith(it) }
@@ -345,7 +350,7 @@ fun renderScreenshots(outputDir: String, only: List<String> = emptyList()) {
                 mode = capture.mode,
                 route = capture.route,
                 toast = capture.toast,
-                preview = capture.preview,
+                preview = capture.preview.copy(language = language),
                 height = capture.height,
             ),
         )

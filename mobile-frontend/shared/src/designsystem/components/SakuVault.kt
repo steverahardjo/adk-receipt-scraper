@@ -32,6 +32,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
 
 /**
  * The vault's shape token: 12dp, not the 24dp of a spending card.
@@ -239,6 +241,7 @@ fun SakuGoalCard(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current.components
     val clamped = progress.coerceIn(0f, 1f)
 
     Column(
@@ -272,7 +275,7 @@ fun SakuGoalCard(
                         maxLines = 1,
                     )
                     SakuMono(
-                        text = "of $targetLabel",
+                        text = strings.ofTargetTemplate.fill(targetLabel),
                         level = MonoLevel.Small,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
@@ -281,14 +284,14 @@ fun SakuGoalCard(
             }
             when {
                 matured -> SakuMono(
-                    text = "MATURED",
+                    text = strings.matured,
                     level = MonoLevel.Caption,
                     color = semantic.positive,
                     maxLines = 1,
                 )
 
                 onFund != null -> SakuChip(
-                    text = "Fund",
+                    text = strings.fund,
                     onClick = onFund,
                     containerColor = colors.primaryContainer,
                     contentColor = colors.onPrimaryContainer,

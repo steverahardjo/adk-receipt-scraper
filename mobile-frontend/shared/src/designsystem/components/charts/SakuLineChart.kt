@@ -42,6 +42,8 @@ import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import kotlin.math.roundToInt
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.domain.ChartPoint
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
 
 /** Horizontal breathing room between the plot and the chart edges; the scrub mapping shares it. */
 private val PlotInset = 6.dp
@@ -103,7 +105,7 @@ fun SakuLineChart(
     val strokeColor = if (lineColor == Color.Unspecified) colors.primaryContainer else lineColor
     val accentColor = if (highlightColor == Color.Unspecified) semantic.positive else highlightColor
     val gridColor = colors.outlineVariant.copy(alpha = 0.45f)
-    val description = contentDescription ?: "Line chart: ${data.spokenSummary()}"
+    val description = contentDescription ?: SakuStrings.current.components.lineChartPrefix.fill(data.spokenSummary())
     val modelProducer = remember { CartesianChartModelProducer() }
     val values = remember(data) { data.map { it.value } }
 

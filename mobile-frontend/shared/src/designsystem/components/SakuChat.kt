@@ -53,8 +53,8 @@ import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
 
 /** Who a message came from. Drives alignment, container and text colour. */
 enum class SakuChatRole {
@@ -250,7 +250,7 @@ fun SakuChatComposer(
     enabled: Boolean = true,
 ) {
     val colors = SakuTheme.colors
-    val resolvedPlaceholder = placeholder ?: stringResource(Res.string.composer_placeholder)
+    val resolvedPlaceholder = placeholder ?: SakuStrings.current.app.composerPlaceholder
     val spacing = SakuTheme.spacing
     val motion = SakuTheme.motion
 
@@ -326,14 +326,14 @@ fun SakuChatComposer(
                 if (onPickImage != null) {
                     ComposerAttachButton(
                         icon = SakuIcons.Image,
-                        contentDescription = stringResource(Res.string.attach_image),
+                        contentDescription = SakuStrings.current.app.attachImage,
                         onClick = onPickImage,
                     )
                 }
                 if (onPickFile != null) {
                     ComposerAttachButton(
                         icon = SakuIcons.AttachFile,
-                        contentDescription = stringResource(Res.string.attach_file),
+                        contentDescription = SakuStrings.current.app.attachFile,
                         onClick = onPickFile,
                     )
                 }
@@ -367,7 +367,7 @@ private fun SendButton(
     ) {
         Icon(
             imageVector = SakuIcons.Send,
-            contentDescription = stringResource(Res.string.send_prompt),
+            contentDescription = SakuStrings.current.app.sendPrompt,
             tint = if (enabled) colors.onPrimary else colors.outline,
             modifier = Modifier.size(18.dp),
         )
@@ -462,7 +462,7 @@ private fun ImageCandidate(
 
         RemoveBadge(
             onRemove = { onRemove(attachment) },
-            contentDescription = "Remove ${attachment.name}",
+            contentDescription = SakuStrings.current.components.removeAttachmentTemplate.fill(attachment.name),
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(2.dp),
@@ -522,7 +522,7 @@ private fun FileCandidate(
         }
         RemoveBadge(
             onRemove = { onRemove(attachment) },
-            contentDescription = "Remove ${attachment.name}",
+            contentDescription = SakuStrings.current.components.removeAttachmentTemplate.fill(attachment.name),
         )
     }
 }

@@ -63,6 +63,7 @@ import androidx.compose.ui.window.PopupProperties
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.localization.SakuStrings
 
 /**
  * Card variants from the sticker sheet: `card-elevated`, `card-action` and `card-interactive`.
@@ -490,10 +491,11 @@ fun SakuDropdown(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Choose",
+    label: String? = null,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val resolvedLabel = label ?: SakuStrings.current.components.choose
     var expanded by remember { mutableStateOf(false) }
     val selected = options.getOrNull(selectedIndex) ?: options.firstOrNull() ?: return
 
@@ -508,7 +510,7 @@ fun SakuDropdown(
                     role = Role.Button,
                 ) { expanded = true }
                 .semantics {
-                    contentDescription = label
+                    contentDescription = resolvedLabel
                     stateDescription = selected.title
                 }
                 .padding(

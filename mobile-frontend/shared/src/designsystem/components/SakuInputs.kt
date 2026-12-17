@@ -51,8 +51,8 @@ import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.designsystem.icon
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.appearanceToggle
 import sjrah.saku.designsystem.localizedLabel
 
 /**
@@ -340,10 +340,7 @@ fun SakuThemeToggle(
 
     SakuIconButton(
         icon = currentMode.icon,
-        contentDescription = stringResource(
-            Res.string.appearance_toggle,
-            currentMode.localizedLabel(),
-        ),
+        contentDescription = SakuStrings.current.app.appearanceToggle(currentMode.localizedLabel()),
         onClick = { onToggle?.invoke() ?: appearance?.cycle() },
         modifier = modifier,
     )

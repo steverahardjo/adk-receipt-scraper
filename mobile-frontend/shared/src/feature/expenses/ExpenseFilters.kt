@@ -6,6 +6,7 @@ import sjrah.saku.designsystem.components.SakuCalendarIntensity
 import sjrah.saku.domain.DaySpend
 import sjrah.saku.domain.Transaction
 import sjrah.saku.domain.TransactionKind
+import sjrah.saku.localization.ExpensesStrings
 
 /** Four buckets is as much shape as a 34dp cell can carry. */
 internal fun intensity(spend: Int, hottest: Int): SakuCalendarIntensity = when {
@@ -15,11 +16,18 @@ internal fun intensity(spend: Int, hottest: Int): SakuCalendarIntensity = when {
     else -> SakuCalendarIntensity.High
 }
 
-internal enum class TxFilter(val label: String) {
-    All("All"),
-    Expense("Expenses"),
-    Income("Income"),
-    Transfer("Transfers"),
+internal enum class TxFilter {
+    All,
+    Expense,
+    Income,
+    Transfer,
+}
+
+internal fun TxFilter.label(strings: ExpensesStrings): String = when (this) {
+    TxFilter.All -> strings.filterAll
+    TxFilter.Expense -> strings.filterExpense
+    TxFilter.Income -> strings.filterIncome
+    TxFilter.Transfer -> strings.filterTransfer
 }
 
 /** The visible rows: the calendar's period, narrowed by the chips and the search field. */

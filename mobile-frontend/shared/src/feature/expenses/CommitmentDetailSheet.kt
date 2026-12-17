@@ -42,6 +42,7 @@ import sjrah.saku.domain.CommitmentState
 import sjrah.saku.domain.CommitmentStatus
 import sjrah.saku.domain.Repeat
 import sjrah.saku.domain.sampleToday
+import sjrah.saku.localization.*
 
 /**
  * Opening a bill or a booking: the date as the subject, the money as an answer, and the paper that came
@@ -67,6 +68,10 @@ internal fun CommitmentDetailSheet(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.commitment
+    val expensesCopy = strings.expenses
+    val labels = strings.labels
     val state = commitment.stateOn(today)
     val isBooking = commitment.kind == CommitmentKind.Booking
 
@@ -84,8 +89,8 @@ internal fun CommitmentDetailSheet(
                 verticalArrangement = Arrangement.spacedBy(spacing.xs),
             ) {
                 SakuMono(
-                    text = "${commitment.kind.label.uppercase()} \u00B7 " +
-                        commitment.pocket.uppercase(),
+                    text = "${labels.commitmentKind(commitment.kind).uppercase()} \u00B7 " +
+                        labels.pocket(commitment.pocket).uppercase(),
                     level = MonoLevel.Caption,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -99,7 +104,7 @@ internal fun CommitmentDetailSheet(
             }
             SakuIconButton(
                 icon = SakuIcons.Close,
-                contentDescription = "Close",
+                contentDescription = expensesCopy.close,
                 onClick = onDismiss,
             )
         }
@@ -113,7 +118,7 @@ internal fun CommitmentDetailSheet(
         ) {
             SakuDayCell(
                 day = commitment.dueDay.day.toString(),
-                month = commitment.dueDay.monthLabel,
+                month = labels.dayMonthLabel(commitment.dueDay),
                 large = true,
             )
             Column(
@@ -121,18 +126,18 @@ internal fun CommitmentDetailSheet(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 SakuLabel(
-                    text = commitment.dueDay.longLabel,
+                    text = labels.dayLongLabel(commitment.dueDay),
                     level = LabelLevel.Large,
                     maxLines = 1,
                 )
                 SakuMono(
-                    text = commitment.dueSentence(today),
+                    text = labels.commitmentDueSentence(commitment, today),
                     level = MonoLevel.Small,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                 )
             }
-            SakuDuePill(tone = state.dueTone())
+            SakuDuePill(tone = state.dueTone(), text = labels.commitmentState(state))
         }
 
         // The figure: a bill leads with it, a booking states what is not known yet without pretending
@@ -143,13 +148,13 @@ internal fun CommitmentDetailSheet(
             verticalAlignment = Alignment.Bottom,
         ) {
             SakuMono(
-                text = commitment.amountLabel,
+                text = labels.commitmentAmountLabel(commitment),
                 level = MonoLevel.Medium,
                 color = if (commitment.hasAmount) colors.onSurface else colors.onSurfaceVariant,
                 maxLines = 1,
             )
             SakuMono(
-                text = if (commitment.repeat == Repeat.Once) "one-off" else commitment.repeat.label.lowercase(),
+                text = if (commitment.repeat == Repeat.Once) copy.oneOff else labels.repeat(commitment.repeat).lowercase(),
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -167,12 +172,8 @@ internal fun CommitmentDetailSheet(
 
         ProofsSection(
             proofs = proofs,
-            label = if (isBooking) "Confirmation" else "Proofs",
-            emptyMessage = if (isBooking) {
-                "No confirmation attached. Keep the PDF here and it is with you at the gate."
-            } else {
-                "No receipt attached. Add a photo or a PDF to keep the paper with the bill."
-            },
+            label = if (isBooking) copy.confirmation else expensesCopy.proofs,
+            emptyMessage = if (isBooking) copy.noConfirmation else copy.noReceipt,
             onOpen = { openProof = it },
             onAddProof = onAddProof,
         )
@@ -185,7 +186,7 @@ internal fun CommitmentDetailSheet(
                 SakuButton(
                     // A booking has no figure to settle, so its primary action is the paper it
                     // arrived with; a bill's is the settlement.
-                    text = if (isBooking) "Add confirmation" else "Mark as paid",
+                    text = if (isBooking) copy.addConfirmation else copy.markPaid,
                     onClick = {
                         if (isBooking) {
                             onAddProof()
@@ -198,7 +199,7 @@ internal fun CommitmentDetailSheet(
                     modifier = Modifier.weight(1f),
                 )
                 SakuButton(
-                    text = "Cancel",
+                    text = copy.cancel,
                     onClick = { onSettle(CommitmentStatus.Cancelled) },
                     variant = SakuButtonVariant.Ghost,
                     modifier = Modifier.weight(1f),
@@ -254,6 +255,8 @@ fun CommitmentDetailHost(
     onSettle: (Commitment, CommitmentStatus) -> Unit = { _, _ -> },
 ) {
     val toast = LocalSakuToast.current
+    val strings = SakuStrings.current
+    val copy = strings.expenses
     val commitment = state.commitment ?: return
 
     CommitmentDetailSheet(
@@ -266,7 +269,7 @@ fun CommitmentDetailHost(
         },
         onAddProof = {
             // Same seam the receipt sheet names: the picker is a platform pass, not a missing button.
-            toast?.show(pendingDocumentPickerToast("a confirmation"))
+            toast?.show(pendingDocumentPickerToast(copy, copy.pendingConfirmationDocument))
         },
     )
 }

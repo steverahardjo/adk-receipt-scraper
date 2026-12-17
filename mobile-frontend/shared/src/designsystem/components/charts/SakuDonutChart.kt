@@ -25,6 +25,8 @@ import com.patrykandpatrick.vico.compose.pie.data.PieChartModelProducer
 import com.patrykandpatrick.vico.compose.pie.data.pieModel
 import com.patrykandpatrick.vico.compose.pie.rememberPieChart
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
 
 /**
  * `donut-chart` — the category-breakdown ring from `design/screens/budget_spending_analytics`.
@@ -66,10 +68,9 @@ fun SakuDonutChart(
     val motion = SakuTheme.motion
     val visibleSlices = remember(slices) { slices.filter { it.value > 0f } }
     val track = if (trackColor == Color.Unspecified) colors.surfaceContainerHighest else trackColor
-    val description = contentDescription ?: visibleSlices.joinToString(
-        prefix = "Donut chart: ",
-        separator = ", ",
-    ) { slice -> "${slice.label} ${slice.value.toInt()}" }
+    val description = contentDescription ?: SakuStrings.current.components.donutChartPrefix.fill(
+        visibleSlices.joinToString(separator = ", ") { slice -> "${slice.label} ${slice.value.toInt()}" },
+    )
     val modelProducer = remember { PieChartModelProducer() }
 
     LaunchedEffect(modelProducer, visibleSlices) {

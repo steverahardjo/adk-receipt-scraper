@@ -52,6 +52,7 @@ import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.daemonStatus
 import sjrah.saku.domain.sampleWatchedApps
 import sjrah.saku.domain.watchSummary
+import sjrah.saku.localization.*
 
 @Composable
 internal fun AutomationSection(
@@ -60,31 +61,33 @@ internal fun AutomationSection(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.settings
+    val labels = strings.labels
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            SakuSectionHeader(title = "Automation")
+            SakuSectionHeader(title = copy.automation)
             SakuText(
-                text = "The work Saku does without being asked: file what arrives, read it, and " +
-                    "keep the numbers it converts with current.",
+                text = copy.automationBlurb,
                 style = SakuTheme.type.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
         }
 
-        SettingsBlock(title = "Statement parser") {
+        SettingsBlock(title = copy.statementParser) {
             StatementParserCard(preferences)
         }
 
-        SettingsBlock(title = "Mobile daemon") {
+        SettingsBlock(title = copy.mobileDaemon) {
             NotificationDaemonCard(preferences, onOpenDaemonApps)
         }
 
-        SettingsBlock(title = "Saku AI") {
+        SettingsBlock(title = copy.sakuAi) {
             AiCard(preferences)
         }
 
-        SettingsBlock(title = "Automatic pricing") {
+        SettingsBlock(title = copy.automaticPricing) {
             SakuListCard {
                 Column(
                     modifier = Modifier.padding(
@@ -95,24 +98,23 @@ internal fun AutomationSection(
                     ),
                 ) {
                     SakuText(
-                        text = "Stale rates move every converted figure on the home page. Saku " +
-                            "refreshes the ones it uses in the background.",
+                        text = copy.automaticPricingBlurb,
                         style = SakuTheme.type.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
                 }
                 SwitchRow(
-                    title = "Auto-fetch FX rates",
-                    subtitle = "${preferences.rateSource.label} \u00B7 " +
-                        preferences.rateSource.cadence,
+                    title = copy.autoFetchFx,
+                    subtitle = "${labels.rateSource(preferences.rateSource)} \u00B7 " +
+                        labels.rateSourceCadence(preferences.rateSource),
                     icon = SakuIcons.CurrencyExchange,
                     checked = preferences.autoFetchRates,
                     onCheckedChange = { preferences.autoFetchRates = it },
                     showDivider = true,
                 )
                 SwitchRow(
-                    title = "Auto-refresh asset prices",
-                    subtitle = "Quotes for the shares and funds you track",
+                    title = copy.autoRefreshAssets,
+                    subtitle = copy.autoRefreshAssetsSubtitle,
                     icon = SakuIcons.ShowChart,
                     checked = preferences.autoRefreshAssets,
                     onCheckedChange = { preferences.autoRefreshAssets = it },
@@ -127,6 +129,7 @@ internal fun AutomationSection(
 private fun StatementParserCard(preferences: SakuPreferences) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val inbox = preferences.inbox
@@ -144,15 +147,13 @@ private fun StatementParserCard(preferences: SakuPreferences) {
                         .background(SakuTheme.semantic.success),
                 )
                 SakuLabel(
-                    text = "Active",
+                    text = copy.active,
                     level = LabelLevel.Medium,
                     color = SakuTheme.semantic.success,
                 )
             }
             SakuText(
-                text = "Point another app at this address. Statements, invoices and receipts " +
-                    "that arrive here are parsed into transactions and filed into your pockets " +
-                    "\u2014 no integration, no password to hand over.",
+                text = copy.inboxBlurb,
                 style = SakuTheme.type.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
@@ -173,31 +174,30 @@ private fun StatementParserCard(preferences: SakuPreferences) {
                 )
                 SakuIconButton(
                     icon = SakuIcons.ContentCopy,
-                    contentDescription = "Copy inbox address",
+                    contentDescription = copy.copyInboxAddress,
                     onClick = { scope.launch { clipboard.copyPlainText(inbox.address) } },
                 )
             }
             SakuLabel(
-                text = "${inbox.storedCount} documents read so far",
+                text = copy.documentsReadTemplate.fill(inbox.storedCount),
                 level = LabelLevel.Medium,
                 color = colors.onSurfaceVariant,
             )
             InlineSwitch(
-                title = "File documents automatically",
-                subtitle = "Skip the review step for documents Saku is sure about",
+                title = copy.fileDocumentsAuto,
+                subtitle = copy.fileDocumentsAutoSubtitle,
                 checked = preferences.autoFileStatements,
                 onCheckedChange = { preferences.autoFileStatements = it },
             )
             SakuButton(
-                text = "Generate new address",
+                text = copy.generateNewAddress,
                 onClick = { preferences.regenerateInbox() },
                 variant = SakuButtonVariant.Tonal,
                 icon = SakuIcons.Autorenew,
                 modifier = Modifier.fillMaxWidth(),
             )
             SakuText(
-                text = "Generating a new address retires the current one immediately. Anything " +
-                    "sent to the old address is dropped.",
+                text = copy.generateNewAddressBlurb,
                 style = SakuTheme.type.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -220,6 +220,7 @@ private fun NotificationDaemonCard(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
     val daemonOn = preferences.notificationDaemon
     val access = preferences.notificationAccessGranted
     val watched = preferences.watchedApps
@@ -232,16 +233,14 @@ private fun NotificationDaemonCard(
             )
 
             SakuText(
-                text = "Android hands Saku the alerts your banking apps post, so a payment is " +
-                    "filed the moment it lands. The text is read here on this device: nothing " +
-                    "you were notified about leaves it.",
+                text = copy.daemonBlurb,
                 style = SakuTheme.type.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
 
             InlineSwitch(
-                title = "Read banking notifications",
-                subtitle = "Only the apps you allow, and only payment alerts",
+                title = copy.readBankingNotifications,
+                subtitle = copy.readBankingNotificationsSubtitle,
                 checked = daemonOn,
                 onCheckedChange = { enabled ->
                     preferences.notificationDaemon = enabled
@@ -252,11 +251,11 @@ private fun NotificationDaemonCard(
 
             if (daemonOn) {
                 SakuListRow(
-                    title = "Apps the daemon may read",
+                    title = copy.daemonAppsTitle,
                     subtitle = if (access) {
-                        "Tap to change which apps hand Saku their alerts"
+                        copy.daemonAppsSubtitleOn
                     } else {
-                        "Notification access is still off"
+                        copy.daemonAppsSubtitleOff
                     },
                     icon = SakuIcons.FilterList,
                     onClick = onOpenDaemonApps,
@@ -266,7 +265,10 @@ private fun NotificationDaemonCard(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             SakuMono(
-                                text = watchSummary(sampleWatchedApps, watched),
+                                text = copy.watchSummary(
+                                    sampleWatchedApps.count { it.id in watched },
+                                    sampleWatchedApps.size,
+                                ),
                                 level = MonoLevel.Small,
                                 color = colors.onSurfaceVariant,
                                 maxLines = 1,
@@ -282,7 +284,7 @@ private fun NotificationDaemonCard(
                 )
             } else {
                 SakuText(
-                    text = "Off, and reading nothing. Turn it on to choose which apps it may read.",
+                    text = copy.daemonOffBlurb,
                     style = SakuTheme.type.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
@@ -292,8 +294,10 @@ private fun NotificationDaemonCard(
 }
 
 @Composable
-private fun AiCard(preferences: SakuPreferences) {    val colors = SakuTheme.colors
+private fun AiCard(preferences: SakuPreferences) {
+    val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
     val ai = preferences.ai
     var keyInput by remember { mutableStateOf("") }
     var keyVisible by remember { mutableStateOf(false) }
@@ -330,9 +334,9 @@ private fun AiCard(preferences: SakuPreferences) {    val colors = SakuTheme.col
                 )
                 SakuLabel(
                     text = if (connected) {
-                        "Connected \u00B7 ${ai.provider.label}"
+                        copy.connectedTemplate.fill(ai.provider.label)
                     } else {
-                        "Bundled model"
+                        copy.bundledModel
                     },
                     level = LabelLevel.Medium,
                     color = if (connected) SakuTheme.semantic.success
@@ -340,14 +344,13 @@ private fun AiCard(preferences: SakuPreferences) {    val colors = SakuTheme.col
                 )
             }
             SakuText(
-                text = "Run the planner on your own model. Add an API key and every prompt Saku " +
-                    "AI sends is billed to your provider account, not to a Saku plan.",
+                text = copy.aiBlurb,
                 style = SakuTheme.type.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
 
             SakuLabel(
-                text = "Provider",
+                text = copy.provider,
                 level = LabelLevel.Medium,
                 color = colors.onSurfaceVariant,
             )
@@ -364,13 +367,12 @@ private fun AiCard(preferences: SakuPreferences) {    val colors = SakuTheme.col
 
             if (connected) {
                 SakuText(
-                    text = "Your key is stored on this device only and is never shown again. " +
-                        "Disconnect to remove it.",
+                    text = copy.keyStoredConnected,
                     style = SakuTheme.type.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
                 SakuButton(
-                    text = "Disconnect key",
+                    text = copy.disconnectKey,
                     onClick = {
                         ai.forget()
                         keyInput = ""
@@ -384,7 +386,7 @@ private fun AiCard(preferences: SakuPreferences) {    val colors = SakuTheme.col
                     value = keyInput,
                     onValueChange = { keyInput = it },
                     placeholder = ai.provider.keyPlaceholder,
-                    label = "API key",
+                    label = copy.apiKey,
                     leadingIcon = SakuIcons.Key,
                     visualTransformation = if (keyVisible) {
                         VisualTransformation.None
@@ -394,14 +396,14 @@ private fun AiCard(preferences: SakuPreferences) {    val colors = SakuTheme.col
                     trailingContent = {
                         SakuIconButton(
                             icon = if (keyVisible) SakuIcons.VisibilityOff else SakuIcons.Visibility,
-                            contentDescription = if (keyVisible) "Hide API key" else "Show API key",
+                            contentDescription = if (keyVisible) copy.hideApiKey else copy.showApiKey,
                             onClick = { keyVisible = !keyVisible },
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 SakuButton(
-                    text = "Connect key",
+                    text = copy.connectKey,
                     onClick = {
                         if (ai.submitKey(keyInput)) keyInput = ""
                     },
@@ -410,9 +412,7 @@ private fun AiCard(preferences: SakuPreferences) {    val colors = SakuTheme.col
                     modifier = Modifier.fillMaxWidth(),
                 )
                 SakuText(
-                    text = "The key is stored on this device only and never leaves it except in " +
-                        "calls to your provider. Saku AI keeps working with bundled models when " +
-                        "no key is set.",
+                    text = copy.keyStoredBlurb,
                     style = SakuTheme.type.bodySmall,
                     color = colors.onSurfaceVariant,
                 )

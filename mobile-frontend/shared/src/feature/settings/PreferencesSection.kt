@@ -27,46 +27,53 @@ import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.icon
 import sjrah.saku.domain.SakuLanguage
+import sjrah.saku.domain.BudgetPeriod
+import sjrah.saku.domain.BudgetSnapshot
+import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.SakuPreferences
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.sampleBudget
+import sjrah.saku.domain.sampleToday
+import sjrah.saku.localization.*
 import sjrah.saku.designsystem.localizedLabel
 
 @Composable
 internal fun PreferencesSection(
     preferences: SakuPreferences,
     onOpenBudgets: () -> Unit,
+    budget: BudgetSnapshot = sampleBudget(BudgetPeriod.December),
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            SakuSectionHeader(title = "Preferences")
+            SakuSectionHeader(title = copy.preferences)
             SakuText(
-                text = "How Saku looks, reads and converts \u2014 on this device.",
+                text = copy.preferencesBlurb,
                 style = SakuTheme.type.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
         }
 
-        SettingsBlock(title = "Appearance") {
+        SettingsBlock(title = copy.appearance) {
             AppearanceCard()
         }
 
-        SettingsBlock(title = "Language & region") {
+        SettingsBlock(title = copy.languageRegion) {
             LanguageCard(preferences)
         }
 
-        SettingsBlock(title = "Foreign exchange") {
+        SettingsBlock(title = copy.foreignExchange) {
             ForeignExchangeCard(preferences)
         }
 
-        SettingsBlock(title = "Amounts") {
+        SettingsBlock(title = copy.amounts) {
             SakuListCard {
                 SwitchRow(
-                    title = "Obfuscate numbers",
-                    subtitle = "Mask every balance until you tap it",
+                    title = copy.obfuscate,
+                    subtitle = copy.obfuscateSubtitle,
                     icon = SakuIcons.VisibilityOff,
                     checked = preferences.obfuscateNumbers,
                     onCheckedChange = { preferences.obfuscateNumbers = it },
@@ -74,8 +81,8 @@ internal fun PreferencesSection(
             }
         }
 
-        SettingsBlock(title = "Budgeting") {
-            BudgetingCard(preferences, onOpenBudgets)
+        SettingsBlock(title = copy.budgeting) {
+            BudgetingCard(preferences, onOpenBudgets, budget)
         }
     }
 }
@@ -84,13 +91,14 @@ internal fun PreferencesSection(
 private fun AppearanceCard() {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.settings
     val appearance = LocalSakuAppearance.current
     val selected = appearance?.mode ?: SakuThemeMode.System
 
     SakuCard(variant = SakuCardVariant.Elevated) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
             SakuText(
-                text = "Dark is the designed default; every screen holds up in light.",
+                text = copy.appearanceBlurb,
                 style = SakuTheme.type.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -124,7 +132,7 @@ private fun LanguageCard(preferences: SakuPreferences) {
             ),
         ) {
             SakuText(
-                text = stringResource(Res.string.language_help),
+                text = SakuStrings.current.app.languageHelp,
                 style = SakuTheme.type.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -139,7 +147,7 @@ private fun LanguageCard(preferences: SakuPreferences) {
                     if (preferences.language == language) {
                         Icon(
                             imageVector = SakuIcons.Check,
-                            contentDescription = stringResource(Res.string.selected),
+                            contentDescription = SakuStrings.current.app.selected,
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp),
                         )
@@ -154,16 +162,20 @@ private fun LanguageCard(preferences: SakuPreferences) {
 @Composable
 private fun ForeignExchangeCard(preferences: SakuPreferences) {
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.settings
+    val labels = strings.labels
 
     SakuListCard {
         SakuListRow(
-            title = "Base currency",
+            title = copy.baseCurrency,
             subtitle = "USD \u00B7 $",
             icon = SakuIcons.Payments,
         )
         SakuListRow(
-            title = "Rate source",
-            subtitle = "${preferences.rateSource.label} \u00B7 ${preferences.rateSource.cadence}",
+            title = copy.rateSource,
+            subtitle = "${labels.rateSource(preferences.rateSource)} \u00B7 " +
+                labels.rateSourceCadence(preferences.rateSource),
             icon = SakuIcons.CurrencyExchange,
             showDivider = true,
         )
@@ -176,7 +188,7 @@ private fun ForeignExchangeCard(preferences: SakuPreferences) {
             ),
         ) {
             SakuText(
-                text = "Foreign spending is converted at the rate of the day it was recorded.",
+                text = copy.fxBlurb,
                 style = SakuTheme.type.bodySmall,
                 color = SakuTheme.colors.onSurfaceVariant,
             )
@@ -188,33 +200,37 @@ private fun ForeignExchangeCard(preferences: SakuPreferences) {
 private fun BudgetingCard(
     preferences: SakuPreferences,
     onOpenBudgets: () -> Unit,
+    budget: BudgetSnapshot,
 ) {
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.settings
+    val labels = strings.labels
 
     SakuListCard {
         SakuListRow(
-            title = "Pocket caps",
-            subtitle = "Adjust this month's limits",
+            title = copy.pocketCaps,
+            subtitle = copy.pocketCapsSubtitle,
             icon = SakuIcons.Tune,
             trailing = { ChevronTrailing() },
             onClick = onOpenBudgets,
         )
         SwitchRow(
-            title = "Roll over unused cap",
-            subtitle = "Carry the remainder into January",
+            title = copy.rollover,
+            subtitle = copy.rolloverSubtitle,
             icon = SakuIcons.Savings,
             checked = preferences.rolloverUnusedCap,
             onCheckedChange = { preferences.rolloverUnusedCap = it },
             showDivider = true,
         )
         SakuListRow(
-            title = "Monthly cap",
-            subtitle = "December 2026",
+            title = copy.monthlyCap,
+            subtitle = labels.monthLabel(CalendarMonth.of(sampleToday)),
             icon = SakuIcons.AccountBalance,
             showDivider = true,
             trailing = {
                 SakuMono(
-                    text = "$3,000.00",
+                    text = formatUsd(budget.capCents),
                     level = MonoLevel.Medium,
                     color = SakuTheme.colors.onSurface,
                 )
@@ -229,7 +245,7 @@ private fun BudgetingCard(
             ),
         ) {
             SakuLabel(
-                text = "Unused cap rolls into January only when the switch is on.",
+                text = copy.rolloverBlurb,
                 level = LabelLevel.Small,
                 color = SakuTheme.colors.onSurfaceVariant,
             )

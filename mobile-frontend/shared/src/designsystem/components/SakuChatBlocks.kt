@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.localization.SakuStrings
 import sjrah.saku.designsystem.components.charts.SakuBarChart
 import sjrah.saku.designsystem.components.charts.SakuChartLegend
 import sjrah.saku.designsystem.components.charts.SakuChartLegendItem
@@ -181,11 +182,12 @@ fun SakuChatChoices(
     onToggle: (String) -> Unit,
     modifier: Modifier = Modifier,
     multiSelect: Boolean = false,
-    confirmLabel: String = "Send choice",
+    confirmLabel: String? = null,
     onConfirm: (() -> Unit)? = null,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current.components
 
     Column(
         modifier = modifier
@@ -206,7 +208,7 @@ fun SakuChatChoices(
                 modifier = Modifier.size(spacing.lg),
             )
             SakuMono(
-                text = if (multiSelect) "Pick any" else "Pick one",
+                text = if (multiSelect) strings.pickAny else strings.pickOne,
                 level = MonoLevel.Small,
                 color = colors.primary,
                 maxLines = 1,
@@ -266,7 +268,7 @@ fun SakuChatChoices(
 
         if (multiSelect && onConfirm != null) {
             SakuButton(
-                text = confirmLabel,
+                text = confirmLabel ?: strings.sendChoice,
                 onClick = onConfirm,
                 variant = SakuButtonVariant.Tonal,
                 icon = SakuIcons.Send,
@@ -302,6 +304,12 @@ fun SakuChatFile(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current.components
+    val kindLabel = when (kind) {
+        SakuChatFileKind.Pdf -> strings.pdfKind
+        SakuChatFileKind.Csv -> "CSV"
+        SakuChatFileKind.Image -> strings.imageFileKind
+    }
     val glyph: ImageVector = if (kind == SakuChatFileKind.Image) {
         SakuIcons.Image
     } else {
@@ -338,7 +346,7 @@ fun SakuChatFile(
         ) {
             SakuLabel(text = name, level = LabelLevel.Large, maxLines = 1)
             SakuMono(
-                text = listOf(kind.label, detail, sizeLabel).filter { it.isNotEmpty() }.joinToString(" · "),
+                text = listOf(kindLabel, detail, sizeLabel).filter { it.isNotEmpty() }.joinToString(" · "),
                 level = MonoLevel.Small,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -354,7 +362,7 @@ fun SakuChatFile(
             if (downloaded) {
                 Icon(
                     imageVector = SakuIcons.Check,
-                    contentDescription = "Downloaded",
+                    contentDescription = strings.downloaded,
                     tint = SakuTheme.semantic.positive,
                     modifier = Modifier.size(18.dp),
                 )
@@ -394,12 +402,13 @@ enum class SakuChatSourceKind {
 fun SakuChatSources(
     sources: List<SakuChatSource>,
     modifier: Modifier = Modifier,
-    label: String = "Sources",
+    label: String? = null,
     onSourceClick: ((SakuChatSource) -> Unit)? = null,
 ) {
     if (sources.isEmpty()) return
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val resolvedLabel = label ?: SakuStrings.current.components.sources
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         Box(
@@ -414,7 +423,7 @@ fun SakuChatSources(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             SakuMono(
-                text = label.uppercase(),
+                text = resolvedLabel.uppercase(),
                 level = MonoLevel.Small,
                 color = colors.onSurfaceVariant,
                 modifier = Modifier.padding(end = spacing.xs),

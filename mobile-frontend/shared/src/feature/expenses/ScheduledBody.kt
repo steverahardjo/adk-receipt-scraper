@@ -23,6 +23,10 @@ import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.domain.CalendarDay
 import sjrah.saku.domain.Commitment
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.localization.ExpensesStrings
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
+import sjrah.saku.localization.pocket
 
 /** The schedule window: a month forward is far enough to plan, short enough to stay a list. */
 internal const val ScheduleWindowDays = 30
@@ -46,6 +50,7 @@ internal fun ScheduledBody(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.expenses
     val overdueCount = upcoming.count { it.dueDay < today }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
@@ -59,14 +64,14 @@ internal fun ScheduledBody(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 SakuMono(
-                    text = "Scheduled · next $ScheduleWindowDays days · ${formatUsd(dueCents)} due",
+                    text = copy.scheduledSummaryTemplate.fill(ScheduleWindowDays, formatUsd(dueCents)),
                     level = MonoLevel.Small,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                 )
                 if (overdueCount > 0) {
                     SakuMono(
-                        text = "$overdueCount overdue",
+                        text = copy.overdueCountTemplate.fill(overdueCount),
                         level = MonoLevel.Caption,
                         color = semantic.negative,
                         maxLines = 1,
@@ -75,7 +80,7 @@ internal fun ScheduledBody(
             }
             if (upcoming.isNotEmpty()) {
                 SakuChip(
-                    text = "New",
+                    text = copy.newAction,
                     variant = SakuChipVariant.Action,
                     onClick = onNew,
                     leadingIcon = SakuIcons.Add,
@@ -90,20 +95,20 @@ internal fun ScheduledBody(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SakuBody(
-                    text = "Nothing scheduled in the next $ScheduleWindowDays days.",
+                    text = copy.nothingScheduledNextTemplate.fill(ScheduleWindowDays),
                     level = BodyLevel.Medium,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 SakuChip(
-                    text = "New",
+                    text = copy.newAction,
                     variant = SakuChipVariant.Action,
                     onClick = onNew,
                     leadingIcon = SakuIcons.Add,
                 )
             }
         } else {
-            scheduleGroups(upcoming, today).forEach { group ->
+            scheduleGroups(upcoming, today, copy).forEach { group ->
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     SakuMono(
                         text = "${group.label} · ${group.items.size}",
@@ -139,10 +144,11 @@ internal fun SelectedSchedule(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.expenses
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         SakuMono(
-            text = "$label · scheduled",
+            text = copy.selectedScheduledTemplate.fill(label),
             level = MonoLevel.Caption,
             color = colors.onSurfaceVariant,
             maxLines = 1,
@@ -171,6 +177,7 @@ private data class CommitmentGroup(
 private fun scheduleGroups(
     upcoming: List<Commitment>,
     today: CalendarDay,
+    strings: ExpensesStrings,
 ): List<CommitmentGroup> {
     val overdue = upcoming.filter { it.dueDay < today }
     val ahead = upcoming.filter { it.dueDay >= today }
@@ -178,9 +185,9 @@ private fun scheduleGroups(
     val nextWeek = ahead.filter { today.daysUntil(it.dueDay) in 7..13 }
     val later = ahead.filter { today.daysUntil(it.dueDay) >= 14 }
     return listOf(
-        CommitmentGroup("OVERDUE", overdue, urgent = true),
-        CommitmentGroup("THIS WEEK", thisWeek),
-        CommitmentGroup("NEXT WEEK", nextWeek),
-        CommitmentGroup("LATER", later),
+        CommitmentGroup(strings.groupOverdue, overdue, urgent = true),
+        CommitmentGroup(strings.groupThisWeek, thisWeek),
+        CommitmentGroup(strings.groupNextWeek, nextWeek),
+        CommitmentGroup(strings.groupLater, later),
     ).filter { it.items.isNotEmpty() }
 }

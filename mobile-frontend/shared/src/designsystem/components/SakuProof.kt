@@ -25,6 +25,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.localization.SakuStrings
 
 /** What a proof row draws: one photo, or one page of a document. */
 enum class SakuProofKind(val label: String) {
@@ -74,6 +75,7 @@ fun SakuProofRow(
     showDivider: Boolean = false,
 ) {
     val colors = SakuTheme.colors
+    val strings = SakuStrings.current.components
 
     SakuListRow(
         title = proof.name,
@@ -87,7 +89,10 @@ fun SakuProofRow(
         onClick = onClick,
         trailing = {
             SakuMono(
-                text = proof.pageLabel ?: proof.kind.label,
+                text = proof.pageLabel ?: when (proof.kind) {
+                    SakuProofKind.Image -> strings.photoKind.uppercase()
+                    SakuProofKind.Pdf -> strings.pdfKind.uppercase()
+                },
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -158,7 +163,7 @@ fun SakuProofViewer(
                     }
                     SakuIconButton(
                         icon = SakuIcons.Close,
-                        contentDescription = "Close proof",
+                        contentDescription = SakuStrings.current.components.closeProof,
                         onClick = onDismiss,
                         containerColor = Color.White.copy(alpha = 0.12f),
                         contentColor = ViewerInk,

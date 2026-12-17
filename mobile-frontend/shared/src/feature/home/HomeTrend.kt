@@ -39,6 +39,10 @@ import sjrah.saku.domain.ChartPoint
 import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.NetWorthTrend
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.fill
+import sjrah.saku.localization.localizeDateText
+import sjrah.saku.localization.netWorthRange
 
 /**
  * What the Home hero shows: the stat grid, or one of the two net-worth windows.
@@ -68,9 +72,11 @@ internal fun NetWorthTrendPage(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val labels = strings.labels
     val points = remember(trend, range) { trend.series(range) }
-    val chartData = remember(points) {
-        points.map { ChartPoint(it.label, it.cents / 100f) }
+    val chartData = remember(points, labels) {
+        points.map { ChartPoint(labels.localizeDateText(it.label), it.cents / 100f) }
     }
     val index = (scrubIndex ?: points.lastIndex).coerceIn(points.indices)
     val point = points[index]
@@ -83,7 +89,7 @@ internal fun NetWorthTrendPage(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SakuMono(
-                text = range.label.uppercase(),
+                text = strings.labels.netWorthRange(range).uppercase(),
                 level = MonoLevel.Small,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -101,7 +107,7 @@ internal fun NetWorthTrendPage(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 SakuMono(
-                    text = point.caption,
+                    text = labels.localizeDateText(point.caption),
                     level = MonoLevel.Small,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -133,7 +139,10 @@ internal fun NetWorthTrendPage(
             // A balance never comes near zero, so the chart has to fill the plot with the week's
             // actual swing rather than a share of the total.
             tightRange = true,
-            contentDescription = "Net worth, ${range.label.lowercase()}: ${trend.changeLabel(range)}",
+            contentDescription = strings.home.netWorthContentDescription.fill(
+                strings.labels.netWorthRange(range).lowercase(),
+                trend.changeLabel(range),
+            ),
         )
     }
 }

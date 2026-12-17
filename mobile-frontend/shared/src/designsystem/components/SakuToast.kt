@@ -60,8 +60,7 @@ import kotlinx.coroutines.launch
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
 
 /** Semantic weight of a toast; picks the icon tile colour and the default icon. */
 enum class SakuToastTone { Neutral, Success, Warning, Error }
@@ -365,7 +364,7 @@ fun SakuToast(
             ) {
                 Icon(
                     imageVector = SakuIcons.Close,
-                    contentDescription = stringResource(Res.string.dismiss),
+                    contentDescription = SakuStrings.current.app.dismiss,
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(16.dp),
                 )

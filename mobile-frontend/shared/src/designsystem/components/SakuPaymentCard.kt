@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.localization.SakuStrings
 
 /** ISO/IEC 7810 ID-1 — a payment card is 85.6 × 53.98mm. */
 private const val CardAspectRatio = 1.586f
@@ -204,6 +205,7 @@ fun SakuPaymentCard(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                val strings = SakuStrings.current.components
                 SakuText(
                     text = number,
                     style = type.monoMedium.copy(
@@ -216,14 +218,14 @@ fun SakuPaymentCard(
                 )
                 Row(verticalAlignment = Alignment.Bottom) {
                     FaceField(
-                        label = "CARD HOLDER",
+                        label = strings.cardHolder,
                         value = holder,
                         face = face,
                         modifier = Modifier.weight(1f),
                     )
                     if (network != null) {
                         Spacer(Modifier.width(12.dp))
-                        FaceField(label = "VALID THRU", value = expiry, face = face)
+                        FaceField(label = strings.validThru, value = expiry, face = face)
                     }
                     Spacer(Modifier.weight(0.6f))
                     NetworkMark(network = network, face = face)

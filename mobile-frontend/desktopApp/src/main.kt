@@ -6,7 +6,9 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import sjrah.saku.app.SakuPreviewApp
+import sjrah.saku.app.SakuPreviewOptions
 import sjrah.saku.designsystem.SakuThemeMode
+import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.navigation.SakuRoute
 import sjrah.saku.navigation.SakuTab
 
@@ -20,9 +22,11 @@ fun main(args: Array<String>) {
             ?.map { it.trim() }
             ?.filter { it.isNotEmpty() }
             .orEmpty()
+        val language = args.valueFor("--language")?.let(::parseLanguage) ?: SakuLanguage.English
         renderScreenshots(
             outputDir = args.getOrNull(screenshotFlag + 1) ?: "build/screenshots",
             only = only,
+            language = language,
         )
         return
     }
@@ -30,6 +34,7 @@ fun main(args: Array<String>) {
     // Direct-route preview mode: `./kotlin run -m desktopApp -- --route expenses --appearance dark`.
     val start = args.valueFor("--route")?.let(::parseRoute)
     val appearance = args.valueFor("--appearance")?.let(::parseAppearance) ?: SakuThemeMode.System
+    val language = args.valueFor("--language")?.let(::parseLanguage) ?: SakuLanguage.English
 
     application {
         Window(
@@ -37,7 +42,15 @@ fun main(args: Array<String>) {
             title = "Saku",
             state = rememberWindowState(size = DpSize(390.dp, 884.dp)),
         ) {
-            if (start == null) App() else SakuPreviewApp(start = start, appearance = appearance)
+            if (start == null) {
+                App()
+            } else {
+                SakuPreviewApp(
+                    start = start,
+                    appearance = appearance,
+                    preview = SakuPreviewOptions(language = language),
+                )
+            }
         }
     }
 }
@@ -67,3 +80,11 @@ private fun parseAppearance(value: String): SakuThemeMode = when (value.lowercas
     "system" -> SakuThemeMode.System
     else -> error("Unknown appearance \"$value\". Try dark, light or system.")
 }
+
+private fun parseLanguage(value: String): SakuLanguage = SakuLanguage.entries.firstOrNull {
+    it.languageCode.equals(value, ignoreCase = true) ||
+        it.tag.equals(value, ignoreCase = true) ||
+        it.label.equals(value, ignoreCase = true)
+} ?: error(
+    "Unknown language \"$value\". Try " + SakuLanguage.entries.joinToString { it.languageCode },
+)

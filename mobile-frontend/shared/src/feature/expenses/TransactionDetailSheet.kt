@@ -47,6 +47,7 @@ import sjrah.saku.domain.Proof
 import sjrah.saku.domain.ProofKind
 import sjrah.saku.domain.Transaction
 import sjrah.saku.domain.TransactionKind
+import sjrah.saku.localization.*
 import sjrah.saku.resources.Res
 import sjrah.saku.resources.saku_proof_invoice
 import sjrah.saku.resources.saku_proof_receipt
@@ -73,6 +74,9 @@ internal fun TransactionDetailSheet(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.expenses
+    val labels = strings.labels
 
     val proofs = row.proofs.map { it.toContent() }
     var openProof by remember(row, initialProofIndex) {
@@ -109,7 +113,7 @@ internal fun TransactionDetailSheet(
                     overflow = TextOverflow.Ellipsis,
                 )
                 SakuMono(
-                    text = "${row.pocket} · ${row.time}",
+                    text = "${labels.pocket(row.pocket)} · ${row.time}",
                     level = MonoLevel.Small,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -117,14 +121,14 @@ internal fun TransactionDetailSheet(
             }
             SakuIconButton(
                 icon = SakuIcons.Close,
-                contentDescription = "Close",
+                contentDescription = copy.close,
                 onClick = onDismiss,
             )
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             SakuMono(
-                text = "AMOUNT PAID",
+                text = copy.amountPaid,
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -148,9 +152,9 @@ internal fun TransactionDetailSheet(
                 horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                SakuTag(text = row.kind.label)
+                SakuTag(text = labels.transactionKind(row.kind))
                 SakuMono(
-                    text = row.date.longLabel,
+                    text = labels.dayLongLabel(row.date),
                     level = MonoLevel.Small,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -177,22 +181,25 @@ internal fun TransactionDetailSheet(
 private fun DetailsSection(row: Transaction) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.expenses
+    val labels = strings.labels
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SakuRuleHeader(title = "Details", trailing = "READ ONLY")
+        SakuRuleHeader(title = copy.detailsHeading, trailing = copy.readOnly)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(colors.surfaceContainerLow)
                 .padding(horizontal = spacing.lg, vertical = spacing.xs),
         ) {
-            DetailRow(label = "Date", value = row.date.longLabel, showDivider = false)
-            DetailRow(label = "Time", value = row.time)
-            DetailRow(label = "Pocket", value = row.pocket)
-            DetailRow(label = "Type", value = row.kind.label)
+            DetailRow(label = copy.detailDate, value = labels.dayLongLabel(row.date), showDivider = false)
+            DetailRow(label = copy.detailTime, value = row.time)
+            DetailRow(label = copy.detailPocket, value = labels.pocket(row.pocket))
+            DetailRow(label = copy.detailType, value = labels.transactionKind(row.kind))
             DetailRow(
-                label = "Note",
-                value = row.note.ifBlank { "No note added" },
+                label = copy.detailNote,
+                value = row.note.ifBlank { copy.noNote },
                 muted = row.note.isBlank(),
                 showDivider = false,
             )
@@ -256,24 +263,27 @@ internal fun ProofsSection(
     proofs: List<SakuProofContent>,
     onOpen: (SakuProofContent) -> Unit,
     onAddProof: () -> Unit,
-    label: String = "Proofs",
-    emptyMessage: String = "No receipt attached. Add a photo or a PDF to keep the paper with the row.",
+    label: String? = null,
+    emptyMessage: String? = null,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.expenses
+    val resolvedLabel = label ?: copy.proofs
+    val resolvedEmpty = emptyMessage ?: copy.proofsEmpty
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         SakuRuleHeader(
-            title = label,
+            title = resolvedLabel,
             trailing = when (proofs.size) {
-                0 -> "NONE"
-                1 -> "1 ATTACHED"
-                else -> "${proofs.size} ATTACHED"
+                0 -> copy.proofsNone
+                1 -> copy.proofsOne
+                else -> copy.proofsManyTemplate.fill(proofs.size)
             },
         )
         if (proofs.isEmpty()) {
             SakuBody(
-                text = emptyMessage,
+                text = resolvedEmpty,
                 level = BodyLevel.Medium,
                 color = colors.onSurfaceVariant,
             )
@@ -289,7 +299,7 @@ internal fun ProofsSection(
             }
         }
         SakuChip(
-            text = "Add proof",
+            text = copy.addProof,
             onClick = onAddProof,
             leadingIcon = SakuIcons.AttachFile,
             containerColor = colors.surfaceContainerHigh,
@@ -305,21 +315,24 @@ internal fun ProofsSection(
  * Once a real picker lands, this mapping is the single function that has to change.
  */
 @Composable
-internal fun Proof.toContent(): SakuProofContent = SakuProofContent(
-    name = name,
-    caption = caption,
-    kind = when (kind) {
-        ProofKind.Image -> SakuProofKind.Image
-        ProofKind.Pdf -> SakuProofKind.Pdf
-    },
-    image = painterResource(
-        when (kind) {
-            ProofKind.Image -> Res.drawable.saku_proof_receipt
-            ProofKind.Pdf -> Res.drawable.saku_proof_invoice
+internal fun Proof.toContent(): SakuProofContent {
+    val components = SakuStrings.current.components
+    return SakuProofContent(
+        name = name,
+        caption = components.proofCaption(this),
+        kind = when (kind) {
+            ProofKind.Image -> SakuProofKind.Image
+            ProofKind.Pdf -> SakuProofKind.Pdf
         },
-    ),
-    pageLabel = pageLabel,
-)
+        image = painterResource(
+            when (kind) {
+                ProofKind.Image -> Res.drawable.saku_proof_receipt
+                ProofKind.Pdf -> Res.drawable.saku_proof_invoice
+            },
+        ),
+        pageLabel = components.proofPageLabel(this),
+    )
+}
 
 /**
  * Which row's detail is open, if any — the one piece of state a list needs to make its rows tappable.
@@ -359,6 +372,7 @@ fun TransactionDetailHost(
     initialProofIndex: Int? = null,
 ) {
     val toast = LocalSakuToast.current
+    val copy = SakuStrings.current.expenses
     val row = state.row ?: return
 
     TransactionDetailSheet(
@@ -366,7 +380,7 @@ fun TransactionDetailHost(
         onDismiss = state::close,
         onAddProof = {
             // The picker is a platform seam like the CSV export's: say so instead of pretending.
-            toast?.show(pendingDocumentPickerToast("a proof"))
+            toast?.show(pendingDocumentPickerToast(copy, copy.pendingProofDocument))
         },
         initialProofIndex = initialProofIndex,
     )

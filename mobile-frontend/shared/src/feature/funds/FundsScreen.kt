@@ -40,14 +40,15 @@ import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.AssetKind
 import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.Liquidity
+import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
 import sjrah.saku.domain.sampleToday
 import sjrah.saku.feature.sources.SourceDetailOverlay
 import sjrah.saku.feature.sources.liquidSources
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.*
 
 /**
  * Funds: what you hold, split into what you could spend and what you could not.
@@ -87,14 +88,17 @@ fun FundsScreen(
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val motion = SakuTheme.motion
+    val strings = SakuStrings.current
+    val labels = strings.labels
+    val copy = strings.funds
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     val toast = LocalSakuToast.current
     SakuChromeScrollDriver(scrollState)
 
-    val sources = remember(portfolio) { portfolio.liquidSources() }
-    val laneOptions = remember(portfolio) {
-        Liquidity.entries.map { it.option(portfolio) }
+    val sources = remember(portfolio, strings) { portfolio.liquidSources(strings) }
+    val laneOptions = remember(portfolio, labels, copy) {
+        Liquidity.entries.map { it.option(portfolio, labels, copy) }
     }
     var lane by remember { mutableStateOf(initialLane) }
     // The kind another screen pointed at; it leads the lane until the lane is switched by hand.
@@ -121,7 +125,7 @@ fun FundsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
-            title = stringResource(Res.string.title_funds),
+            title = SakuStrings.current.funds.title,
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
@@ -148,7 +152,7 @@ fun FundsScreen(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                     SakuMono(
-                        text = "TOTAL HOLDINGS",
+                        text = copy.totalHoldings,
                         level = MonoLevel.Caption,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
@@ -162,12 +166,16 @@ fun FundsScreen(
                             text = formatUsd(portfolio.netWorthCents),
                             modifier = Modifier.weight(1f),
                         )
-                        SakuDeltaBadge(text = weekDeltaLabel())
+                        SakuDeltaBadge(text = labels.netWorthPercentLabel(sampleNetWorth, NetWorthRange.Week))
                     }
                     // The two lanes in one mono line: the rail below shows the ratio, this states it.
                     SakuMono(
-                        text = "Liquid ${formatUsd(portfolio.liquidCents, compact = true)}" +
-                            " \u00B7 Illiquid ${formatUsd(portfolio.illiquidCents, compact = true)}",
+                        text = copy.lanesSummaryTemplate.fill(
+                            labels.liquidity(Liquidity.Liquid),
+                            formatUsd(portfolio.liquidCents, compact = true),
+                            labels.liquidity(Liquidity.Illiquid),
+                            formatUsd(portfolio.illiquidCents, compact = true),
+                        ),
                         level = MonoLevel.Small,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
@@ -181,7 +189,7 @@ fun FundsScreen(
                         onSelect = { index ->
                             selectLane(Liquidity.entries[index])
                         },
-                        label = "Holdings lane",
+                        label = copy.holdingsLane,
                     )
                     LiquidityStrata(
                         portfolio = portfolio,
@@ -213,8 +221,8 @@ fun FundsScreen(
                             onFund = { goal ->
                                 toast?.show(
                                     SakuToastData(
-                                        title = "Not wired yet",
-                                        message = "Funding ${goal.title} needs the transfer rail.",
+                                        title = copy.notWiredTitle,
+                                        message = copy.fundingGoalMessageTemplate.fill(goal.title),
                                         tone = SakuToastTone.Neutral,
                                     ),
                                 )

@@ -19,8 +19,12 @@ import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.SakuUser
 import sjrah.saku.domain.SampleUser
-import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.resources.*
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.domain.BudgetPeriod
+import sjrah.saku.domain.BudgetSnapshot
+import sjrah.saku.domain.PortfolioSnapshot
+import sjrah.saku.domain.sampleBudget
+import sjrah.saku.domain.samplePortfolio
 
 /**
  * Profile & settings (design: `design/screens/settings_profile`).
@@ -47,6 +51,8 @@ fun SettingsScreen(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
     user: SakuUser = SampleUser,
+    portfolio: PortfolioSnapshot = samplePortfolio,
+    budget: BudgetSnapshot = sampleBudget(BudgetPeriod.December),
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
@@ -60,8 +66,8 @@ fun SettingsScreen(
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = stringResource(Res.string.title_settings),
-            subtitle = stringResource(Res.string.subtitle_settings),
+            title = SakuStrings.current.settings.title,
+            subtitle = SakuStrings.current.settings.subtitle,
             onBack = onBack,
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
@@ -77,13 +83,13 @@ fun SettingsScreen(
                 .padding(top = spacing.lg, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.section),
         ) {
-            ProfileCard(user)
+            ProfileCard(user, portfolio)
 
             AccountSecuritySection(preferences, user, onSignOut)
 
             AutomationSection(preferences, onOpenDaemonApps)
 
-            PreferencesSection(preferences, onOpenBudgets)
+            PreferencesSection(preferences, onOpenBudgets, budget)
 
             NotificationsSection(preferences)
 

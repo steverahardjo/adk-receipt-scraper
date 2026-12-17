@@ -8,6 +8,10 @@ import sjrah.saku.domain.AssetKind
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatUsd
+import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.assetKind
+import sjrah.saku.localization.fill
+import sjrah.saku.localization.SourcesStrings
 import kotlin.math.roundToInt
 
 /**
@@ -19,16 +23,19 @@ import kotlin.math.roundToInt
  * business modelling (the printed plastic: product line, expiry, network, face) come from the table
  * below.
  */
-fun PortfolioSnapshot.liquidSources(): List<SakuSource> = assets
+fun PortfolioSnapshot.liquidSources(strings: SakuStrings): List<SakuSource> = assets
     .filter { it.kind.liquidity == Liquidity.Liquid }
     .filterNot { it.isOwed }
-    .map { asset -> source(asset) }
+    .map { asset -> source(asset, strings) }
 
 /** One holding as a deck card. */
-private fun PortfolioSnapshot.source(asset: Asset): SakuSource {
-    val spec = cardSpecs[asset.id] ?: fallbackSpec(asset)
+private fun PortfolioSnapshot.source(asset: Asset, strings: SakuStrings): SakuSource {
+    val copy = strings.sources
+    val labels = strings.labels
+    val spec = cardSpec(asset, copy) ?: fallbackSpec(asset, copy)
     val share = share(asset.kind)
     val subtotal = totalOf(asset.kind)
+    val kindLabel = labels.assetKind(asset.kind)
     return SakuSource(
         brand = asset.name,
         initials = asset.name.initials(),
@@ -42,23 +49,26 @@ private fun PortfolioSnapshot.source(asset: Asset): SakuSource {
             expiry = spec.expiry,
             network = spec.network,
             face = spec.face,
-            badge = asset.kind.label,
+            badge = kindLabel,
         ),
-        type = asset.kind.label,
+        type = kindLabel,
         account = asset.metaLabel,
         amount = asset.amountLabel,
         status = asset.deltaLabel,
         statusIsPositive = asset.deltaPositive,
-        barLabel = "Share of holdings",
+        barLabel = copy.shareOfHoldings,
         barValue = "${(share * 100).roundToInt()}%",
         barFraction = share,
-        barCaption = "${asset.kind.label} · ${formatUsd(subtotal, compact = true)} of " +
-            "${formatUsd(netWorthCents, compact = true)}",
+        barCaption = copy.barCaptionTemplate.fill(
+            kindLabel,
+            formatUsd(subtotal, compact = true),
+            formatUsd(netWorthCents, compact = true),
+        ),
         stats = listOf(
-            SourceStat("Value", asset.amountLabel),
-            SourceStat("Kind", asset.kind.label),
-            SourceStat("Share", "${(share * 100).roundToInt()}%"),
-            SourceStat("30d", asset.deltaLabel.ifBlank { "—" }),
+            SourceStat(copy.value, asset.amountLabel),
+            SourceStat(copy.kind, kindLabel),
+            SourceStat(copy.share, "${(share * 100).roundToInt()}%"),
+            SourceStat(copy.thirtyDay, asset.deltaLabel.ifBlank { "—" }),
         ),
     )
 }
@@ -71,16 +81,17 @@ private data class CardSpec(
     val face: SakuCardFace,
 )
 
-private val cardSpecs = mapOf(
-    "jago" to CardSpec("Everyday debit", "09/29", SakuCardNetwork.Visa, SakuCardFaces.Jago),
-    "bca" to CardSpec("Runway savings", "03/30", SakuCardNetwork.Mastercard, SakuCardFaces.Bca),
-    "gopay" to CardSpec("GoPay wallet", "12/28", SakuCardNetwork.Gpn, SakuCardFaces.GoPay),
-    "visa" to CardSpec("Platinum credit", "01/30", SakuCardNetwork.Visa, SakuCardFaces.Graphite),
-)
+private fun cardSpec(asset: Asset, copy: SourcesStrings): CardSpec? = when (asset.id) {
+    "jago" -> CardSpec(copy.cardJago, "09/29", SakuCardNetwork.Visa, SakuCardFaces.Jago)
+    "bca" -> CardSpec(copy.cardBca, "03/30", SakuCardNetwork.Mastercard, SakuCardFaces.Bca)
+    "gopay" -> CardSpec(copy.cardGopay, "12/28", SakuCardNetwork.Gpn, SakuCardFaces.GoPay)
+    "visa" -> CardSpec(copy.cardVisa, "01/30", SakuCardNetwork.Visa, SakuCardFaces.Graphite)
+    else -> null
+}
 
 /** A holding the fixture has no plastic for: a graphite plate, no network, its kind as the product. */
-private fun fallbackSpec(asset: Asset): CardSpec = CardSpec(
-    product = asset.kind.detail(),
+private fun fallbackSpec(asset: Asset, copy: SourcesStrings): CardSpec = CardSpec(
+    product = asset.kind.detail(copy),
     expiry = "",
     network = null,
     face = SakuCardFaces.Graphite,
@@ -94,13 +105,13 @@ private fun String.initials(): String = split(" ", "·", "-")
     .uppercase()
 
 /** What the product line says when nothing better is known: the kind, spelled out. */
-private fun AssetKind.detail(): String = when (this) {
-    AssetKind.Debit -> "Everyday account"
-    AssetKind.Credit -> "Credit card"
-    AssetKind.EWallet -> "E-wallet"
-    AssetKind.Property -> "Property"
-    AssetKind.Vehicle -> "Vehicle"
-    AssetKind.Metal -> "Precious metal"
-    AssetKind.Equity -> "Equities"
-    AssetKind.Fund -> "Index fund"
+private fun AssetKind.detail(copy: SourcesStrings): String = when (this) {
+    AssetKind.Debit -> copy.detailDebit
+    AssetKind.Credit -> copy.detailCredit
+    AssetKind.EWallet -> copy.detailEWallet
+    AssetKind.Property -> copy.detailProperty
+    AssetKind.Vehicle -> copy.detailVehicle
+    AssetKind.Metal -> copy.detailMetal
+    AssetKind.Equity -> copy.detailEquity
+    AssetKind.Fund -> copy.detailFund
 }

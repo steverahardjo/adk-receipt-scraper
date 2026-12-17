@@ -51,6 +51,7 @@ import sjrah.saku.domain.formatUsd
 import sjrah.saku.domain.parseUsdToCents
 import sjrah.saku.domain.sampleToday
 import sjrah.saku.domain.sanitizeUsdInput
+import sjrah.saku.localization.*
 
 /**
  * Add one savings goal: what it is for, how much, by when, and the plan that decides whether the date
@@ -79,6 +80,9 @@ fun AddGoalScreen(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.funds
+    val labels = strings.labels
 
     var title by remember { mutableStateOf("") }
     var target by remember {
@@ -103,7 +107,7 @@ fun AddGoalScreen(
         cadence = cadence,
         contributionCents = contributionCents,
         release = release,
-        funding = listOfNotNull(earmark?.toEarmark()),
+        funding = listOfNotNull(earmark?.toEarmark(copy)),
     )
     val canSave = title.isNotBlank() && targetCents > 0
 
@@ -128,8 +132,8 @@ fun AddGoalScreen(
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = "New goal",
-            subtitle = "Target · pace · maturity",
+            title = copy.newGoal,
+            subtitle = copy.goalSubtitle,
             onBack = onBack,
             modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
         )
@@ -147,14 +151,14 @@ fun AddGoalScreen(
             SakuTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = "What for",
-                placeholder = "House down payment",
+                label = copy.whatFor,
+                placeholder = copy.templateHouse,
             )
 
             SakuTextField(
                 value = target,
                 onValueChange = { target = sanitizeUsdInput(it) },
-                label = "How much",
+                label = copy.howMuch,
                 placeholder = "0.00",
                 prefix = "$",
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -171,15 +175,15 @@ fun AddGoalScreen(
             SakuChipPicker(
                 options = GoalCadence.entries,
                 selected = cadence,
-                optionLabel = { it.label },
+                optionLabel = { labels.goalCadence(it) },
                 onSelect = { cadence = it; cadenceTouched = true },
-                heading = "Interval",
+                heading = copy.interval,
             )
 
             SakuTextField(
                 value = contribution,
                 onValueChange = { contribution = sanitizeUsdInput(it) },
-                label = "Put aside",
+                label = copy.putAside,
                 placeholder = draft.requiredPerTickCents(today)
                     ?.takeIf { it > 0 }
                     ?.let { amountInputText(it) }
@@ -187,7 +191,7 @@ fun AddGoalScreen(
                 prefix = "$",
                 trailingContent = {
                     SakuMono(
-                        text = cadence.unit,
+                        text = labels.goalCadenceUnit(cadence),
                         level = MonoLevel.Small,
                         color = colors.onSurfaceVariant,
                         maxLines = 1,
@@ -207,7 +211,7 @@ fun AddGoalScreen(
             ReleasePicker(selected = release, onSelect = { release = it })
 
             SakuButton(
-                text = "Add goal",
+                text = copy.addGoal,
                 onClick = ::save,
                 enabled = canSave,
                 icon = SakuIcons.Add,
@@ -224,22 +228,22 @@ private data class GoalTemplate(
     val cadence: GoalCadence,
 )
 
-private val GoalTemplates = listOf(
-    GoalTemplate("Emergency fund", 1_000_000, GoalCadence.Monthly),
-    GoalTemplate("House down payment", 4_000_000, GoalCadence.Monthly),
-    GoalTemplate("New car", 2_000_000, GoalCadence.Monthly),
-    GoalTemplate("Travel", 300_000, GoalCadence.Weekly),
-    GoalTemplate("New gear", 150_000, GoalCadence.Weekly),
-)
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Templates(onSelect: (GoalTemplate) -> Unit) {
+    val copy = SakuStrings.current.funds
+    val templates = listOf(
+        GoalTemplate(copy.templateEmergency, 1_000_000, GoalCadence.Monthly),
+        GoalTemplate(copy.templateHouse, 4_000_000, GoalCadence.Monthly),
+        GoalTemplate(copy.templateCar, 2_000_000, GoalCadence.Monthly),
+        GoalTemplate(copy.templateTravel, 300_000, GoalCadence.Weekly),
+        GoalTemplate(copy.templateGear, 150_000, GoalCadence.Weekly),
+    )
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm),
     ) {
-        GoalTemplates.forEach { template ->
+        templates.forEach { template ->
             SakuChip(
                 text = template.title,
                 variant = SakuChipVariant.Action,
@@ -266,6 +270,8 @@ private fun DuePicker(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.funds
+    val labels = SakuStrings.current.labels
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         Row(
@@ -274,13 +280,13 @@ private fun DuePicker(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SakuLabel(
-                text = "By when",
+                text = copy.byWhen,
                 level = LabelLevel.Medium,
                 color = colors.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
             )
             SakuChip(
-                text = "No date",
+                text = labels.goalNoDate,
                 variant = SakuChipVariant.Filter,
                 selected = !enabled,
                 onClick = { onToggleDue(!enabled) },
@@ -294,12 +300,12 @@ private fun DuePicker(
         ) {
             SakuIconButton(
                 icon = SakuIcons.ChevronLeft,
-                contentDescription = "One month earlier",
+                contentDescription = copy.monthEarlier,
                 onClick = { onStep(-1) },
                 enabled = enabled && due > today,
             )
             SakuMono(
-                text = if (enabled) due.label else "No deadline",
+                text = if (enabled) labels.monthLabel(due) else copy.noDeadline,
                 level = MonoLevel.Medium,
                 color = if (enabled) colors.onSurface else colors.onSurfaceVariant,
                 maxLines = 1,
@@ -307,7 +313,7 @@ private fun DuePicker(
             )
             SakuIconButton(
                 icon = SakuIcons.ChevronRight,
-                contentDescription = "One month later",
+                contentDescription = copy.monthLater,
                 onClick = { onStep(1) },
                 enabled = enabled,
             )
@@ -328,9 +334,12 @@ private fun PaceReadout(goal: Goal, today: CalendarMonth, hasTarget: Boolean) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
+    val copy = strings.funds
+    val labels = strings.labels
 
     val required = goal.requiredPerTickCents(today)
-    val verdict = paceVerdict(goal, today)
+    val verdict = paceVerdict(goal, today, copy, labels)
     val tone = when {
         !hasTarget -> colors.onSurfaceVariant
         goal.remainingCents == 0 -> semantic.positive
@@ -348,17 +357,19 @@ private fun PaceReadout(goal: Goal, today: CalendarMonth, hasTarget: Boolean) {
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         SakuMono(
-            text = "PACE",
+            text = copy.pace,
             level = MonoLevel.Caption,
             color = colors.onSurfaceVariant,
             maxLines = 1,
         )
         SakuMono(
             text = if (hasTarget) {
-                "${formatUsd(goal.remainingCents, compact = true)} left \u00B7 " +
-                    (goal.due?.shortLabel ?: "no deadline")
+                copy.paceRemainingTemplate.fill(
+                    formatUsd(goal.remainingCents, compact = true),
+                    goal.due?.let { labels.monthShortLabel(it) } ?: copy.noDeadline,
+                )
             } else {
-                "Type a target and the plan follows"
+                copy.typeTarget
             },
             level = MonoLevel.Small,
             color = colors.onSurface,
@@ -367,10 +378,14 @@ private fun PaceReadout(goal: Goal, today: CalendarMonth, hasTarget: Boolean) {
         if (hasTarget) {
             SakuMono(
                 text = when {
-                    required == null -> "No deadline \u00B7 any pace works"
-                    required == 0 -> "Nothing left to save \u00B7 release to ${goal.release.label.lowercase()}"
-                    else -> "${formatUsd(required, compact = true)}/${goal.cadence.unit} for " +
-                        "${goal.ticksLeft(today)} \u00D7 ${goal.cadence.unit}"
+                    required == null -> copy.anyPace
+                    required == 0 -> copy.nothingLeftTemplate.fill(labels.goalRelease(goal.release).lowercase())
+                    else -> copy.perTickTemplate.fill(
+                        formatUsd(required, compact = true),
+                        labels.goalCadenceUnit(goal.cadence),
+                        goal.ticksLeft(today),
+                        labels.goalCadenceUnit(goal.cadence),
+                    )
                 },
                 level = MonoLevel.Small,
                 color = colors.onSurfaceVariant,
@@ -391,31 +406,31 @@ private enum class PaceTone { OnPace, Late, NoPlan }
 
 private data class PaceVerdict(val text: String, val tone: PaceTone)
 
-private fun paceVerdict(goal: Goal, today: CalendarMonth): PaceVerdict {
+private fun paceVerdict(
+    goal: Goal,
+    today: CalendarMonth,
+    copy: FundsStrings,
+    labels: LabelStrings,
+): PaceVerdict {
     if (goal.remainingCents == 0) {
-        return PaceVerdict("Target already covered", PaceTone.OnPace)
+        return PaceVerdict(copy.verdictCovered, PaceTone.OnPace)
     }
     if (goal.contributionCents <= 0) {
-        return PaceVerdict("No plan yet \u00B7 this goal will not fill itself", PaceTone.NoPlan)
+        return PaceVerdict(copy.verdictNoPlan, PaceTone.NoPlan)
     }
     val projected = goal.projectedMonth(today)
-        ?: return PaceVerdict("No plan yet \u00B7 this goal will not fill itself", PaceTone.NoPlan)
-    val plan = goal.planLabel
-    val lands = "At $plan you land in ${projected.shortLabel}"
-    val deadline = goal.due ?: return PaceVerdict("$lands \u00B7 no deadline", PaceTone.NoPlan)
+        ?: return PaceVerdict(copy.verdictNoPlan, PaceTone.NoPlan)
+    val plan = labels.goalPlanLabel(goal)
+    val lands = copy.verdictLandsTemplate.fill(plan, labels.monthShortLabel(projected))
+    val deadline = goal.due ?: return PaceVerdict(lands + copy.verdictNoDeadlineSuffix, PaceTone.NoPlan)
     val late = deadline.monthsUntil(projected)
     return if (late > 0) {
-        PaceVerdict(
-            "$lands \u00B7 ${monthWord(late)} late",
-            PaceTone.Late,
-        )
+        val lateText = (if (late == 1) copy.lateOneTemplate else copy.lateManyTemplate).fill(late)
+        PaceVerdict("$lands \u00B7 $lateText", PaceTone.Late)
     } else {
-        PaceVerdict("$lands \u00B7 on pace", PaceTone.OnPace)
+        PaceVerdict("$lands \u00B7 ${labels.paceOnPace}", PaceTone.OnPace)
     }
 }
-
-/** `1 month late` / `4 months late` — the difference between a rounding mood and a reproach. */
-private fun monthWord(months: Int): String = if (months == 1) "1 month" else "$months months"
 
 /**
  * Where the money is earmarked from: a holding already in the vault, or nothing yet.
@@ -432,12 +447,15 @@ private fun FundingSource(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
-    val options = remember(assets) {
-        listOf(SakuDropdownOption(title = "Nothing yet", summary = "A target with no earmark")) +
+    val strings = SakuStrings.current
+    val copy = strings.funds
+    val labels = strings.labels
+    val options = remember(assets, labels, copy) {
+        listOf(SakuDropdownOption(title = copy.nothingYet, summary = copy.noEarmark)) +
             assets.map { asset ->
                 SakuDropdownOption(
                     title = asset.name,
-                    summary = "${asset.kind.label} \u00B7 ${asset.amountLabel}",
+                    summary = "${labels.assetKind(asset.kind)} \u00B7 ${asset.amountLabel}",
                 )
             }
     }
@@ -445,7 +463,7 @@ private fun FundingSource(
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         SakuLabel(
-            text = "Funded from",
+            text = copy.fundedFrom,
             level = LabelLevel.Medium,
             color = colors.onSurfaceVariant,
         )
@@ -453,7 +471,7 @@ private fun FundingSource(
             options = options,
             selectedIndex = index,
             onSelect = { picked -> onSelect(assets.getOrNull(picked - 1)?.id) },
-            label = "Funding source",
+            label = copy.fundingSource,
         )
     }
 }
@@ -461,21 +479,24 @@ private fun FundingSource(
 /** What the balance becomes once the deadline passes; the promise includes the destination. */
 @Composable
 private fun ReleasePicker(selected: GoalRelease, onSelect: (GoalRelease) -> Unit) {
+    val strings = SakuStrings.current
+    val copy = strings.funds
+    val labels = strings.labels
     Column(verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm)) {
         SakuChipPicker(
             options = GoalRelease.entries,
             selected = selected,
-            optionLabel = { it.label },
+            optionLabel = { labels.goalRelease(it) },
             onSelect = onSelect,
-            heading = "On maturity",
+            heading = copy.onMaturity,
         )
         SakuHairline()
     }
 }
 
 /** One holding, as the funding row it becomes; the whole balance is earmarked. */
-private fun Asset.toEarmark(): GoalFunding = GoalFunding(
+private fun Asset.toEarmark(copy: FundsStrings): GoalFunding = GoalFunding(
     assetId = id,
-    label = "Earmarked \u00B7 $name",
+    label = copy.earmarkedTemplate.fill(name),
     amountCents = amountCents,
 )
