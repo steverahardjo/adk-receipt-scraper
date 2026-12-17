@@ -4,12 +4,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.components.SakuButton
+import sjrah.saku.designsystem.components.SakuButtonVariant
+import sjrah.saku.designsystem.icon
 import sjrah.saku.designsystem.components.SakuChromeEdge
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuFloatingHeader
@@ -22,9 +27,7 @@ import sjrah.saku.domain.SampleUser
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.domain.BudgetPeriod
 import sjrah.saku.domain.BudgetSnapshot
-import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.sampleBudget
-import sjrah.saku.domain.samplePortfolio
 
 /**
  * Profile & settings (design: `design/screens/settings_profile`).
@@ -51,7 +54,6 @@ fun SettingsScreen(
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
     user: SakuUser = SampleUser,
-    portfolio: PortfolioSnapshot = samplePortfolio,
     budget: BudgetSnapshot = sampleBudget(BudgetPeriod.December),
 ) {
     val colors = SakuTheme.colors
@@ -83,9 +85,9 @@ fun SettingsScreen(
                 .padding(top = spacing.lg, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.section),
         ) {
-            ProfileCard(user, portfolio)
+            ProfileCard(user)
 
-            AccountSecuritySection(preferences, user, onSignOut)
+            AccountSecuritySection(preferences)
 
             AutomationSection(preferences, onOpenDaemonApps)
 
@@ -94,6 +96,17 @@ fun SettingsScreen(
             NotificationsSection(preferences)
 
             AboutSection()
+
+            SakuButton(
+                text = SakuStrings.current.settings.signOut,
+                onClick = {
+                    preferences.pin.forget()
+                    onSignOut()
+                },
+                variant = SakuButtonVariant.Tonal,
+                icon = SakuIcons.Logout,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }

@@ -17,9 +17,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
+import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.SakuCard
 import sjrah.saku.designsystem.components.SakuCardVariant
 import sjrah.saku.designsystem.components.SakuLabel
@@ -29,12 +29,11 @@ import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.SakuTextField
 import sjrah.saku.designsystem.components.SakuTitle
-import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.icon
+import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.domain.AppPin
 import sjrah.saku.domain.AppPinLength
 import sjrah.saku.domain.SakuPreferences
-import sjrah.saku.domain.SakuUser
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
 
@@ -53,8 +52,6 @@ private enum class PinPrompt {
 @Composable
 internal fun AccountSecuritySection(
     preferences: SakuPreferences,
-    user: SakuUser,
-    onSignOut: () -> Unit,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
@@ -73,11 +70,6 @@ internal fun AccountSecuritySection(
         )
 
         SakuListCard {
-            SakuListRow(
-                title = copy.signedInAs,
-                subtitle = user.email,
-                icon = SakuIcons.Mail,
-            )
             SwitchRow(
                 title = copy.appPin,
                 subtitle = if (pin.isEnabled) {
@@ -127,16 +119,6 @@ internal fun AccountSecuritySection(
             )
         }
 
-        SakuButton(
-            text = copy.signOut,
-            onClick = {
-                pin.forget()
-                onSignOut()
-            },
-            variant = SakuButtonVariant.Tonal,
-            icon = SakuIcons.Logout,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 

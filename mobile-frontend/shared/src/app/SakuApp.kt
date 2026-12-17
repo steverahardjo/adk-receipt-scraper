@@ -352,7 +352,6 @@ private fun SakuDestination(
 
                 SakuRoute.Settings -> SettingsScreen(
                     preferences = preferences,
-                    portfolio = portfolio,
                     onBack = { navigator.back() },
                     onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
                     onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },

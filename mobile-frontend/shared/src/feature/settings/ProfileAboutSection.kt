@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,14 +25,11 @@ import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.icon
 import sjrah.saku.domain.SakuUser
-import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
-import sjrah.saku.domain.samplePortfolio
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
 
 @Composable
-internal fun ProfileCard(user: SakuUser, portfolio: PortfolioSnapshot = samplePortfolio) {
+internal fun ProfileCard(user: SakuUser) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val copy = SakuStrings.current.settings
@@ -73,31 +69,17 @@ internal fun ProfileCard(user: SakuUser, portfolio: PortfolioSnapshot = samplePo
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                    SakuLabel(
-                        text = user.plan,
-                        level = LabelLevel.Medium,
-                        color = colors.onSurfaceVariant,
-                    )
-                    SakuLabel(
-                        text = copy.memberSinceTemplate.fill(user.memberSince),
-                        level = LabelLevel.Medium,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-                Column(horizontalAlignment = Alignment.End) {
-                    SakuTitle(text = formatUsd(portfolio.netWorthCents), level = TitleLevel.Large, numeric = true)
-                    SakuLabel(
-                        text = copy.netWorth,
-                        level = LabelLevel.Medium,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                SakuLabel(
+                    text = user.plan,
+                    level = LabelLevel.Medium,
+                    color = colors.onSurfaceVariant,
+                )
+                SakuLabel(
+                    text = copy.memberSinceTemplate.fill(user.memberSince),
+                    level = LabelLevel.Medium,
+                    color = colors.onSurfaceVariant,
+                )
             }
         }
     }
