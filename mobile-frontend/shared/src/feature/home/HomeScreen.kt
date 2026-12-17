@@ -185,7 +185,11 @@ fun HomeScreen(
                 ),
                 verticalArrangement = Arrangement.spacedBy(spacing.lg),
             ) {
-                Row(verticalAlignment = Alignment.Top) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                    verticalAlignment = Alignment.Top,
+                ) {
                     Column(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(spacing.xs),
@@ -196,11 +200,14 @@ fun HomeScreen(
                             color = colors.onSurfaceVariant,
                         )
                         SakuDisplay(text = formatUsd(portfolio.netWorthCents))
+                        // The week's move gets its own line: sharing the row with the profile
+                        // button left the badge cramped against it.
+                        SakuDeltaBadge(
+                            text = strings.labels.netWorthPercentLabel(sampleNetWorth, NetWorthRange.Week),
+                            positive = weekChange >= 0,
+                            modifier = Modifier.padding(top = spacing.xs),
+                        )
                     }
-                    SakuDeltaBadge(
-                        text = strings.labels.netWorthPercentLabel(sampleNetWorth, NetWorthRange.Week),
-                        positive = weekChange >= 0,
-                    )
                     // The face belongs with the person, not with the system: settings stays one tap
                     // from the top of the app without sitting in a bar every tab shares.
                     SakuProfileButton(
