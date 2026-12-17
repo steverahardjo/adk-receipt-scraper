@@ -54,6 +54,7 @@ import sjrah.saku.localization.*
 internal fun AutomationSection(
     preferences: SakuPreferences,
     onOpenInbox: () -> Unit,
+    onOpenAi: () -> Unit,
     onOpenDaemonApps: () -> Unit,
 ) {
     val colors = SakuTheme.colors
@@ -82,7 +83,20 @@ internal fun AutomationSection(
         }
 
         SettingsBlock(title = copy.sakuAi) {
-            AiCard(preferences)
+            val ai = preferences.ai
+            SakuListCard {
+                SakuListRow(
+                    title = copy.sakuAi,
+                    subtitle = if (ai.status == AiKeyStatus.Connected) {
+                        copy.connectedTemplate.fill(ai.provider.label)
+                    } else {
+                        copy.bundledModel
+                    },
+                    icon = SakuIcons.SmartToy,
+                    trailing = { ChevronTrailing() },
+                    onClick = onOpenAi,
+                )
+            }
         }
 
         SettingsBlock(title = copy.automaticPricing) {
@@ -203,134 +217,6 @@ private fun NotificationDaemonCard(
             } else {
                 SakuText(
                     text = copy.daemonOffBlurb,
-                    style = SakuTheme.type.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun AiCard(preferences: SakuPreferences) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    val copy = SakuStrings.current.settings
-    val ai = preferences.ai
-    var keyInput by remember { mutableStateOf("") }
-    var keyVisible by remember { mutableStateOf(false) }
-    val connected = ai.status == AiKeyStatus.Connected
-
-    SakuCard(variant = SakuCardVariant.Elevated) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(SakuShapes.pill)
-                        .background(colors.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = SakuBrandIcons.Gemini,
-                        contentDescription = null,
-                        tint = colors.onPrimaryContainer,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(SakuShapes.pill)
-                        .background(
-                            if (connected) SakuTheme.semantic.success
-                            else colors.onSurfaceVariant,
-                        ),
-                )
-                SakuLabel(
-                    text = if (connected) {
-                        copy.connectedTemplate.fill(ai.provider.label)
-                    } else {
-                        copy.bundledModel
-                    },
-                    level = LabelLevel.Medium,
-                    color = if (connected) SakuTheme.semantic.success
-                    else colors.onSurfaceVariant,
-                )
-            }
-            SakuText(
-                text = copy.aiBlurb,
-                style = SakuTheme.type.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-
-            SakuLabel(
-                text = copy.provider,
-                level = LabelLevel.Medium,
-                color = colors.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                AiProvider.entries.forEach { option ->
-                    SakuChip(
-                        text = option.label,
-                        variant = SakuChipVariant.Filter,
-                        selected = ai.provider == option,
-                        onClick = { ai.selectProvider(option) },
-                    )
-                }
-            }
-
-            if (connected) {
-                SakuText(
-                    text = copy.keyStoredConnected,
-                    style = SakuTheme.type.bodySmall,
-                    color = colors.onSurfaceVariant,
-                )
-                SakuButton(
-                    text = copy.disconnectKey,
-                    onClick = {
-                        ai.forget()
-                        keyInput = ""
-                    },
-                    variant = SakuButtonVariant.Tonal,
-                    icon = SakuIcons.Close,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            } else {
-                SakuTextField(
-                    value = keyInput,
-                    onValueChange = { keyInput = it },
-                    placeholder = ai.provider.keyPlaceholder,
-                    label = copy.apiKey,
-                    leadingIcon = SakuIcons.Key,
-                    visualTransformation = if (keyVisible) {
-                        VisualTransformation.None
-                    } else {
-                        PasswordVisualTransformation()
-                    },
-                    trailingContent = {
-                        SakuIconButton(
-                            icon = if (keyVisible) SakuIcons.VisibilityOff else SakuIcons.Visibility,
-                            contentDescription = if (keyVisible) copy.hideApiKey else copy.showApiKey,
-                            onClick = { keyVisible = !keyVisible },
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SakuButton(
-                    text = copy.connectKey,
-                    onClick = {
-                        if (ai.submitKey(keyInput)) keyInput = ""
-                    },
-                    icon = SakuIcons.Link,
-                    enabled = keyInput.trim().length >= MinApiKeyLength,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SakuText(
-                    text = copy.keyStoredBlurb,
                     style = SakuTheme.type.bodySmall,
                     color = colors.onSurfaceVariant,
                 )

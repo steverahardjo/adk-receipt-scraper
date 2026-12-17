@@ -75,6 +75,9 @@ sealed interface SakuRoute {
 
     /** Saku inbox setup: the forwarding address and its filing rules. */
     data object SettingsInbox : SakuRoute
+
+    /** Saku AI provider and API key settings. */
+    data object SettingsAi : SakuRoute
 }
 
 /**
