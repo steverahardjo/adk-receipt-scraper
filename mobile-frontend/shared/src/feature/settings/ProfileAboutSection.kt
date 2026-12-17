@@ -103,14 +103,12 @@ internal fun AboutSection() {
                 subtitle = copy.designReferencesSubtitle,
                 icon = SakuIcons.Description,
                 showDivider = true,
-                trailing = { ChevronTrailing() },
             )
             SakuListRow(
                 title = copy.licences,
                 subtitle = copy.licencesSubtitle,
                 icon = SakuIcons.Description,
                 showDivider = true,
-                trailing = { ChevronTrailing() },
             )
         }
     }
