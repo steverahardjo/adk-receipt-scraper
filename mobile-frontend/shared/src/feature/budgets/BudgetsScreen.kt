@@ -102,7 +102,7 @@ fun BudgetsScreen(
     // Settle first, then roll: a subscription the ledger already paid is in `spent` and must not
     // also be counted as committed, or Budgets would count the same rupiah twice.
     val schedule = remember(commitments) {
-        commitments.settle(sampleLedger, today = sampleToday).expanded(sampleToday)
+        commitments.settledAndExpanded(sampleLedger, today = sampleToday)
     }
     val committedByLedgerPocket = remember(period, schedule) {
         val byPocket = mutableMapOf<String, Int>()

@@ -144,7 +144,7 @@ fun ExpensesScreen(
     )
     // The schedule as it stands today, settled and rolled on read exactly as Home reads it.
     val schedule = remember(commitments) {
-        commitments.settle(sampleLedger, today = sampleToday).expanded(sampleToday)
+        commitments.settledAndExpanded(sampleLedger, today = sampleToday)
     }
     val commitmentDetail = rememberCommitmentDetailState(
         initial = initialCommitmentId?.let { id -> schedule.commitment(id) },

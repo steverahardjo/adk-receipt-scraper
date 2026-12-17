@@ -164,7 +164,7 @@ fun HomeScreen(
     // already paid reads as paid, and an unpaid repeating one moves to the occurrence that is next due
     // rather than sitting in a month that has gone.
     val schedule = remember(commitments) {
-        commitments.settle(sampleLedger, today = sampleToday).expanded(sampleToday)
+        commitments.settledAndExpanded(sampleLedger, today = sampleToday)
     }
 
     Box(

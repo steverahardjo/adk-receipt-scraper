@@ -322,6 +322,18 @@ class CommitmentTest {
     }
 
     @Test
+    fun `the schedule pipeline settles before rolling repeats`() {
+        val schedule = sampleCommitments.settledAndExpanded(sampleLedger, today)
+        // A paid subscription keeps the date that was paid; an open repeat rolls forward.
+        assertEquals(CommitmentStatus.Paid("t09"), schedule.commitment("netflix")!!.status)
+        assertEquals(CalendarDay(2026, 12, 4), schedule.commitment("netflix")!!.dueDay)
+        val rent = CommitmentLedger(
+            listOf(commitment("rent", CalendarDay(2026, 12, 4), 10_000, repeat = Repeat.Monthly)),
+        ).settledAndExpanded(sampleLedger, today)
+        assertEquals(CalendarDay(2027, 1, 4), rent.commitment("rent")!!.dueDay)
+    }
+
+    @Test
     fun `an empty schedule asks nothing of the screen`() {
         val empty = CommitmentLedger()
         assertEquals(emptyList(), empty.upcoming(today))
@@ -333,5 +345,5 @@ class CommitmentTest {
 
     /** The fixture after a read pass, which is what the screens actually see. */
     private fun calendarLedger(): CommitmentLedger =
-        sampleCommitments.settle(sampleLedger, today).expanded(today)
+        sampleCommitments.settledAndExpanded(sampleLedger, today)
 }

@@ -97,13 +97,7 @@ data class Commitment(
      */
     fun dueLabel(today: CalendarDay): String {
         val days = today.daysUntil(dueDay)
-        return when {
-            days == 0 -> "today"
-            days == 1 -> "tomorrow"
-            days == -1 -> "yesterday"
-            days > 0 -> "in $days days"
-            else -> "${-days} days ago"
-        }
+        return relativeDayLabel(days, abs(days), "day")
     }
 
     /** `Subscription · in 5 days` — the mono meta line under the title. */
@@ -124,13 +118,19 @@ data class Commitment(
             magnitude < 60 -> ((magnitude + 3) / 7) to "week"
             else -> ((magnitude + 15) / 30) to "month"
         }
-        return when {
-            days == 0 -> "today"
-            days == 1 -> "tomorrow"
-            days == -1 -> "yesterday"
-            days > 0 -> "in $count $unit${if (count == 1) "" else "s"}"
-            else -> "$count $unit${if (count == 1) "" else "s"} ago"
-        }
+        return relativeDayLabel(days, count, unit)
+    }
+}
+
+/** `today` / `tomorrow` / `yesterday` / `in N units` / `N units ago` for one signed distance. */
+private fun relativeDayLabel(days: Int, count: Int, unit: String): String {
+    val quantity = "$count $unit${if (count == 1) "" else "s"}"
+    return when {
+        days == 0 -> "today"
+        days == 1 -> "tomorrow"
+        days == -1 -> "yesterday"
+        days > 0 -> "in $quantity"
+        else -> "$quantity ago"
     }
 }
 
@@ -243,6 +243,13 @@ data class CommitmentLedger(val commitments: List<Commitment> = emptyList()) {
             },
         )
     }
+
+    /**
+     * The ledger as the schedule screens read it: settled against [ledger] first, then every open
+     * repeating item rolled to its next occurrence after [today].
+     */
+    fun settledAndExpanded(ledger: TransactionLedger, today: CalendarDay): CommitmentLedger =
+        settle(ledger, today).expanded(today)
 
     fun commitment(id: String): Commitment? = commitments.firstOrNull { it.id == id }
 
