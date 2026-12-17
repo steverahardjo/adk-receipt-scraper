@@ -163,22 +163,46 @@ fun ExpensesScreen(
         }
     }
 
+    val period = remember(selection) { sampleLedger.period(selection) }
     val heat = remember(month) { sampleLedger.spentByDay(PeriodSelection.Month(month)) }
-    val hottestDay = heat.values.maxOrNull() ?: 0
+    val heatByDay = remember(heat) { heat.entries.associate { (date, cents) -> date.day to cents } }
+    val hottestDay = remember(heat) { heat.values.maxOrNull() ?: 0 }
+    val intensityByDay = remember(heatByDay, hottestDay, month) {
+        (1..month.daysInMonth).associateWith { day ->
+            intensity(spend = heatByDay[day] ?: 0, hottest = hottestDay)
+        }
+    }
     val selectedDays = remember(selection, month) {
         month.days().filter { it in selection }.map { it.day }.toSet()
     }
-    val days = remember(selection, query, filter) { sampleLedger.days(selection).filtered(query, filter) }
-    val income = sampleLedger.incomeIn(selection)
-    val outflow = sampleLedger.outflowIn(selection)
+    val days = remember(period, query, filter) { period.days.filtered(query, filter) }
+    val income = period.incomeCents
+    val outflow = period.outflowCents
     val rowCount = days.sumOf { it.count }
-    val stats = remember(selection) { sampleLedger.expenseStats(selection) }
+    val stats = remember(period) { period.expenseStats() }
     // The calendar's schedule layer: open items by day, so a future day is tappable only when there
     // is something to open and a past day can carry both a spend figure and a marker.
     val scheduledByDay = remember(schedule) {
         schedule.commitments.filter { it.isOpen }.groupBy { it.dueDay }
     }
     val markedDays = remember(schedule, month) { schedule.daysWithCommitments(month) }
+    val markerByDay = remember(scheduledByDay, month) {
+        (1..month.daysInMonth).associateWith { day ->
+            val date = CalendarDay(month.year, month.month, day)
+            val items = scheduledByDay[date].orEmpty()
+            when {
+                items.any { it.dueDay < sampleToday } -> SakuCalendarMarker.Overdue
+                items.isNotEmpty() -> SakuCalendarMarker.Scheduled
+                else -> SakuCalendarMarker.None
+            }
+        }
+    }
+    val enabledDays = remember(month, markedDays) {
+        (1..month.daysInMonth).filter { day ->
+            val date = CalendarDay(month.year, month.month, day)
+            date <= sampleToday || date in markedDays
+        }.toSet()
+    }
     val upcoming = remember(schedule) { schedule.upcoming(sampleToday, days = ScheduleWindowDays) }
     val dueCents = remember(schedule) { schedule.dueCents(sampleToday, days = ScheduleWindowDays) }
     val selectedCommitments = remember(selection, schedule) {
@@ -275,27 +299,11 @@ fun ExpensesScreen(
                         leadingBlanks = month.leadingBlanks,
                         selected = selectedDays,
                         today = if (sampleToday in month) sampleToday.day else null,
-                        intensityOf = { day ->
-                            intensity(
-                                spend = heat[CalendarDay(month.year, month.month, day)] ?: 0,
-                                hottest = hottestDay,
-                            )
-                        },
-                        markerOf = { day ->
-                            val date = CalendarDay(month.year, month.month, day)
-                            val items = scheduledByDay[date].orEmpty()
-                            when {
-                                items.any { it.dueDay < sampleToday } -> SakuCalendarMarker.Overdue
-                                items.isNotEmpty() -> SakuCalendarMarker.Scheduled
-                                else -> SakuCalendarMarker.None
-                            }
-                        },
+                        intensityOf = { day -> intensityByDay[day] ?: SakuCalendarIntensity.None },
+                        markerOf = { day -> markerByDay[day] ?: SakuCalendarMarker.None },
                         // A future day is tappable only when the schedule has something on it; an
                         // empty future is not a place to invite a tap.
-                        enabledOf = { day ->
-                            val date = CalendarDay(month.year, month.month, day)
-                            date <= sampleToday || date in markedDays
-                        },
+                        enabledOf = { day -> day in enabledDays },
                         onDayTap = { day ->
                             rangeAnchor = null
                             selection = PeriodSelection.Day(CalendarDay(month.year, month.month, day))

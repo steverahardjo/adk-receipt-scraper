@@ -48,11 +48,14 @@ data class ExpenseStats(
  * merchants and pockets sort by amount, then by how often, then by name, so two equal totals never
  * arrive in an arbitrary order; the biggest day breaks ties towards the earlier date.
  */
-fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
-    val period = period(selection)
-    val spends = period.spends
-    val total = -spends.sumOf { it.amountCents }
-    if (spends.isEmpty()) {
+fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats =
+    period(selection).expenseStats()
+
+/** Ranks the spending in an already-read period, without reading the ledger again. */
+fun TransactionPeriod.expenseStats(): ExpenseStats {
+    val spendRows = spends
+    val total = -spendRows.sumOf { it.amountCents }
+    if (spendRows.isEmpty()) {
         return ExpenseStats(
             selection = selection,
             totalCents = 0,
@@ -65,12 +68,12 @@ fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
         )
     }
 
-    val spendDays = period.days.filter { it.spentCents > 0 }
+    val spendDays = days.filter { it.spentCents > 0 }
     val biggestDay = spendDays.minWithOrNull(
         compareByDescending<DaySpend> { it.spentCents }.thenBy { it.day },
     )
 
-    val categories = spends
+    val categories = spendRows
         .groupBy { it.pocket }
         .map { (pocket, rows) ->
             val cents = -rows.sumOf { it.amountCents }
@@ -78,7 +81,7 @@ fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
         }
         .sortedWith(compareByDescending<CategorySpend> { it.cents }.thenBy { it.pocket })
 
-    val merchants = spends
+    val merchants = spendRows
         .groupBy { it.merchant }
         .map { (merchant, rows) ->
             val cents = -rows.sumOf { it.amountCents }
@@ -104,7 +107,7 @@ fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
         )
 
     val weekdaySpend = IntArray(7)
-    spends.forEach { row ->
+    spendRows.forEach { row ->
         weekdaySpend[row.date.weekdayIndex] += -row.amountCents
     }
     val byWeekday = WeekdaySpendDays.map { index ->

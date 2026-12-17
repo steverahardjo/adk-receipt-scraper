@@ -72,7 +72,8 @@ data class TransactionLedger(val transactions: List<Transaction>) {
      * A screen showing a period asks for several of these at the same time; calling each getter
      * separately would filter and sort the same ledger once per figure.
      */
-    fun period(selection: PeriodSelection): TransactionPeriod = TransactionPeriod(inPeriod(selection))
+    fun period(selection: PeriodSelection): TransactionPeriod =
+        TransactionPeriod(selection, inPeriod(selection))
 
     /** Rows grouped into days, newest day first; days with nothing in the selection are omitted. */
     fun days(selection: PeriodSelection): List<DaySpend> = inPeriod(selection).daySpends()
@@ -91,7 +92,10 @@ data class TransactionLedger(val transactions: List<Transaction>) {
 }
 
 /** One period's sorted rows plus the groups and totals the screens derive from them. */
-class TransactionPeriod internal constructor(val rows: List<Transaction>) {
+class TransactionPeriod internal constructor(
+    val selection: PeriodSelection,
+    val rows: List<Transaction>,
+) {
     val spends: List<Transaction> = rows.filter { it.isSpend }
 
     /** Rows grouped into days, newest day first. */
