@@ -225,7 +225,7 @@ second caller of the same host.
   has no single landing month; the rail would be a straight lie. Fine while contributions are a plan.
 - **Goals and commitments will look alike.** Both have a target, a date and a rail. The copy has to keep
   them apart — Funds says `saved so far` and `lands`, Expenses says `due` and `overdue` — or a user will
-  read a bill as a goal. See the same open point in `commitments-plan.md`.
+  read a bill as a goal.
 - **Where the goal's money ends up** (`GoalRelease`) is printed but not executable. `Release` is the
   first thing this sheet should be able to *do* once holdings can be added and moved, and it is the
   natural end of the funding story rather than a separate feature.
