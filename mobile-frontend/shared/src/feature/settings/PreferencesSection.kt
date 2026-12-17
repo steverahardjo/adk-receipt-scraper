@@ -51,14 +51,6 @@ internal fun PreferencesSection(
     val copy = SakuStrings.current.settings
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            SakuSectionHeader(title = copy.preferences)
-            SakuText(
-                text = copy.preferencesBlurb,
-                style = SakuTheme.type.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-        }
 
         SettingsBlock(title = copy.appearance) {
             AppearanceCard()

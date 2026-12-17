@@ -63,11 +63,6 @@ internal fun AccountSecuritySection(
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         SakuSectionHeader(title = copy.accountSecurity)
-        SakuText(
-            text = copy.accountSecurityBlurb,
-            style = SakuTheme.type.bodyMedium,
-            color = colors.onSurfaceVariant,
-        )
 
         SakuListCard {
             SwitchRow(

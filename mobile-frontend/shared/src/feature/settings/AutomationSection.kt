@@ -66,14 +66,6 @@ internal fun AutomationSection(
     val labels = strings.labels
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            SakuSectionHeader(title = copy.automation)
-            SakuText(
-                text = copy.automationBlurb,
-                style = SakuTheme.type.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-        }
 
         SettingsBlock(title = copy.statementParser) {
             StatementParserCard(preferences)

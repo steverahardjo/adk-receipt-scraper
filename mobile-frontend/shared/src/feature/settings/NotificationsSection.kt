@@ -19,14 +19,6 @@ internal fun NotificationsSection(preferences: SakuPreferences) {
     val copy = SakuStrings.current.settings
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            SakuSectionHeader(title = copy.notifications)
-            SakuText(
-                text = copy.notificationsBlurb,
-                style = SakuTheme.type.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-        }
 
         SakuListCard {
             SwitchRow(
