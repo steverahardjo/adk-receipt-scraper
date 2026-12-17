@@ -1,0 +1,58 @@
+<resources>
+    <string name="app_name">Saku</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_funds">Fondos</string>
+    <string name="tab_expenses">Gastos</string>
+    <string name="tab_ai_plan">Plan IA</string>
+
+    <string name="add_something">Añadir algo</string>
+    <string name="add_something_action">Añadir algo</string>
+    <string name="create_expense">Gasto</string>
+    <string name="create_expense_line">Lo que pagaste</string>
+    <string name="create_bill">Factura</string>
+    <string name="create_bill_line">Lo que se repite</string>
+    <string name="create_booking">Reserva</string>
+    <string name="create_booking_line">Lo que viene</string>
+    <string name="create_holding">Activo</string>
+    <string name="create_holding_line">Un banco, tarjeta o activo</string>
+    <string name="create_goal">Meta</string>
+    <string name="create_goal_line">Para qué ahorras</string>
+    <string name="create_subscription_note">Una factura que se repite se convierte en suscripción por sí sola.</string>
+
+    <string name="back">Atrás</string>
+    <string name="open_notifications">Abrir notificaciones</string>
+    <string name="open_profile_settings">Abrir perfil y ajustes</string>
+    <string name="appearance_toggle">Apariencia: %1$s. Cambiar tema</string>
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Oscuro</string>
+
+    <string name="language_help">El idioma de la app también determina el formato de fechas y números.</string>
+    <string name="selected">Seleccionado</string>
+
+    <string name="title_home">Inicio</string>
+    <string name="title_funds">Fondos</string>
+    <string name="title_expenses">Gastos</string>
+    <string name="title_ai_planner">Saku AI</string>
+    <string name="subtitle_ai_planner">Planificador e investigación</string>
+    <string name="title_settings">Saku</string>
+    <string name="subtitle_settings">Perfil y ajustes</string>
+
+    <string name="splash_subtitle">Bolsillos, fondos y patrimonio neto</string>
+    <string name="log_expense">Registrar gasto</string>
+    <string name="ask_saku_ai">Preguntar a Saku AI</string>
+
+    <string name="toast_saved">Guardado</string>
+    <string name="toast_expense_added">Gasto añadido a Comida.</string>
+    <string name="toast_booking_added">Reserva añadida</string>
+    <string name="toast_bill_added">Factura añadida</string>
+    <string name="toast_added">Añadido</string>
+    <string name="toast_goal_added">Meta añadida</string>
+    <string name="view">Ver</string>
+    <string name="dismiss">Cerrar</string>
+
+    <string name="composer_placeholder">Pregunta sobre planes, fondos o investigación...</string>
+    <string name="attach_image">Adjuntar imagen</string>
+    <string name="attach_file">Adjuntar archivo</string>
+    <string name="send_prompt">Enviar mensaje</string>
+</resources>

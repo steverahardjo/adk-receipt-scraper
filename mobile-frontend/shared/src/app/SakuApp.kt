@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import sjrah.saku.designsystem.LocalSakuAppearance
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
@@ -65,6 +66,7 @@ import sjrah.saku.domain.samplePortfolio
 import sjrah.saku.domain.plus
 import sjrah.saku.feature.funds.AddAssetMode
 import sjrah.saku.domain.PeriodSelection
+import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.newInbox
 import sjrah.saku.domain.sampleToday
@@ -77,6 +79,7 @@ import sjrah.saku.navigation.SakuNavigator
 import sjrah.saku.navigation.SakuRoute
 import sjrah.saku.navigation.SakuTab
 import sjrah.saku.navigation.rememberSakuNavigator
+import sjrah.saku.resources.*
 import sjrah.saku.designsystem.rememberSakuAppearanceState
 
 /**
@@ -147,6 +150,7 @@ data class SakuPreviewOptions(
     val openCreateSheet: Boolean = false,
     val openExpensesScheduled: Boolean = false,
     val openExpensesCommitmentId: String? = null,
+    val language: SakuLanguage = SakuLanguage.English,
 )
 
 @Composable
@@ -157,7 +161,9 @@ private fun SakuDestination(
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
-    val preferences = remember { SakuPreferences(inbox = newInbox().copy(storedCount = 3)) }
+    val preferences = remember {
+        SakuPreferences(inbox = newInbox().copy(storedCount = 3), language = preview.language)
+    }
     // The vault too: a holding added on the add-holding route has to be in Funds and on Home the
     // moment the route closes, and the only honest way to get that is one copy in one place.
     var portfolio by remember { mutableStateOf(samplePortfolio) }
@@ -180,173 +186,194 @@ private fun SakuDestination(
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
-    AnimatedContent(
-        targetState = navigator.current,
-        transitionSpec = {
-            (fadeIn(enter) + scaleIn(initialScale = 0.98f, animationSpec = enter)) togetherWith fadeOut(exit)
-        },
-        label = "SakuRoute",
-    ) { route ->
-        when (route) {
-            SakuRoute.Splash -> SplashScreen(
-                onFinished = { navigator.resetTo(SakuRoute.Welcome) },
-            )
+    SakuLocalization(preferences.language) {
+        val viewLabel = stringResource(Res.string.view)
+        val savedTitle = stringResource(Res.string.toast_saved)
+        val expenseAddedMessage = stringResource(Res.string.toast_expense_added)
+        val bookingAddedTitle = stringResource(Res.string.toast_booking_added)
+        val billAddedTitle = stringResource(Res.string.toast_bill_added)
+        val addedTitle = stringResource(Res.string.toast_added)
+        val goalAddedTitle = stringResource(Res.string.toast_goal_added)
 
-            SakuRoute.Welcome -> WelcomeScreen(
-                onSignIn = { navigator.navigateTo(SakuRoute.Onboarding) },
-                onReplayIntro = { navigator.resetTo(SakuRoute.Splash) },
-            )
+        AnimatedContent(
+            targetState = navigator.current,
+            transitionSpec = {
+                (fadeIn(enter) + scaleIn(initialScale = 0.98f, animationSpec = enter)) togetherWith fadeOut(exit)
+            },
+            label = "SakuRoute",
+        ) { route ->
+            when (route) {
+                SakuRoute.Splash -> SplashScreen(
+                    onFinished = { navigator.resetTo(SakuRoute.Welcome) },
+                )
 
-            SakuRoute.Onboarding -> OnboardingScreen(
-                onBack = { navigator.back() },
-                onFinish = { agentic ->
-                    navigator.resetTo(
-                        SakuRoute.Tab(if (agentic) SakuTab.AiPlanner else SakuTab.Home),
-                    )
-                },
-            )
+                SakuRoute.Welcome -> WelcomeScreen(
+                    onSignIn = { navigator.navigateTo(SakuRoute.Onboarding) },
+                    onReplayIntro = { navigator.resetTo(SakuRoute.Splash) },
+                )
 
-            is SakuRoute.Tab -> TabbedDestination(
-                tab = route.tab,
-                onSelectTab = navigator::selectTab,
-                navigator = navigator,
-                onAdd = { createSheet.show() },
-                createSheet = createSheet,
-                portfolio = portfolio,
-                commitments = commitments,
-                onCommitmentsChange = { commitments = it },
-                fundsLane = fundsLane,
-                onFundsLaneChange = { fundsLane = it },
-                preview = preview,
-                commitmentToOpen = commitmentToOpen,
-                onCommitmentOpened = { commitmentToOpen = null },
-                onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
-                expensesSegmentRequest = expensesSegmentRequest,
-                onExpensesSegmentConsumed = { expensesSegmentRequest = null },
-                onOpenExpensesScheduled = {
-                    expensesSegmentRequest = ExpensesSegment.Scheduled
-                    navigator.selectTab(SakuTab.Expenses)
-                },
-            )
+                SakuRoute.Onboarding -> OnboardingScreen(
+                    onBack = { navigator.back() },
+                    onFinish = { agentic ->
+                        navigator.resetTo(
+                            SakuRoute.Tab(if (agentic) SakuTab.AiPlanner else SakuTab.Home),
+                        )
+                    },
+                )
 
-            SakuRoute.AddRecord -> AddRecordScreen(
-                onBack = { navigator.back() },
-                onSave = {
-                    navigator.back()
-                    navigator.selectTab(SakuTab.Home)
-                    toastState.show(
-                        SakuToastData(
-                            title = "Saved",
-                            message = "Expense added to Dining.",
-                            tone = SakuToastTone.Success,
-                            duration = SakuToastDuration.Long,
-                            actionLabel = "View",
-                            onAction = { navigator.selectTab(SakuTab.Expenses) },
-                        ),
-                    )
-                },
-            )
+                is SakuRoute.Tab -> TabbedDestination(
+                    tab = route.tab,
+                    onSelectTab = navigator::selectTab,
+                    navigator = navigator,
+                    onAdd = { createSheet.show() },
+                    createSheet = createSheet,
+                    portfolio = portfolio,
+                    commitments = commitments,
+                    onCommitmentsChange = { commitments = it },
+                    fundsLane = fundsLane,
+                    onFundsLaneChange = { fundsLane = it },
+                    preview = preview,
+                    commitmentToOpen = commitmentToOpen,
+                    onCommitmentOpened = { commitmentToOpen = null },
+                    onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
+                    expensesSegmentRequest = expensesSegmentRequest,
+                    onExpensesSegmentConsumed = { expensesSegmentRequest = null },
+                    onOpenExpensesScheduled = {
+                        expensesSegmentRequest = ExpensesSegment.Scheduled
+                        navigator.selectTab(SakuTab.Expenses)
+                    },
+                )
 
-            SakuRoute.Budgets -> BudgetsScreen(
-                onBack = { navigator.back() },
-                commitments = commitments,
-            )
+                SakuRoute.AddRecord -> AddRecordScreen(
+                    onBack = { navigator.back() },
+                    onSave = {
+                        navigator.back()
+                        navigator.selectTab(SakuTab.Home)
+                        toastState.show(
+                            SakuToastData(
+                                title = savedTitle,
+                                message = expenseAddedMessage,
+                                tone = SakuToastTone.Success,
+                                duration = SakuToastDuration.Long,
+                                actionLabel = viewLabel,
+                                onAction = { navigator.selectTab(SakuTab.Expenses) },
+                            ),
+                        )
+                    },
+                )
 
-            is SakuRoute.AddCommitment -> AddCommitmentScreen(
-                kind = route.kind,
-                ledger = commitments,
-                onBack = { navigator.back() },
-                onSave = { commitment ->
-                    commitments = commitments + commitment
-                    navigator.back()
-                    // Saving a dated thing is a statement about the schedule, so the page that owns
-                    // the schedule opens on the half that now holds it.
-                    navigator.selectTab(SakuTab.Expenses)
-                    expensesSegmentRequest = ExpensesSegment.Scheduled
-                    toastState.show(
-                        SakuToastData(
-                            title = if (commitment.kind == CommitmentKind.Booking) {
-                                "Booking added"
-                            } else {
-                                "Bill added"
-                            },
-                            // The target, not the verb: what was just written down and when it lands.
-                            message = "${commitment.title} \u00B7 ${commitment.dueDay.day} " +
-                                "${commitment.dueDay.monthLabel} ${commitment.dueDay.year}",
-                            tone = SakuToastTone.Success,
-                            duration = SakuToastDuration.Long,
-                            actionLabel = "View",
-                            onAction = {
-                                commitmentToOpen = commitment
-                                expensesSegmentRequest = ExpensesSegment.Scheduled
-                                navigator.selectTab(SakuTab.Expenses)
-                            },
-                        ),
-                    )
-                },
-            )
+                SakuRoute.Budgets -> BudgetsScreen(
+                    onBack = { navigator.back() },
+                    commitments = commitments,
+                )
 
-            is SakuRoute.AddAsset -> AddAssetScreen(
-                liquidity = route.liquidity,
-                portfolio = portfolio,
-                initialMode = preview.addAssetMode,
-                initialPayload = preview.addAssetPayload,
-                onBack = { navigator.back() },
-                onSave = { asset ->
-                    portfolio = portfolio + asset
-                    fundsLane = asset.kind.liquidity
-                    navigator.selectTab(SakuTab.Funds)
-                    toastState.show(
-                        SakuToastData(
-                            title = "Added",
-                            message = "${asset.name} \u00B7 ${asset.kind.label} \u00B7 ${asset.amountLabel}",
-                            tone = SakuToastTone.Success,
-                            duration = SakuToastDuration.Long,
-                            actionLabel = "View",
-                            onAction = { navigator.selectTab(SakuTab.Funds) },
-                        ),
-                    )
-                },
-            )
+                is SakuRoute.AddCommitment -> AddCommitmentScreen(
+                    kind = route.kind,
+                    ledger = commitments,
+                    onBack = { navigator.back() },
+                    onSave = { commitment ->
+                        commitments = commitments + commitment
+                        navigator.back()
+                        // Saving a dated thing is a statement about the schedule, so the page that owns
+                        // the schedule opens on the half that now holds it.
+                        navigator.selectTab(SakuTab.Expenses)
+                        expensesSegmentRequest = ExpensesSegment.Scheduled
+                        toastState.show(
+                            SakuToastData(
+                                title = if (commitment.kind == CommitmentKind.Booking) {
+                                    "Booking added"
+                                } else {
+                                    "Bill added"
+                                },
+                                // The target, not the verb: what was just written down and when it lands.
+                                message = "${commitment.title} \u00B7 ${commitment.dueDay.day} " +
+                                    "${commitment.dueDay.monthLabel} ${commitment.dueDay.year}",
+                                tone = SakuToastTone.Success,
+                                duration = SakuToastDuration.Long,
+                                actionLabel = viewLabel,
+                                onAction = {
+                                    commitmentToOpen = commitment
+                                    expensesSegmentRequest = ExpensesSegment.Scheduled
+                                    navigator.selectTab(SakuTab.Expenses)
+                                },
+                            ),
+                        )
+                    },
+                )
 
-            SakuRoute.AddGoal -> AddGoalScreen(
-                portfolio = portfolio,
-                onBack = { navigator.back() },
-                onSave = { goal ->
-                    portfolio = portfolio + goal
-                    // A new goal always belongs to the illiquid lane's goal list, so that is the lane
-                    // to come back to — otherwise saving a goal drops you on a page that hides it.
-                    fundsLane = Liquidity.Illiquid
-                    navigator.selectTab(SakuTab.Funds)
-                    toastState.show(
-                        SakuToastData(
-                            title = "Goal added",
-                            message = "${goal.title} \u00B7 ${formatUsd(goal.targetCents, compact = true)} " +
-                                "by ${goal.dueLabel}",
-                            tone = SakuToastTone.Success,
-                            duration = SakuToastDuration.Long,
-                            actionLabel = "View",
-                            onAction = { navigator.selectTab(SakuTab.Funds) },
-                        ),
-                    )
-                },
-            )
+                is SakuRoute.AddAsset -> AddAssetScreen(
+                    liquidity = route.liquidity,
+                    portfolio = portfolio,
+                    initialMode = preview.addAssetMode,
+                    initialPayload = preview.addAssetPayload,
+                    onBack = { navigator.back() },
+                    onSave = { asset ->
+                        portfolio = portfolio + asset
+                        fundsLane = asset.kind.liquidity
+                        navigator.selectTab(SakuTab.Funds)
+                        toastState.show(
+                            SakuToastData(
+                                title = addedTitle,
+                                message = "${asset.name} \u00B7 ${asset.kind.label} \u00B7 ${asset.amountLabel}",
+                                tone = SakuToastTone.Success,
+                                duration = SakuToastDuration.Long,
+                                actionLabel = viewLabel,
+                                onAction = { navigator.selectTab(SakuTab.Funds) },
+                            ),
+                        )
+                    },
+                )
 
-            SakuRoute.Settings -> SettingsScreen(
-                preferences = preferences,
-                onBack = { navigator.back() },
-                onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
-                onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },
-                onSignOut = { navigator.resetTo(SakuRoute.Welcome) },
-            )
+                SakuRoute.AddGoal -> AddGoalScreen(
+                    portfolio = portfolio,
+                    onBack = { navigator.back() },
+                    onSave = { goal ->
+                        portfolio = portfolio + goal
+                        // A new goal always belongs to the illiquid lane's goal list, so that is the lane
+                        // to come back to — otherwise saving a goal drops you on a page that hides it.
+                        fundsLane = Liquidity.Illiquid
+                        navigator.selectTab(SakuTab.Funds)
+                        toastState.show(
+                            SakuToastData(
+                                title = goalAddedTitle,
+                                message = "${goal.title} \u00B7 ${formatUsd(goal.targetCents, compact = true)} " +
+                                    "by ${goal.dueLabel}",
+                                tone = SakuToastTone.Success,
+                                duration = SakuToastDuration.Long,
+                                actionLabel = viewLabel,
+                                onAction = { navigator.selectTab(SakuTab.Funds) },
+                            ),
+                        )
+                    },
+                )
 
-            SakuRoute.DaemonApps -> DaemonAppsScreen(
-                preferences = preferences,
-                onBack = { navigator.back() },
-            )
+                SakuRoute.Settings -> SettingsScreen(
+                    preferences = preferences,
+                    onBack = { navigator.back() },
+                    onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
+                    onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },
+                    onSignOut = { navigator.resetTo(SakuRoute.Welcome) },
+                )
+
+                SakuRoute.DaemonApps -> DaemonAppsScreen(
+                    preferences = preferences,
+                    onBack = { navigator.back() },
+                )
+            }
         }
+
     }
 }
+
+@Composable
+private fun tabLabel(tab: SakuTab): String = stringResource(
+    when (tab) {
+        SakuTab.Home -> Res.string.tab_home
+        SakuTab.Funds -> Res.string.tab_funds
+        SakuTab.Expenses -> Res.string.tab_expenses
+        SakuTab.AiPlanner -> Res.string.tab_ai_plan
+    },
+)
 
 /**
  * What the dock's disc can add on one tab: spending pages create records, Funds creates holdings and
@@ -454,7 +481,7 @@ private fun TabbedDestination(
             // navigation can afford to get out of the way, but the moment somebody decides to add
             // something is exactly the moment a hiding button would be gone.
             SakuDock(
-                items = SakuTab.entries.map { SakuDockItem(label = it.label, icon = it.icon) },
+                items = SakuTab.entries.map { SakuDockItem(label = tabLabel(it), icon = it.icon) },
                 selectedIndex = SakuTab.entries.indexOf(tab),
                 onSelect = { index -> onSelectTab(SakuTab.entries[index]) },
                 onCreate = onAdd,

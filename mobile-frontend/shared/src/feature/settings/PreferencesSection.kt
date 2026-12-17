@@ -28,6 +28,9 @@ import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.icon
 import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.domain.SakuPreferences
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
+import sjrah.saku.designsystem.localizedLabel
 
 @Composable
 internal fun PreferencesSection(
@@ -94,7 +97,7 @@ private fun AppearanceCard() {
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                 SakuThemeMode.entries.forEach { option ->
                     SakuChip(
-                        text = option.label,
+                        text = option.localizedLabel(),
                         variant = SakuChipVariant.Filter,
                         selected = selected == option,
                         onClick = { appearance?.selectMode(option) },
@@ -121,7 +124,7 @@ private fun LanguageCard(preferences: SakuPreferences) {
             ),
         ) {
             SakuText(
-                text = "The app language also sets how dates and numbers are formatted.",
+                text = stringResource(Res.string.language_help),
                 style = SakuTheme.type.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -136,7 +139,7 @@ private fun LanguageCard(preferences: SakuPreferences) {
                     if (preferences.language == language) {
                         Icon(
                             imageVector = SakuIcons.Check,
-                            contentDescription = "Selected",
+                            contentDescription = stringResource(Res.string.selected),
                             tint = colors.primary,
                             modifier = Modifier.size(20.dp),
                         )

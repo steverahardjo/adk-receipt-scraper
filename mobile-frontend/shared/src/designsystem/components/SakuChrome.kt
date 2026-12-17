@@ -60,6 +60,8 @@ import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuLogoMark
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
 
 /**
  * The floating header pill from the mockups: the screen's own word on the left, icon actions on the
@@ -199,7 +201,7 @@ fun SakuFloatingHeader(
         } else if (onBack != null) {
             SakuIconButton(
                 icon = SakuIcons.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(Res.string.back),
                 onClick = onBack,
                 containerColor = colors.surfaceContainer,
                 hoverColor = colors.surfaceContainerHighest,
@@ -261,7 +263,7 @@ fun SakuHeaderAction(
 fun SakuNotificationsAction(modifier: Modifier = Modifier) {
     SakuIconButton(
         icon = SakuIcons.Notifications,
-        contentDescription = "Open notifications",
+        contentDescription = stringResource(Res.string.open_notifications),
         onClick = {},
         modifier = modifier,
     )
@@ -451,9 +453,10 @@ fun SakuProfileButton(
     initials: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    contentDescription: String = "Open profile and settings",
+    contentDescription: String? = null,
     size: Dp = 40.dp,
 ) {
+    val description = contentDescription ?: stringResource(Res.string.open_profile_settings)
     val motion = SakuTheme.motion
     val interactionSource = remember { MutableInteractionSource() }
     val hovered by interactionSource.collectIsHoveredAsState()
@@ -477,7 +480,7 @@ fun SakuProfileButton(
                 interactionSource = interactionSource,
                 indication = ripple(),
                 role = Role.Button,
-                onClickLabel = contentDescription,
+                onClickLabel = description,
                 onClick = onClick,
             ),
         contentAlignment = Alignment.Center,

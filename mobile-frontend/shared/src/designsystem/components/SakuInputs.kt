@@ -51,6 +51,9 @@ import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.designsystem.icon
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
+import sjrah.saku.designsystem.localizedLabel
 
 /**
  * Input field from the sticker sheet (`input-field-text`, `input-field-icon`).
@@ -337,7 +340,10 @@ fun SakuThemeToggle(
 
     SakuIconButton(
         icon = currentMode.icon,
-        contentDescription = "Appearance: ${currentMode.label}. Switch theme",
+        contentDescription = stringResource(
+            Res.string.appearance_toggle,
+            currentMode.localizedLabel(),
+        ),
         onClick = { onToggle?.invoke() ?: appearance?.cycle() },
         modifier = modifier,
     )

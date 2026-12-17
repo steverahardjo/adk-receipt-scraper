@@ -60,6 +60,8 @@ import sjrah.saku.domain.expenseStats
 import sjrah.saku.domain.sampleCommitments
 import sjrah.saku.domain.sampleLedger
 import sjrah.saku.domain.sampleToday
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
 
 /** The two halves of the same month: what was recorded, and what is still coming. */
 enum class ExpensesSegment(val label: String) {
@@ -237,7 +239,7 @@ fun ExpensesScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
-            title = "Expenses",
+            title = stringResource(Res.string.title_expenses),
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),

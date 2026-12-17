@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
 
 /** Who a message came from. Drives alignment, container and text colour. */
 enum class SakuChatRole {
@@ -243,11 +245,12 @@ fun SakuChatComposer(
     onRemoveAttachment: (SakuChatAttachment) -> Unit = {},
     onPickImage: (() -> Unit)? = null,
     onPickFile: (() -> Unit)? = null,
-    placeholder: String = "Ask about plans, funds, or research...",
+    placeholder: String? = null,
     leadingIcon: ImageVector? = SakuIcons.SmartToy,
     enabled: Boolean = true,
 ) {
     val colors = SakuTheme.colors
+    val resolvedPlaceholder = placeholder ?: stringResource(Res.string.composer_placeholder)
     val spacing = SakuTheme.spacing
     val motion = SakuTheme.motion
 
@@ -299,7 +302,7 @@ fun SakuChatComposer(
                 Box(modifier = Modifier.weight(1f)) {
                     if (value.isEmpty()) {
                         SakuBody(
-                            text = placeholder,
+                            text = resolvedPlaceholder,
                             level = BodyLevel.Medium,
                             color = colors.outline,
                             maxLines = 1,
@@ -323,14 +326,14 @@ fun SakuChatComposer(
                 if (onPickImage != null) {
                     ComposerAttachButton(
                         icon = SakuIcons.Image,
-                        contentDescription = "Attach image",
+                        contentDescription = stringResource(Res.string.attach_image),
                         onClick = onPickImage,
                     )
                 }
                 if (onPickFile != null) {
                     ComposerAttachButton(
                         icon = SakuIcons.AttachFile,
-                        contentDescription = "Attach file",
+                        contentDescription = stringResource(Res.string.attach_file),
                         onClick = onPickFile,
                     )
                 }
@@ -364,7 +367,7 @@ private fun SendButton(
     ) {
         Icon(
             imageVector = SakuIcons.Send,
-            contentDescription = "Send prompt",
+            contentDescription = stringResource(Res.string.send_prompt),
             tint = if (enabled) colors.onPrimary else colors.outline,
             modifier = Modifier.size(18.dp),
         )

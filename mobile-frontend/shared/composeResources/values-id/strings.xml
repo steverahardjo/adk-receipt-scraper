@@ -1,0 +1,58 @@
+<resources>
+    <string name="app_name">Saku</string>
+    <string name="tab_home">Beranda</string>
+    <string name="tab_funds">Dana</string>
+    <string name="tab_expenses">Pengeluaran</string>
+    <string name="tab_ai_plan">Rencana AI</string>
+
+    <string name="add_something">Tambah sesuatu</string>
+    <string name="add_something_action">Tambah sesuatu</string>
+    <string name="create_expense">Pengeluaran</string>
+    <string name="create_expense_line">Yang kamu bayar</string>
+    <string name="create_bill">Tagihan</string>
+    <string name="create_bill_line">Yang berulang</string>
+    <string name="create_booking">Pemesanan</string>
+    <string name="create_booking_line">Yang akan datang</string>
+    <string name="create_holding">Aset</string>
+    <string name="create_holding_line">Rekening bank, kartu, atau aset</string>
+    <string name="create_goal">Tujuan</string>
+    <string name="create_goal_line">Yang kamu tabung</string>
+    <string name="create_subscription_note">Tagihan yang berulang otomatis menjadi langganan.</string>
+
+    <string name="back">Kembali</string>
+    <string name="open_notifications">Buka notifikasi</string>
+    <string name="open_profile_settings">Buka profil dan pengaturan</string>
+    <string name="appearance_toggle">Tampilan: %1$s. Ganti tema</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+
+    <string name="language_help">Bahasa aplikasi juga menentukan format tanggal dan angka.</string>
+    <string name="selected">Dipilih</string>
+
+    <string name="title_home">Beranda</string>
+    <string name="title_funds">Dana</string>
+    <string name="title_expenses">Pengeluaran</string>
+    <string name="title_ai_planner">Saku AI</string>
+    <string name="subtitle_ai_planner">Perencana &amp; riset</string>
+    <string name="title_settings">Saku</string>
+    <string name="subtitle_settings">Profil &amp; pengaturan</string>
+
+    <string name="splash_subtitle">Kantong, dana, dan kekayaan bersih</string>
+    <string name="log_expense">Catat pengeluaran</string>
+    <string name="ask_saku_ai">Tanya Saku AI</string>
+
+    <string name="toast_saved">Tersimpan</string>
+    <string name="toast_expense_added">Pengeluaran ditambahkan ke Makan.</string>
+    <string name="toast_booking_added">Pemesanan ditambahkan</string>
+    <string name="toast_bill_added">Tagihan ditambahkan</string>
+    <string name="toast_added">Ditambahkan</string>
+    <string name="toast_goal_added">Tujuan ditambahkan</string>
+    <string name="view">Lihat</string>
+    <string name="dismiss">Tutup</string>
+
+    <string name="composer_placeholder">Tanyakan tentang rencana, dana, atau riset...</string>
+    <string name="attach_image">Lampirkan gambar</string>
+    <string name="attach_file">Lampirkan file</string>
+    <string name="send_prompt">Kirim perintah</string>
+</resources>

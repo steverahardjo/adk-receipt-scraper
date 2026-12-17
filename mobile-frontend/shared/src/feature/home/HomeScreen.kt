@@ -72,6 +72,8 @@ import sjrah.saku.feature.expenses.rememberTransactionDetailState
 import sjrah.saku.domain.SampleUser
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
 
 /**
  * Home / net worth overview (design: `design/screens/home_net_worth_overview`).
@@ -161,7 +163,7 @@ fun HomeScreen(
         // Floating header rides the shell's chrome state: it slides away as the page scrolls down
         // and comes back on the way up, rather than covering the pockets it is summarising.
         SakuTopBar(
-            title = "Home",
+            title = stringResource(Res.string.title_home),
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
@@ -282,13 +284,13 @@ fun HomeScreen(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                     SakuButton(
-                        text = "Log expense",
+                        text = stringResource(Res.string.log_expense),
                         onClick = onLogExpense,
                         icon = SakuIcons.Add,
                         modifier = Modifier.weight(1f),
                     )
                     SakuButton(
-                        text = "Ask Saku AI",
+                        text = stringResource(Res.string.ask_saku_ai),
                         onClick = onAskSakuAi,
                         variant = SakuButtonVariant.Tonal,
                         icon = SakuBrandIcons.Gemini,

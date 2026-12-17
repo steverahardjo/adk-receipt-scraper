@@ -6,15 +6,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
- * The languages the app ships: the display name and the tag the formatters use.
- *
- * Today this only decides how dates and numbers are printed — the copy is still English-only — so the
- * tag is what the preference stores, not a translation lookup key.
+ * The languages the app ships: the autonym shown in settings, the display tag, and the qualifier
+ * parts used to pick the Compose resource bundle.
  */
-enum class SakuLanguage(val label: String, val tag: String) {
-    English("English (US)", "EN-US"),
-    Indonesian("Bahasa Indonesia", "ID-ID"),
-    Spanish("Español", "ES-ES"),
+enum class SakuLanguage(
+    val label: String,
+    val tag: String,
+    val languageCode: String,
+    val regionCode: String,
+) {
+    English("English (US)", "EN-US", "en", "US"),
+    Indonesian("Bahasa Indonesia", "ID-ID", "id", "ID"),
+    Spanish("Español", "ES-ES", "es", "ES"),
 }
 
 /**

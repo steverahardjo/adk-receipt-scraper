@@ -57,6 +57,8 @@ import sjrah.saku.designsystem.components.SakuNotificationsAction
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
 
 /**
  * Saku AI (design: `design/screens/ai_financial_planner_chat`).
@@ -101,8 +103,8 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = "Saku AI",
-            subtitle = "Planner & research",
+            title = stringResource(Res.string.title_ai_planner),
+            subtitle = stringResource(Res.string.subtitle_ai_planner),
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),

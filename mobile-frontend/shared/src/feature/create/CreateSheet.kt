@@ -13,6 +13,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
@@ -20,6 +22,7 @@ import sjrah.saku.designsystem.components.SakuActionCard
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuSheet
+import sjrah.saku.resources.*
 
 /**
  * Whether the create chooser is up.
@@ -55,15 +58,15 @@ fun rememberCreateSheetState(initialOpen: Boolean = false): CreateSheetState =
  * portfolio ones when the page is about holdings.
  */
 enum class CreateAction(
-    val title: String,
-    val line: String,
+    val title: StringResource,
+    val line: StringResource,
     val icon: ImageVector,
 ) {
-    Expense("Expense", "What you paid", SakuIcons.Payments),
-    Bill("Bill", "What repeats", SakuIcons.Receipt),
-    Booking("Booking", "What's coming", SakuIcons.Event),
-    Holding("Holding", "A bank, card or asset", SakuIcons.AccountBalance),
-    Goal("Goal", "What you're saving for", SakuIcons.Savings),
+    Expense(Res.string.create_expense, Res.string.create_expense_line, SakuIcons.Payments),
+    Bill(Res.string.create_bill, Res.string.create_bill_line, SakuIcons.Receipt),
+    Booking(Res.string.create_booking, Res.string.create_booking_line, SakuIcons.Event),
+    Holding(Res.string.create_holding, Res.string.create_holding_line, SakuIcons.AccountBalance),
+    Goal(Res.string.create_goal, Res.string.create_goal_line, SakuIcons.Savings),
 }
 
 /**
@@ -99,13 +102,13 @@ fun CreateSheet(
     }
 
     SakuSheet(onDismiss = onDismiss, modifier = modifier) {
-        SakuSectionHeader(title = "Add something")
+        SakuSectionHeader(title = stringResource(Res.string.add_something))
 
         Column(verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm)) {
             actions.forEach { action ->
                 CreateCard(
-                    title = action.title,
-                    line = action.line,
+                    title = stringResource(action.title),
+                    line = stringResource(action.line),
                     icon = action.icon,
                     onClick = { pick(action) },
                 )
@@ -114,7 +117,7 @@ fun CreateSheet(
 
         if (CreateAction.Bill in actions) {
             SakuLabel(
-                text = "A bill that repeats becomes a subscription on its own.",
+                text = stringResource(Res.string.create_subscription_note),
                 level = LabelLevel.Medium,
                 color = SakuTheme.colors.onSurfaceVariant,
             )

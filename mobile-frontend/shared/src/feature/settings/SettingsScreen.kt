@@ -19,6 +19,8 @@ import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.SakuUser
 import sjrah.saku.domain.SampleUser
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
 
 /**
  * Profile & settings (design: `design/screens/settings_profile`).
@@ -58,8 +60,8 @@ fun SettingsScreen(
             .background(colors.surface),
     ) {
         SakuFloatingHeader(
-            title = "Saku",
-            subtitle = "Profile & settings",
+            title = stringResource(Res.string.title_settings),
+            subtitle = stringResource(Res.string.subtitle_settings),
             onBack = onBack,
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)

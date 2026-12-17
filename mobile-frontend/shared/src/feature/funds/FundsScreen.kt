@@ -46,6 +46,8 @@ import sjrah.saku.domain.samplePortfolio
 import sjrah.saku.domain.sampleToday
 import sjrah.saku.feature.sources.SourceDetailOverlay
 import sjrah.saku.feature.sources.liquidSources
+import org.jetbrains.compose.resources.stringResource
+import sjrah.saku.resources.*
 
 /**
  * Funds: what you hold, split into what you could spend and what you could not.
@@ -119,7 +121,7 @@ fun FundsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         SakuTopBar(
-            title = "Funds",
+            title = stringResource(Res.string.title_funds),
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
