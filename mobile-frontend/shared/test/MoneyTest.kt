@@ -33,4 +33,14 @@ class MoneyTest {
     fun `a figure too large for cents is refused`() {
         assertNull(parseUsdToCents("9999999999"))
     }
+
+    @Test
+    fun `plain and field figures share one decimal writer`() {
+        assertEquals("84.20", decimalCents(8_420))
+        assertEquals("-84.20", decimalCents(-8_420))
+        assertEquals("4700", amountInputText(470_000))
+        assertEquals("4700.5", amountInputText(470_050))
+        assertEquals("512", formatOneDecimal(512.0f))
+        assertEquals("1.2", formatOneDecimal(1.2f))
+    }
 }

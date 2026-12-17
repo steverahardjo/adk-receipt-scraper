@@ -71,10 +71,21 @@ fun sanitizeUsdInput(input: String): String {
 /** `221000` → `2.2`: one decimal below 10k, whole thousands above, for chart centres. */
 fun formatThousandsCompact(cents: Int): String {
     val thousands = cents / 100_000f
-    return if (thousands < 10f) {
-        val rounded = (thousands * 10).roundToInt()
-        if (rounded % 10 == 0) "${rounded / 10}" else "${rounded / 10}.${rounded % 10}"
-    } else {
-        thousands.roundToInt().toString()
-    }
+    return if (thousands < 10f) formatOneDecimal(thousands) else thousands.roundToInt().toString()
+}
+
+/** `-84.20` — plain decimal cents with no currency or grouping, for CSV and amount fields. */
+internal fun decimalCents(cents: Int): String {
+    val sign = if (cents < 0) "-" else ""
+    val absolute = abs(cents)
+    return "$sign${absolute / 100}.${(absolute % 100).toString().padStart(2, '0')}"
+}
+
+/** `470000` → `4700`, `470050` → `4700.5` — the bare figure an amount field is prefilled with. */
+internal fun amountInputText(cents: Int): String = decimalCents(cents).trimEnd('0').trimEnd('.')
+
+/** `512.0` → `512`, `1.2` → `1.2` — one decimal, dropped when it is zero. */
+internal fun formatOneDecimal(value: Float): String {
+    val tenths = (value * 10f).roundToInt()
+    return if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}"
 }

@@ -147,13 +147,8 @@ data class ChatAnswer(
 fun formatFileSize(bytes: Int): String {
     if (bytes < 1024) return "$bytes B"
     val kb = bytes / 1024f
-    if (kb < 1024f) return "${wholeOrTenth(kb)} KB"
+    if (kb < 1024f) return "${formatOneDecimal(kb)} KB"
     val mb = kb / 1024f
-    return if (mb < 10f) "${wholeOrTenth(mb)} MB" else "${mb.toInt()} MB"
+    return if (mb < 10f) "${formatOneDecimal(mb)} MB" else "${mb.toInt()} MB"
 }
 
-/** `512.0` → `512`, `1.2` → `1.2`. */
-private fun wholeOrTenth(value: Float): String {
-    val tenths = kotlin.math.round(value * 10f).toInt()
-    return if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}"
-}

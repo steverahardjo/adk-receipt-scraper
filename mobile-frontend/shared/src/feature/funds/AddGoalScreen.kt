@@ -41,6 +41,7 @@ import sjrah.saku.designsystem.components.SakuTextField
 import sjrah.saku.domain.Asset
 import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.Goal
+import sjrah.saku.domain.amountInputText
 import sjrah.saku.domain.GoalCadence
 import sjrah.saku.domain.GoalFunding
 import sjrah.saku.domain.GoalRelease
@@ -80,7 +81,7 @@ fun AddGoalScreen(
 
     var title by remember { mutableStateOf("") }
     var target by remember {
-        mutableStateOf(initialTargetCents?.let { plainAmount(it) }.orEmpty())
+        mutableStateOf(initialTargetCents?.let { amountInputText(it) }.orEmpty())
     }
     var hasDue by remember { mutableStateOf(true) }
     var due by remember { mutableStateOf(today.plusMonths(12)) }
@@ -109,7 +110,7 @@ fun AddGoalScreen(
         // A template fills what is empty and nothing else: somebody halfway through typing their own
         // goal must not have it replaced by a chip they tapped to see what it said.
         if (title.isBlank()) title = template.title
-        if (target.isBlank()) target = plainAmount(template.targetCents)
+        if (target.isBlank()) target = amountInputText(template.targetCents)
         if (!cadenceTouched) cadence = template.cadence
     }
 
@@ -177,7 +178,7 @@ fun AddGoalScreen(
                 label = "Put aside",
                 placeholder = draft.requiredPerTickCents(today)
                     ?.takeIf { it > 0 }
-                    ?.let { plainAmount(it) }
+                    ?.let { amountInputText(it) }
                     .orEmpty(),
                 prefix = "$",
                 trailingContent = {
@@ -503,10 +504,6 @@ private fun ReleasePicker(selected: GoalRelease, onSelect: (GoalRelease) -> Unit
         SakuHairline()
     }
 }
-
-/** `4_000_000` → `40000` — a prefilled field should read like something a person typed. */
-private fun plainAmount(cents: Int): String =
-    if (cents % 100 == 0) (cents / 100).toString() else (cents / 100.0).toString()
 
 /** One holding, as the funding row it becomes; the whole balance is earmarked. */
 private fun Asset.toEarmark(): GoalFunding = GoalFunding(

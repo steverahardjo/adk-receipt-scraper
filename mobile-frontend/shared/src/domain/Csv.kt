@@ -25,7 +25,7 @@ fun transactionsToCsv(rows: List<Transaction>): String {
                 row.merchant,
                 row.pocket,
                 row.kind.name.lowercase(),
-                decimalAmount(row.amountCents),
+                decimalCents(row.amountCents),
                 row.currency,
                 row.note,
             ).joinToString(",") { it.csvField() },
@@ -52,12 +52,6 @@ fun csvFileName(selection: PeriodSelection): String {
 private fun isoDate(day: CalendarDay): String = "${day.year}-${day.month.padded()}-${day.day.padded()}"
 
 private fun Int.padded(): String = toString().padStart(2, '0')
-
-private fun decimalAmount(cents: Int): String {
-    val sign = if (cents < 0) "-" else ""
-    val absolute = kotlin.math.abs(cents)
-    return "$sign${absolute / 100}.${(absolute % 100).toString().padStart(2, '0')}"
-}
 
 private fun String.csvField(): String =
     if (any { it == ',' || it == '"' || it == '\n' || it == '\r' }) {
