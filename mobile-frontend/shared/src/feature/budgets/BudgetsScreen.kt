@@ -2,14 +2,12 @@ package sjrah.saku.feature.budgets
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -36,6 +34,7 @@ import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuDeltaBadge
 import sjrah.saku.designsystem.components.SakuDisplay
 import sjrah.saku.designsystem.components.SakuFloatingHeader
+import sjrah.saku.designsystem.components.SakuHairline
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuIconTile
 import sjrah.saku.designsystem.components.SakuLabel
@@ -265,7 +264,7 @@ fun BudgetsScreen(
                     }
 
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                        Divider()
+                        SakuHairline()
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -530,16 +529,6 @@ private fun PocketBudgetCard(
             }
         }
     }
-}
-
-@Composable
-private fun Divider() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(1.dp)
-            .background(SakuTheme.colors.outlineVariant),
-    )
 }
 
 /** A pocket that is this close to its cap switches to the warning tone. */
