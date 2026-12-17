@@ -42,6 +42,7 @@ import sjrah.saku.feature.addrecord.AddRecordScreen
 import sjrah.saku.feature.commitment.AddCommitmentScreen
 import sjrah.saku.feature.aiplanner.AiPlannerScreen
 import sjrah.saku.feature.budgets.BudgetsScreen
+import sjrah.saku.feature.create.CreateAction
 import sjrah.saku.feature.create.CreateSheet
 import sjrah.saku.feature.create.CreateSheetState
 import sjrah.saku.feature.create.rememberCreateSheetState
@@ -347,6 +348,19 @@ private fun SakuDestination(
     }
 }
 
+/**
+ * What the dock's disc can add on one tab: spending pages create records, Funds creates holdings and
+ * goals, and the cross-domain planner keeps every action available.
+ */
+private fun SakuTab.createActions(): List<CreateAction> = when (this) {
+    SakuTab.Home,
+    SakuTab.Expenses,
+    -> listOf(CreateAction.Expense, CreateAction.Bill, CreateAction.Booking)
+
+    SakuTab.Funds -> listOf(CreateAction.Holding, CreateAction.Goal)
+    SakuTab.AiPlanner -> CreateAction.entries
+}
+
 @Composable
 private fun TabbedDestination(
     tab: SakuTab,
@@ -450,15 +464,25 @@ private fun TabbedDestination(
                     .padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
             )
 
-            // The chooser answers the disc. It closes itself on a pick, then the pick pushes the
-            // route, so the sheet is never left sitting over the form it opened.
+            // The chooser answers the disc with the actions the current page's domain owns. It
+            // closes itself on a pick, then the pick pushes the route, so the sheet is never left
+            // sitting over the form it opened.
             if (createSheet.open) {
                 CreateSheet(
+                    actions = tab.createActions(),
                     onDismiss = createSheet::dismiss,
-                    onExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
-                    onBill = { navigator.navigateTo(SakuRoute.AddCommitment(CommitmentKind.Bill)) },
-                    onBooking = {
-                        navigator.navigateTo(SakuRoute.AddCommitment(CommitmentKind.Booking))
+                    onSelect = { action ->
+                        when (action) {
+                            CreateAction.Expense -> navigator.navigateTo(SakuRoute.AddRecord)
+                            CreateAction.Bill -> navigator.navigateTo(
+                                SakuRoute.AddCommitment(CommitmentKind.Bill),
+                            )
+                            CreateAction.Booking -> navigator.navigateTo(
+                                SakuRoute.AddCommitment(CommitmentKind.Booking),
+                            )
+                            CreateAction.Holding -> navigator.navigateTo(SakuRoute.AddAsset(fundsLane))
+                            CreateAction.Goal -> navigator.navigateTo(SakuRoute.AddGoal)
+                        }
                     },
                 )
             }

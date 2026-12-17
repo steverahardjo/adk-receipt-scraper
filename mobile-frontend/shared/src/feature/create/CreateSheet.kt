@@ -48,11 +48,30 @@ fun rememberCreateSheetState(initialOpen: Boolean = false): CreateSheetState =
     remember { CreateSheetState(initialOpen) }
 
 /**
+ * One thing the dock's disc can add. The shell decides which of these belong to the page the reader
+ * is on; the sheet only draws the choices and hands the selected one back.
+ *
+ * The order is the order they are offered in: the daily act first, then the dated ones, then the
+ * portfolio ones when the page is about holdings.
+ */
+enum class CreateAction(
+    val title: String,
+    val line: String,
+    val icon: ImageVector,
+) {
+    Expense("Expense", "What you paid", SakuIcons.Payments),
+    Bill("Bill", "What repeats", SakuIcons.Receipt),
+    Booking("Booking", "What's coming", SakuIcons.Event),
+    Holding("Holding", "A bank, card or asset", SakuIcons.AccountBalance),
+    Goal("Goal", "What you're saving for", SakuIcons.Savings),
+}
+
+/**
  * Ask what is being added, before a form exists to ask it in.
  *
- * Three cards, in the words a person uses rather than the words the schema uses: an expense is what
- * you paid, a bill is what repeats, a booking is what's coming. That order is also cheapest-first —
- * the thing done daily is at the top, the two things that need a date below it.
+ * The choices follow the page: spending pages offer an expense, a bill and a booking; Funds offers a
+ * holding and a goal. The sheet itself stays blind to routes and domains — the shell passes the
+ * actions that belong to the current page and receives the selected [CreateAction].
  *
  * Deliberately not a fifth dock slot: a tab is a place you can stay in, and a question answered in
  * four seconds is not a place. Put behind a tab, `+` would compete with `Expenses` and lose — and the
@@ -61,55 +80,45 @@ fun rememberCreateSheetState(initialOpen: Boolean = false): CreateSheetState =
  * A subscription gets no card on purpose: it is what a bill becomes once it repeats, so the form
  * derives it rather than asking a question with only one right answer.
  *
+ * @param actions the choices the current page's domain owns, in display order.
  * @param onDismiss closes the sheet; a card calls it too, so the sheet is never left behind a route.
- * @param onExpense what you paid — lands on the existing record form.
- * @param onBill what repeats — the form opens as a bill.
- * @param onBooking what's coming — the form opens as a booking, where the amount may be unknown.
+ * @param onSelect the chosen action; the shell navigates after [onDismiss] has closed the sheet.
  */
 @Composable
 fun CreateSheet(
+    actions: List<CreateAction>,
     onDismiss: () -> Unit,
-    onExpense: () -> Unit,
-    onBill: () -> Unit,
-    onBooking: () -> Unit,
+    onSelect: (CreateAction) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // A card both closes the sheet and navigates: the order matters, or the sheet would sit over the
     // form it just opened.
-    fun pick(action: () -> Unit) {
+    fun pick(action: CreateAction) {
         onDismiss()
-        action()
+        onSelect(action)
     }
 
     SakuSheet(onDismiss = onDismiss, modifier = modifier) {
         SakuSectionHeader(title = "Add something")
 
         Column(verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm)) {
-            CreateCard(
-                title = "Expense",
-                line = "What you paid",
-                icon = SakuIcons.Payments,
-                onClick = { pick(onExpense) },
-            )
-            CreateCard(
-                title = "Bill",
-                line = "What repeats",
-                icon = SakuIcons.Receipt,
-                onClick = { pick(onBill) },
-            )
-            CreateCard(
-                title = "Booking",
-                line = "What's coming",
-                icon = SakuIcons.Event,
-                onClick = { pick(onBooking) },
-            )
+            actions.forEach { action ->
+                CreateCard(
+                    title = action.title,
+                    line = action.line,
+                    icon = action.icon,
+                    onClick = { pick(action) },
+                )
+            }
         }
 
-        SakuLabel(
-            text = "A bill that repeats becomes a subscription on its own.",
-            level = LabelLevel.Medium,
-            color = SakuTheme.colors.onSurfaceVariant,
-        )
+        if (CreateAction.Bill in actions) {
+            SakuLabel(
+                text = "A bill that repeats becomes a subscription on its own.",
+                level = LabelLevel.Medium,
+                color = SakuTheme.colors.onSurfaceVariant,
+            )
+        }
     }
 }
 
