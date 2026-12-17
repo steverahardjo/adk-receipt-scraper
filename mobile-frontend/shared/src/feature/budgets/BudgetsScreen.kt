@@ -56,9 +56,14 @@ import sjrah.saku.designsystem.components.charts.SakuDonutChart
 import sjrah.saku.designsystem.components.charts.SakuLineChart
 import sjrah.saku.domain.BudgetPeriod
 import sjrah.saku.domain.BudgetSnapshot
+import sjrah.saku.domain.CalendarMonth
+import sjrah.saku.domain.CommitmentLedger
 import sjrah.saku.domain.PocketBudget
 import sjrah.saku.domain.formatUsd
 import sjrah.saku.domain.sampleBudget
+import sjrah.saku.domain.sampleCommitments
+import sjrah.saku.domain.sampleLedger
+import sjrah.saku.domain.sampleToday
 import kotlin.math.roundToInt
 
 /**
@@ -77,6 +82,8 @@ import kotlin.math.roundToInt
 fun BudgetsScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The schedule the shell owns; only what is still owed is counted on top of `spent`. */
+    commitments: CommitmentLedger = sampleCommitments,
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
@@ -92,9 +99,35 @@ fun BudgetsScreen(
     val capOverrides = remember { mutableStateMapOf<String, Int>() }
 
     val snapshot = remember(period) { sampleBudget(period) }
+    // Settle first, then roll: a subscription the ledger already paid is in `spent` and must not
+    // also be counted as committed, or Budgets would count the same rupiah twice.
+    val schedule = remember(commitments) {
+        commitments.settle(sampleLedger, today = sampleToday).expanded(sampleToday)
+    }
+    val committedByLedgerPocket = remember(period, schedule) {
+        val byPocket = mutableMapOf<String, Int>()
+        period.months().forEach { month ->
+            schedule.committedByPocket(month).forEach { (pocket, cents) ->
+                byPocket[pocket] = (byPocket[pocket] ?: 0) + cents
+            }
+        }
+        byPocket
+    }
+    val committedByPocket = remember(committedByLedgerPocket) {
+        val byId = mutableMapOf<String, Int>()
+        committedByLedgerPocket.forEach { (pocket, cents) ->
+            val id = pocketIdForLedgerPocket(pocket) ?: return@forEach
+            byId[id] = (byId[id] ?: 0) + cents
+        }
+        byId
+    }
+    val unbudgetedCommitted = remember(committedByLedgerPocket) {
+        committedByLedgerPocket.filterKeys { pocketIdForLedgerPocket(it) == null }
+    }
+    val overallCommitted = committedByLedgerPocket.values.sum()
     val overallCap = capOverrides[capKey(period, OverallCapKey)] ?: snapshot.capCents
-    val remaining = overallCap - snapshot.spentCents
-    val overallProgress = snapshot.spentCents.toFloat() / overallCap
+    val remaining = overallCap - snapshot.spentCents - overallCommitted
+    val overallProgress = (snapshot.spentCents + overallCommitted).toFloat() / overallCap
 
     val slices = remember(snapshot, colors, semantic) {
         val palette = listOf(
@@ -216,8 +249,18 @@ fun BudgetsScreen(
                             )
                         }
                         SakuProgressBar(
-                            progress = overallProgress,
+                            progress = snapshot.spentCents.toFloat() / overallCap,
+                            secondaryProgress = overallCommitted.toFloat() / overallCap,
                             color = if (overallProgress >= 1f) semantic.negative else colors.primaryContainer,
+                            trackColor = colors.surfaceContainer,
+                        )
+                        SakuMono(
+                            text = "${formatUsd(snapshot.spentCents)} spent · " +
+                                "${formatUsd(overallCommitted)} committed · " +
+                                "${formatUsd(overallCap)} cap",
+                            level = MonoLevel.Caption,
+                            color = colors.onSurfaceVariant,
+                            maxLines = 1,
                         )
                     }
 
@@ -323,17 +366,55 @@ fun BudgetsScreen(
 
                 snapshot.pockets.forEach { pocket ->
                     val cap = capOverrides[capKey(period, pocket.id)] ?: pocket.capCents
-                    val ratio = pocket.spentCents.toFloat() / cap
+                    val committed = committedByPocket[pocket.id] ?: 0
                     PocketBudgetCard(
                         pocket = pocket,
                         cap = cap,
-                        ratio = ratio,
+                        committed = committed,
                         editing = editingCaps,
                         onCapChange = { cents ->
                             capOverrides[capKey(period, pocket.id)] =
                                 (cap + cents).coerceAtLeast(MinimumCapCents)
                         },
                     )
+                }
+
+                // Pockets the schedule files under but no cap covers yet are said out loud rather
+                // than dropped: a total that includes money no card explains is a total you cannot
+                // check.
+                if (unbudgetedCommitted.isNotEmpty()) {
+                    SakuCard(
+                        variant = SakuCardVariant.Action,
+                        contentPadding = PaddingValues(spacing.lg),
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                            SakuLabel(
+                                text = "Committed outside a pocket cap",
+                                level = LabelLevel.Medium,
+                                color = colors.onSurfaceVariant,
+                            )
+                            unbudgetedCommitted.toSortedMap().forEach { (pocket, cents) ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    SakuLabel(
+                                        text = pocket,
+                                        level = LabelLevel.Medium,
+                                        color = colors.onSurface,
+                                        maxLines = 1,
+                                    )
+                                    SakuMono(
+                                        text = "${formatUsd(cents)} committed",
+                                        level = MonoLevel.Small,
+                                        color = colors.onSurfaceVariant,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -344,7 +425,7 @@ fun BudgetsScreen(
 private fun PocketBudgetCard(
     pocket: PocketBudget,
     cap: Int,
-    ratio: Float,
+    committed: Int,
     editing: Boolean,
     onCapChange: (Int) -> Unit,
 ) {
@@ -352,6 +433,11 @@ private fun PocketBudgetCard(
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
 
+    // Spent + committed is the claim on the cap; the two segments stay distinct on the rail.
+    val spentRatio = pocket.spentCents.toFloat() / cap
+    val committedRatio = committed.toFloat() / cap
+    val ratio = spentRatio + committedRatio
+    val claimed = pocket.spentCents + committed
     // Emerald for headroom, amber once the pocket is nearly spent, coral when it is over.
     val nearCap = ratio >= NearCapThreshold
     val overCap = ratio >= 1f
@@ -365,9 +451,9 @@ private fun PocketBudgetCard(
         else -> colors.primaryContainer
     }
     val status = when {
-        overCap -> "${formatUsd(pocket.spentCents - cap)} over cap"
+        overCap -> "${formatUsd(claimed - cap)} over cap"
         nearCap -> "${(ratio * 100).roundToInt()}% of monthly cap"
-        else -> "${formatUsd(cap - pocket.spentCents)} left"
+        else -> "${formatUsd(cap - claimed)} left"
     }
 
     SakuCard(
@@ -401,17 +487,22 @@ private fun PocketBudgetCard(
                         maxLines = 1,
                     )
                 }
-                SakuMono(
-                    text = "${formatUsd(pocket.spentCents, compact = true)} / " +
-                        formatUsd(cap, compact = true),
-                    level = MonoLevel.Medium,
-                    maxLines = 1,
-                )
             }
 
+            SakuMono(
+                text = "${formatUsd(pocket.spentCents)} spent · " +
+                    "${formatUsd(committed)} committed · " +
+                    "${formatUsd(cap)} cap",
+                level = MonoLevel.Caption,
+                color = colors.onSurfaceVariant,
+                maxLines = 1,
+            )
+
             SakuProgressBar(
-                progress = ratio,
+                progress = spentRatio,
+                secondaryProgress = committedRatio,
                 color = fill,
+                trackColor = colors.surfaceContainer,
                 height = 6.dp,
             )
 
@@ -463,6 +554,32 @@ private const val MinimumCapCents = 2_500
 
 /** Cap overrides are keyed by period and pocket, so each period keeps its own edits. */
 private fun capKey(period: BudgetPeriod, id: String) = "${period.name}:$id"
+
+/** The calendar months a period covers, so a quarter sums all three instead of only December. */
+private fun BudgetPeriod.months(): List<CalendarMonth> = when (this) {
+    BudgetPeriod.December -> listOf(CalendarMonth(2026, 12))
+    BudgetPeriod.November -> listOf(CalendarMonth(2026, 11))
+    BudgetPeriod.Q4 -> listOf(
+        CalendarMonth(2026, 10),
+        CalendarMonth(2026, 11),
+        CalendarMonth(2026, 12),
+    )
+}
+
+/**
+ * The ledger's pocket word for a budget pocket id.
+ *
+ * `Subs` is what the ledger and the schedule call the pocket; `subscriptions` is the id the cap fixture
+ * has always used. Anything with no cap yet (`Utilities`, `Travel`) returns null so the screen can say
+ * so instead of silently dropping it.
+ */
+private fun pocketIdForLedgerPocket(pocket: String): String? = when (pocket) {
+    "Subs" -> "subscriptions"
+    "Dining" -> "dining"
+    "Groceries" -> "groceries"
+    "Transport" -> "transport"
+    else -> null
+}
 
 /**
  * The domain models a pocket without an icon, so the mapping lives with the screen that draws it.

@@ -1,9 +1,9 @@
 # Bills, bookings & what's coming — implementation plan
 
-Status: in progress — phase 0 (domain), the row/pill half of phase 1, the commitment detail sheet and
-the Home `Coming up` widget have landed. Phases 2–7 remain: calendar markers, the `Ledger`/`Scheduled`
-switch, the add/booking route, settling from Expenses, and `committed` in Budgets. See *Delivered, and
-where it differs* for the calls the plan left open that the code answered differently.
+Status: shipped — the domain, design-system pieces, Expenses calendar markers and `Ledger`/`Scheduled`
+switch, add/booking route, settlement and `committed` alongside `spent` in Budgets have all landed.
+See *Delivered, and where it differs* for the calls the plan left open that the code answered
+differently.
 Scope: `shared/src/domain/Commitment.kt` (new), `shared/src/feature/expenses`,
 `shared/src/feature/home`, `shared/src/feature/budgets`, `shared/src/designsystem/components`
 (`SakuCalendar.kt`, `SakuCommitmentRow.kt` (new), `SakuDuePill.kt` (new)), `shared/src/navigation`,
@@ -295,6 +295,12 @@ the feature, 6–7 are where it gets loud.
 | — | `SakuDayCell(day, month, large)` promoted out of the row | The sheet opens with the same cell 16sp taller. A date the row advertised must not return in a third style once the row is open. |
 | `commitments + x` | `CommitmentLedger.updating(replacement)` | A sheet hands back a status; the screen writing it down should not need an operator import. |
 | Phase 6 "Coming up … above Recent expenses" | Landed early, as a widget in the Home stack (`This month` / `Coming up` / `Goals`) | The widget stack was already being built; a section that had to be re-housed a week later was the wasteful version. |
+| Future-day tap opens a sheet or switches the body | A future day selects normally; the Ledger body shows that day's open commitments (`SelectedSchedule`) instead of "nothing was recorded" | The calendar already owns one selection; switching halves under the finger would make the same tap mean two things. |
+| Scheduled week groups are calendar weeks | `THIS WEEK` is today..+6, `NEXT WEEK` +7..+13, `LATER` the rest of the 30-day window; `OVERDUE` sorts first in coral and is counted on its own line | A forward schedule is read from today, not from Monday — on a Sunday a calendar week would empty "this week" and hide the bill that is five days out. |
+| `New` on the schedule opens `AddCommitment` directly | It opens the same create chooser the dock disc and Home's `Plan` open | There is one create verb; a bill and a booking are both valid answers to what the schedule needs. |
+| Saving a bill returns to the tab the form came from | Saving lands on `Expenses` on the `Scheduled` half; Home's `Coming up` header and `See all` open the same half | A dated thing just written belongs on the page that now holds it, and the toast's `View` opens the new item's sheet there. |
+| Budgets maps commitment pockets by name | `Subs` maps to the fixture's `subscriptions` id; pockets with no cap yet (`Utilities`, `Travel`) are printed in a "Committed outside a pocket cap" card; Q4 sums October–December | The fixture already disagreed on the spelling and the cap list has no utilities or travel pocket — silently dropping $180 would make the total unverifiable. |
+| Per-pocket rail gains a committed segment | `SakuProgressBar` takes an optional `secondaryProgress` segment appended after the solid fill; spent + committed are disjoint because the schedule is settled before counting | The 120ms animation and geometry stay in the design system; callers still supply only fractions and colours. |
 
 ### Fixture pockets
 
@@ -326,6 +332,6 @@ its peril — see the open point below.
   `Proof` viewer. The document picker (phase 5 of the expense work) is a platform seam on three targets
   and should land before this register asks people to keep paperwork in it.
 - **Pocket vocabulary.** Settling matches on the pocket string, and the app already spells the same
-  pocket two ways: the ledger says `Subs`, the add-record form says `Subscriptions`. Nothing settles
-  against a row whose pocket is spelled differently, so the two vocabularies have to become one before
-  phase 4 lets people type a commitment's pocket by hand.
+  pocket two ways: the ledger and schedule say `Subs`, the budget fixture and add-record form say
+  `Subscriptions`. Budgets now bridges the alias and surfaces `Utilities`/`Travel` as unbudgeted, but
+  one shared constant is still the right cleanup before commitment pockets become free text.

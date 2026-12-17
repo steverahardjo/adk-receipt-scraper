@@ -58,6 +58,19 @@ enum class SakuCalendarIntensity {
 }
 
 /**
+ * What is scheduled on a day, drawn as a 3dp dot under the number.
+ *
+ * The dot is a second layer beside the spend heat, not a replacement: a past day can have both a
+ * figure and a settled bill. Ember/coral is deliberately the only colour that reads as a warning;
+ * scheduled dates are a quiet emerald, because "something is here" is an invitation, not an alarm.
+ */
+enum class SakuCalendarMarker {
+    None,
+    Scheduled,
+    Overdue,
+}
+
+/**
  * A read-only month grid: it navigates a period, it never edits anything.
  *
  * The grid is built from counts rather than dates — [daysInMonth] and [leadingBlanks] — so the
@@ -94,6 +107,7 @@ fun SakuCalendar(
     selected: Set<Int> = emptySet(),
     today: Int? = null,
     intensityOf: (Int) -> SakuCalendarIntensity = { SakuCalendarIntensity.None },
+    markerOf: (Int) -> SakuCalendarMarker = { SakuCalendarMarker.None },
     enabledOf: (Int) -> Boolean = { true },
     onDayTap: (Int) -> Unit = {},
     onRangeStart: (Int) -> Unit = {},
@@ -199,6 +213,7 @@ fun SakuCalendar(
                                 DayCell(
                                     day = day,
                                     intensity = intensityOf(day),
+                                    marker = markerOf(day),
                                     isSelected = day in selected,
                                     isToday = day == today,
                                     enabled = enabledOf(day),
@@ -217,12 +232,14 @@ fun SakuCalendar(
 private fun DayCell(
     day: Int,
     intensity: SakuCalendarIntensity,
+    marker: SakuCalendarMarker,
     isSelected: Boolean,
     isToday: Boolean,
     enabled: Boolean,
     onTap: () -> Unit,
 ) {
     val colors = SakuTheme.colors
+    val semantic = SakuTheme.semantic
     val motion = SakuTheme.motion
     val spacing = SakuTheme.spacing
     val interaction = remember { MutableInteractionSource() }
@@ -265,7 +282,11 @@ private fun DayCell(
                 onClick = onTap,
             )
             .semantics {
-                contentDescription = if (isToday) "Day $day, today" else "Day $day"
+                contentDescription = buildString {
+                    append(if (isToday) "Day $day, today" else "Day $day")
+                    if (marker == SakuCalendarMarker.Overdue) append(", overdue")
+                    else if (marker == SakuCalendarMarker.Scheduled) append(", scheduled")
+                }
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -275,6 +296,22 @@ private fun DayCell(
             color = ink,
             maxLines = 1,
         )
+        if (marker != SakuCalendarMarker.None) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 5.dp)
+                    .size(3.dp)
+                    .clip(SakuShapes.pill)
+                    .background(
+                        if (marker == SakuCalendarMarker.Overdue) {
+                            semantic.negative
+                        } else {
+                            semantic.positive
+                        },
+                    ),
+            )
+        }
     }
 }
 

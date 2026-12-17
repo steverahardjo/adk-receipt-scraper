@@ -47,6 +47,7 @@ import sjrah.saku.feature.create.CreateSheet
 import sjrah.saku.feature.create.CreateSheetState
 import sjrah.saku.feature.create.rememberCreateSheetState
 import sjrah.saku.feature.expenses.ExpensesScreen
+import sjrah.saku.feature.expenses.ExpensesSegment
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
 import sjrah.saku.domain.CalendarDay
@@ -180,6 +181,8 @@ private fun SakuDestination(
     addAssetMode: AddAssetMode = AddAssetMode.Form,
     addAssetPayload: String? = null,
     openCreateSheet: Boolean = false,
+    openExpensesScheduled: Boolean = false,
+    openExpensesCommitmentId: String? = null,
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
@@ -198,6 +201,9 @@ private fun SakuDestination(
     // The commitment the last toast asked to see. Home owns the sheet, so the shell hands it the row
     // and Home clears it once the sheet is open — the same hand-off as `fundsLane` above.
     var commitmentToOpen by remember { mutableStateOf<Commitment?>(null) }
+    // Which half of Expenses the shell wants opened next — a saved bill lands on Scheduled, and
+    // Home's "See all" opens the same half. Cleared by Expenses once it has read it.
+    var expensesSegmentRequest by remember { mutableStateOf<ExpensesSegment?>(null) }
     // The chooser behind the dock's disc: what the one create action offers before a form exists.
     val createSheet = rememberCreateSheetState(openCreateSheet)
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
@@ -249,6 +255,14 @@ private fun SakuDestination(
                 commitmentToOpen = commitmentToOpen,
                 onCommitmentOpened = { commitmentToOpen = null },
                 onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
+                expensesSegmentRequest = expensesSegmentRequest,
+                onExpensesSegmentConsumed = { expensesSegmentRequest = null },
+                openExpensesScheduled = openExpensesScheduled,
+                openExpensesCommitmentId = openExpensesCommitmentId,
+                onOpenExpensesScheduled = {
+                    expensesSegmentRequest = ExpensesSegment.Scheduled
+                    navigator.selectTab(SakuTab.Expenses)
+                },
             )
 
             SakuRoute.AddRecord -> AddRecordScreen(
@@ -269,7 +283,10 @@ private fun SakuDestination(
                 },
             )
 
-            SakuRoute.Budgets -> BudgetsScreen(onBack = { navigator.back() })
+            SakuRoute.Budgets -> BudgetsScreen(
+                onBack = { navigator.back() },
+                commitments = commitments,
+            )
 
             is SakuRoute.AddCommitment -> AddCommitmentScreen(
                 kind = route.kind,
@@ -278,6 +295,10 @@ private fun SakuDestination(
                 onSave = { commitment ->
                     commitments = commitments + commitment
                     navigator.back()
+                    // Saving a dated thing is a statement about the schedule, so the page that owns
+                    // the schedule opens on the half that now holds it.
+                    navigator.selectTab(SakuTab.Expenses)
+                    expensesSegmentRequest = ExpensesSegment.Scheduled
                     toastState.show(
                         SakuToastData(
                             title = if (commitment.kind == CommitmentKind.Booking) {
@@ -293,7 +314,8 @@ private fun SakuDestination(
                             actionLabel = "View",
                             onAction = {
                                 commitmentToOpen = commitment
-                                navigator.selectTab(SakuTab.Home)
+                                expensesSegmentRequest = ExpensesSegment.Scheduled
+                                navigator.selectTab(SakuTab.Expenses)
                             },
                         ),
                     )
@@ -383,6 +405,11 @@ private fun TabbedDestination(
     openExpensesProof: Boolean = false,
     commitmentToOpen: Commitment? = null,
     onCommitmentOpened: () -> Unit = {},
+    expensesSegmentRequest: ExpensesSegment? = null,
+    onExpensesSegmentConsumed: () -> Unit = {},
+    openExpensesScheduled: Boolean = false,
+    openExpensesCommitmentId: String? = null,
+    onOpenExpensesScheduled: () -> Unit = {},
 ) {
     val spacing = SakuTheme.spacing
     // The shell owns the chrome state so the nav bar it draws and the header each screen draws
@@ -404,9 +431,7 @@ private fun TabbedDestination(
                     onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
                     onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
                     onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
-                    // Until Expenses can be opened on its Scheduled segment, both actions land on the
-                    // page; the schedule's own half is phase 2 of the commitments work.
-                    onOpenScheduled = { onSelectTab(SakuTab.Expenses) },
+                    onOpenScheduled = onOpenExpensesScheduled,
                     onOpenBudgets = onOpenBudgets,
                     onOpenSettings = { navigator.navigateTo(SakuRoute.Settings) },
                     commitmentToOpen = commitmentToOpen,
@@ -435,9 +460,22 @@ private fun TabbedDestination(
                     } else {
                         PeriodSelection.Day(sampleToday)
                     },
+                    initialSegment = if (openExpensesScheduled) {
+                        ExpensesSegment.Scheduled
+                    } else {
+                        ExpensesSegment.Ledger
+                    },
+                    requestedSegment = expensesSegmentRequest,
+                    onSegmentRequestConsumed = onExpensesSegmentConsumed,
+                    commitments = commitments,
+                    onCommitmentsChange = onCommitmentsChange,
+                    commitmentToOpen = commitmentToOpen,
+                    onCommitmentOpened = onCommitmentOpened,
+                    onNewCommitment = onAdd,
                     openStats = openExpensesStats,
                     initialDetailId = openExpensesDetailId,
                     initialProofIndex = if (openExpensesProof) 0 else null,
+                    initialCommitmentId = openExpensesCommitmentId,
                 )
                 SakuTab.AiPlanner -> AiPlannerScreen()
             }
@@ -493,6 +531,8 @@ fun SakuPreviewApp(
     addAssetMode: AddAssetMode = AddAssetMode.Form,
     addAssetPayload: String? = null,
     openCreateSheet: Boolean = false,
+    openExpensesScheduled: Boolean = false,
+    openExpensesCommitmentId: String? = null,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -517,6 +557,8 @@ fun SakuPreviewApp(
                         addAssetMode = addAssetMode,
                         addAssetPayload = addAssetPayload,
                         openCreateSheet = openCreateSheet,
+                        openExpensesScheduled = openExpensesScheduled,
+                        openExpensesCommitmentId = openExpensesCommitmentId,
                     )
                     SakuToastHost(
                         state = toastState,

@@ -122,6 +122,9 @@ fun SakuStatTile(
  *
  * @param progress clamped to 0..1; values above 1 render full.
  * @param color the fill; pass [SakuTheme.semantic] warning/negative to signal an overrun.
+ * @param secondaryProgress an uncommitted-but-known amount appended after the fill, clamped so the
+ *   two segments together never exceed the track. Zero leaves the old single-fill bar.
+ * @param secondaryColor the appended segment; the default is a quiet step above the surface.
  */
 @Composable
 fun SakuProgressBar(
@@ -130,6 +133,8 @@ fun SakuProgressBar(
     color: Color = SakuTheme.colors.primary,
     trackColor: Color = SakuTheme.colors.surfaceContainerHighest,
     height: Dp = 8.dp,
+    secondaryProgress: Float = 0f,
+    secondaryColor: Color = SakuTheme.colors.surfaceContainerHighest,
 ) {
     val motion = SakuTheme.motion
     val animated by animateFloatAsState(
@@ -137,6 +142,12 @@ fun SakuProgressBar(
         animationSpec = tween(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing),
         label = "SakuProgressBar",
     )
+    val animatedSecondary by animateFloatAsState(
+        targetValue = secondaryProgress.coerceAtLeast(0f),
+        animationSpec = tween(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing),
+        label = "SakuProgressBar secondary",
+    )
+    val combined = (animated + animatedSecondary).coerceIn(0f, 1f)
 
     Box(
         modifier = modifier
@@ -145,9 +156,19 @@ fun SakuProgressBar(
             .clip(SakuShapes.pill)
             .background(trackColor)
             .semantics(mergeDescendants = true) {
-                progressBarRangeInfo = ProgressBarRangeInfo(animated, 0f..1f)
+                progressBarRangeInfo = ProgressBarRangeInfo(combined, 0f..1f)
             },
     ) {
+        // Draw the combined extent in the secondary colour first, then lay the solid fill over it:
+        // the visible remainder is exactly the committed segment appended to spent.
+        if (combined > animated) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(combined)
+                    .height(height)
+                    .background(secondaryColor),
+            )
+        }
         if (animated > 0f) {
             Box(
                 modifier = Modifier
