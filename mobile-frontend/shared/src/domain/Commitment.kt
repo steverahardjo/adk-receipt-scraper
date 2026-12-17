@@ -260,7 +260,7 @@ data class CommitmentLedger(val commitments: List<Commitment> = emptyList()) {
      * it down should not have to import an operator to do it.
      */
     fun updating(replacement: Commitment): CommitmentLedger = CommitmentLedger(
-        commitments.map { if (it.id == replacement.id) replacement else it },
+        commitments.replaceById(replacement) { it.id },
     )
     /**
      * A free id for a commitment called [title]: `netflix`, then `netflix-2`.
@@ -282,11 +282,7 @@ const val SETTLE_TOLERANCE_DAYS = 2
  * "save" is handing the snapshot back with the item in it.
  */
 operator fun CommitmentLedger.plus(commitment: Commitment): CommitmentLedger = copy(
-    commitments = if (commitments.any { it.id == commitment.id }) {
-        commitments.map { if (it.id == commitment.id) commitment else it }
-    } else {
-        commitments + commitment
-    },
+    commitments = commitments.upsertById(commitment) { it.id },
 )
 
 /** The nearest row that could have paid [this], or null when the ledger holds no such charge. */

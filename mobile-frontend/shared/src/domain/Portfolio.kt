@@ -302,11 +302,7 @@ data class PortfolioSnapshot(
  * second meaning for the same operation would need a second list to keep in step.
  */
 operator fun PortfolioSnapshot.plus(asset: Asset): PortfolioSnapshot = copy(
-    assets = if (assets.any { it.id == asset.id }) {
-        assets.map { if (it.id == asset.id) asset else it }
-    } else {
-        assets + asset
-    },
+    assets = assets.upsertById(asset) { it.id },
 )
 
 /**
@@ -316,12 +312,24 @@ operator fun PortfolioSnapshot.plus(asset: Asset): PortfolioSnapshot = copy(
  * "save" is handing the snapshot back with the goal in it.
  */
 operator fun PortfolioSnapshot.plus(goal: Goal): PortfolioSnapshot = copy(
-    goals = if (goals.any { it.id == goal.id }) {
-        goals.map { if (it.id == goal.id) goal else it }
-    } else {
-        goals + goal
-    },
+    goals = goals.upsertById(goal) { it.id },
 )
+
+/** [item] replaces the row with the same id, or joins the end when no row has it yet. */
+internal fun <T> List<T>.upsertById(item: T, id: (T) -> String): List<T> {
+    val key = id(item)
+    return if (any { id(it) == key }) {
+        map { if (id(it) == key) item else it }
+    } else {
+        this + item
+    }
+}
+
+/** [item] replaces the row with the same id; a missing id is a no-op rather than an insert. */
+internal fun <T> List<T>.replaceById(item: T, id: (T) -> String): List<T> {
+    val key = id(item)
+    return map { if (id(it) == key) item else it }
+}
 
 /** `gold` from "Gold", then `gold-2`, `gold-3` — the suffix is the only thing that keeps ids unique. */
 internal fun freeId(name: String, taken: List<String>, fallback: String): String {
