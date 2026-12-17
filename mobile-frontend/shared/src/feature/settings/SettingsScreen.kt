@@ -18,18 +18,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import sjrah.saku.copyPlainText
 import sjrah.saku.designsystem.LocalSakuAppearance
 import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
@@ -462,7 +464,8 @@ private fun AutomationSection(
 private fun StatementParserCard(preferences: SakuPreferences) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
-    val clipboard = LocalClipboardManager.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
     val inbox = preferences.inbox
 
     SakuCard(variant = SakuCardVariant.Elevated) {
@@ -508,7 +511,7 @@ private fun StatementParserCard(preferences: SakuPreferences) {
                 SakuIconButton(
                     icon = SakuIcons.ContentCopy,
                     contentDescription = "Copy inbox address",
-                    onClick = { clipboard.setText(AnnotatedString(inbox.address)) },
+                    onClick = { scope.launch { clipboard.copyPlainText(inbox.address) } },
                 )
             }
             SakuLabel(
