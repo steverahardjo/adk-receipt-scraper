@@ -45,7 +45,7 @@ private fun PortfolioSnapshot.source(asset: Asset): SakuSource {
             badge = asset.kind.label,
         ),
         type = asset.kind.label,
-        account = listOf(asset.institution, asset.mask).filter { it.isNotBlank() }.joinToString(" · "),
+        account = asset.metaLabel,
         amount = asset.amountLabel,
         status = asset.deltaLabel,
         statusIsPositive = asset.deltaPositive,

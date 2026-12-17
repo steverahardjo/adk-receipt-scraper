@@ -430,7 +430,7 @@ private fun HoldingGroup(
             if (index > 0) SakuHairline()
             SakuVaultRow(
                 name = asset.name,
-                meta = listOf(asset.institution, asset.mask).filter { it.isNotBlank() }.joinToString(" \u00B7 "),
+                meta = asset.metaLabel,
                 amount = asset.amountLabel,
                 badge = asset.kind.icon(),
                 badgeTint = if (asset.isOwed) semantic.negative else colors.onSurfaceVariant,

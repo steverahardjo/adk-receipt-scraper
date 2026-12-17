@@ -331,4 +331,19 @@ class PortfolioTest {
     fun `a nameless holding still gets an id`() {
         assertEquals("holding", samplePortfolio.nextId("   "))
     }
+
+    @Test
+    fun `a holding meta line keeps only the parts that exist`() {
+        val jago = samplePortfolio.asset("jago")!!
+        assertEquals("Everyday debit \u00B7 \u2022\u2022\u2022\u20224821", jago.metaLabel)
+        val bare = Asset(
+            id = "housebar",
+            kind = AssetKind.Metal,
+            name = "Gold bar",
+            institution = "",
+            mask = "",
+            amountCents = 10_000,
+        )
+        assertEquals("", bare.metaLabel)
+    }
 }

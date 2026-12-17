@@ -49,6 +49,10 @@ data class Asset(
 
     /** What the vault row prints: signed, so an owed card never reads as an asset. */
     val amountLabel: String get() = formatUsd(amountCents)
+
+    /** `Everyday debit · ••••4821` — the holding's meta line, blank parts left out. */
+    val metaLabel: String
+        get() = listOf(institution, mask).filter { it.isNotBlank() }.joinToString(" \u00B7 ")
 }
 
 /**
