@@ -81,6 +81,9 @@ sealed interface SakuRoute {
 
     /** Foreign exchange and automatic pricing settings. */
     data object SettingsRates : SakuRoute
+
+    /** The app language picker. */
+    data object SettingsLanguage : SakuRoute
 }
 
 /**

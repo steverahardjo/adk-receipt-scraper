@@ -335,6 +335,8 @@ fun renderScreenshots(
         Capture("settings-ai-light", SakuThemeMode.Light, SakuRoute.SettingsAi, height = 1400),
         Capture("settings-rates-dark", SakuThemeMode.Dark, SakuRoute.SettingsRates, height = 1400),
         Capture("settings-rates-light", SakuThemeMode.Light, SakuRoute.SettingsRates, height = 1400),
+        Capture("settings-language-dark", SakuThemeMode.Dark, SakuRoute.SettingsLanguage, height = 1400),
+        Capture("settings-language-light", SakuThemeMode.Light, SakuRoute.SettingsLanguage, height = 1400),
         Capture("settings-light", SakuThemeMode.Light, SakuRoute.Settings, height = 3500),
         Capture(
             name = "settings-vampire-dark",

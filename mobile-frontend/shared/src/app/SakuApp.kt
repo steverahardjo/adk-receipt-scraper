@@ -74,6 +74,7 @@ import sjrah.saku.feature.onboarding.OnboardingScreen
 import sjrah.saku.feature.settings.AiSettingsScreen
 import sjrah.saku.feature.settings.DaemonAppsScreen
 import sjrah.saku.feature.settings.InboxSettingsScreen
+import sjrah.saku.feature.settings.LanguageSettingsScreen
 import sjrah.saku.feature.settings.RatesSettingsScreen
 import sjrah.saku.feature.settings.SettingsScreen
 import sjrah.saku.feature.splash.SplashScreen
@@ -360,6 +361,7 @@ private fun SakuDestination(
                     onOpenInbox = { navigator.navigateTo(SakuRoute.SettingsInbox) },
                     onOpenAi = { navigator.navigateTo(SakuRoute.SettingsAi) },
                     onOpenRates = { navigator.navigateTo(SakuRoute.SettingsRates) },
+                    onOpenLanguage = { navigator.navigateTo(SakuRoute.SettingsLanguage) },
                     onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },
                     onSignOut = { navigator.resetTo(SakuRoute.Welcome) },
                 )
@@ -375,6 +377,11 @@ private fun SakuDestination(
                 )
 
                 SakuRoute.SettingsRates -> RatesSettingsScreen(
+                    preferences = preferences,
+                    onBack = { navigator.back() },
+                )
+
+                SakuRoute.SettingsLanguage -> LanguageSettingsScreen(
                     preferences = preferences,
                     onBack = { navigator.back() },
                 )

@@ -45,6 +45,7 @@ internal fun PreferencesSection(
     preferences: SakuPreferences,
     onOpenBudgets: () -> Unit,
     onOpenRates: () -> Unit,
+    onOpenLanguage: () -> Unit,
     budget: BudgetSnapshot = sampleBudget(BudgetPeriod.December),
 ) {
     val colors = SakuTheme.colors
@@ -59,7 +60,15 @@ internal fun PreferencesSection(
         }
 
         SettingsBlock(title = copy.languageRegion) {
-            LanguageCard(preferences)
+            SakuListCard {
+                SakuListRow(
+                    title = copy.languageRegion,
+                    subtitle = preferences.language.label,
+                    icon = SakuIcons.Translate,
+                    trailing = { ChevronTrailing() },
+                    onClick = onOpenLanguage,
+                )
+            }
         }
 
         SettingsBlock(title = copy.foreignExchange) {
@@ -139,48 +148,6 @@ private fun AppearanceCard() {
                 text = selectedColorway.localizedVibe(),
                 style = SakuTheme.type.bodySmall,
                 color = colors.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun LanguageCard(preferences: SakuPreferences) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    SakuListCard {
-        Column(
-            modifier = Modifier.padding(
-                start = spacing.lg,
-                top = spacing.md,
-                end = spacing.lg,
-                bottom = spacing.sm,
-            ),
-        ) {
-            SakuText(
-                text = SakuStrings.current.app.languageHelp,
-                style = SakuTheme.type.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
-        }
-        SakuLanguage.entries.forEachIndexed { index, language ->
-            SakuListRow(
-                title = language.label,
-                subtitle = language.tag,
-                icon = SakuIcons.Translate,
-                showDivider = index > 0,
-                trailing = {
-                    if (preferences.language == language) {
-                        Icon(
-                            imageVector = SakuIcons.Check,
-                            contentDescription = SakuStrings.current.app.selected,
-                            tint = colors.primary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                },
-                onClick = { preferences.language = language },
             )
         }
     }
