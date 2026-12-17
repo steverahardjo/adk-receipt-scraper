@@ -7,9 +7,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -17,6 +15,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -89,100 +88,71 @@ import sjrah.saku.designsystem.rememberSakuAppearanceState
 fun SakuApp(
     modifier: Modifier = Modifier,
     appearance: SakuThemeMode = SakuThemeMode.System,
-    openFundsDetail: Boolean = false,
-    homeHeroPage: Int = 0,
-    openExpensesRange: Boolean = false,
-    openExpensesStats: Boolean = false,
-    openExpensesDetailId: String? = null,
-    openExpensesProof: Boolean = false,
-    openFundsIlliquid: Boolean = false,
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
 
     SakuTheme(darkTheme = appearanceState.isDark) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
-            SakuAppContent(
-                modifier,
-                openFundsDetail = openFundsDetail,
-                homeHeroPage = homeHeroPage,
-                openExpensesRange = openExpensesRange,
-                openExpensesStats = openExpensesStats,
-                openExpensesDetailId = openExpensesDetailId,
-                openExpensesProof = openExpensesProof,
-                openFundsIlliquid = openFundsIlliquid,
-            )
-        }
-    }
-}
+            val navigator = rememberSakuNavigator()
+            val toastState = rememberSakuToastState()
+            // Clear of the dock *and* the disc standing 14dp proud of its top edge.
+            val toastInset = if (navigator.current is SakuRoute.Tab) 96.dp else SakuTheme.spacing.xl
 
-/** Shell layout, rendered inside the resolved [SakuTheme]. */
-@Composable
-private fun SakuAppContent(
-    modifier: Modifier = Modifier,
-    openFundsDetail: Boolean = false,
-    homeHeroPage: Int = 0,
-    openExpensesRange: Boolean = false,
-    openExpensesStats: Boolean = false,
-    openExpensesDetailId: String? = null,
-    openExpensesProof: Boolean = false,
-    openFundsIlliquid: Boolean = false,
-) {
-    val navigator = rememberSakuNavigator()
-    val toastState = rememberSakuToastState()
-    // Clear of the dock *and* the disc standing 14dp proud of its top edge.
-    val toastInset = if (navigator.current is SakuRoute.Tab) 96.dp else SakuTheme.spacing.xl
+            SakuToastProvider(toastState) {
+                Box(
+                    modifier = modifier
+                        .fillMaxSize()
+                        .background(SakuTheme.colors.background),
+                    contentAlignment = Alignment.TopCenter,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = 420.dp)
+                            .fillMaxSize()
+                            .safeDrawingPadding(),
+                    ) {
+                        SakuDestination(navigator, toastState)
 
-    SakuToastProvider(toastState) {
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .background(SakuTheme.colors.background),
-            contentAlignment = Alignment.TopCenter,
-        ) {
-            Box(
-                modifier = Modifier
-                    .widthIn(max = 420.dp)
-                    .fillMaxSize()
-                    .safeDrawingPadding(),
-            ) {
-                SakuDestination(
-                    navigator,
-                    toastState,
-                    openFundsDetail = openFundsDetail,
-                    homeHeroPage = homeHeroPage,
-                    openExpensesRange = openExpensesRange,
-                    openExpensesStats = openExpensesStats,
-                    openExpensesDetailId = openExpensesDetailId,
-                    openExpensesProof = openExpensesProof,
-                    openFundsIlliquid = openFundsIlliquid,
-                )
-
-                SakuToastHost(
-                    state = toastState,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                    bottomPadding = toastInset,
-                )
+                        SakuToastHost(
+                            state = toastState,
+                            modifier = Modifier.align(Alignment.BottomCenter),
+                            bottomPadding = toastInset,
+                        )
+                    }
+                }
             }
         }
     }
 }
 
+/**
+ * Initial navigation state for previews and the screenshot harness.
+ *
+ * These are not product entry points: the real app always starts at the splash screen and opens
+ * sheets through taps. Keeping them in one value keeps the shell signatures and the harness from
+ * drifting apart.
+ */
+@Immutable
+data class SakuPreviewOptions(
+    val openFundsDetail: Boolean = false,
+    val homeHeroPage: Int = 0,
+    val openExpensesRange: Boolean = false,
+    val openExpensesStats: Boolean = false,
+    val openExpensesDetailId: String? = null,
+    val openExpensesProof: Boolean = false,
+    val openFundsIlliquid: Boolean = false,
+    val addAssetMode: AddAssetMode = AddAssetMode.Form,
+    val addAssetPayload: String? = null,
+    val openCreateSheet: Boolean = false,
+    val openExpensesScheduled: Boolean = false,
+    val openExpensesCommitmentId: String? = null,
+)
+
 @Composable
 private fun SakuDestination(
     navigator: SakuNavigator,
     toastState: SakuToastState,
-    openFundsDetail: Boolean = false,
-    homeHeroPage: Int = 0,
-    openExpensesRange: Boolean = false,
-    openExpensesStats: Boolean = false,
-    openExpensesDetailId: String? = null,
-    openExpensesProof: Boolean = false,
-    openFundsIlliquid: Boolean = false,
-    addAssetMode: AddAssetMode = AddAssetMode.Form,
-    addAssetPayload: String? = null,
-    openCreateSheet: Boolean = false,
-    openExpensesScheduled: Boolean = false,
-    openExpensesCommitmentId: String? = null,
+    preview: SakuPreviewOptions = SakuPreviewOptions(),
 ) {
     val motion = SakuTheme.motion
     // Settings state lives in the shell so switches and the AI key survive navigating away.
@@ -196,7 +166,7 @@ private fun SakuDestination(
     // Which lane Funds should open on. Hoisted because the add flow knows where the new holding went
     // and Funds is remounted by the route change, so it cannot remember the lane itself.
     var fundsLane by remember {
-        mutableStateOf(if (openFundsIlliquid) Liquidity.Illiquid else Liquidity.Liquid)
+        mutableStateOf(if (preview.openFundsIlliquid) Liquidity.Illiquid else Liquidity.Liquid)
     }
     // The commitment the last toast asked to see. Home owns the sheet, so the shell hands it the row
     // and Home clears it once the sheet is open — the same hand-off as `fundsLane` above.
@@ -205,7 +175,7 @@ private fun SakuDestination(
     // Home's "See all" opens the same half. Cleared by Expenses once it has read it.
     var expensesSegmentRequest by remember { mutableStateOf<ExpensesSegment?>(null) }
     // The chooser behind the dock's disc: what the one create action offers before a form exists.
-    val createSheet = rememberCreateSheetState(openCreateSheet)
+    val createSheet = rememberCreateSheetState(preview.openCreateSheet)
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
@@ -246,19 +216,12 @@ private fun SakuDestination(
                 onCommitmentsChange = { commitments = it },
                 fundsLane = fundsLane,
                 onFundsLaneChange = { fundsLane = it },
-                openFundsDetail = openFundsDetail,
-                homeHeroPage = homeHeroPage,
-                openExpensesRange = openExpensesRange,
-                openExpensesStats = openExpensesStats,
-                openExpensesDetailId = openExpensesDetailId,
-                openExpensesProof = openExpensesProof,
+                preview = preview,
                 commitmentToOpen = commitmentToOpen,
                 onCommitmentOpened = { commitmentToOpen = null },
                 onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
                 expensesSegmentRequest = expensesSegmentRequest,
                 onExpensesSegmentConsumed = { expensesSegmentRequest = null },
-                openExpensesScheduled = openExpensesScheduled,
-                openExpensesCommitmentId = openExpensesCommitmentId,
                 onOpenExpensesScheduled = {
                     expensesSegmentRequest = ExpensesSegment.Scheduled
                     navigator.selectTab(SakuTab.Expenses)
@@ -325,8 +288,8 @@ private fun SakuDestination(
             is SakuRoute.AddAsset -> AddAssetScreen(
                 liquidity = route.liquidity,
                 portfolio = portfolio,
-                initialMode = addAssetMode,
-                initialPayload = addAssetPayload,
+                initialMode = preview.addAssetMode,
+                initialPayload = preview.addAssetPayload,
                 onBack = { navigator.back() },
                 onSave = { asset ->
                     portfolio = portfolio + asset
@@ -397,18 +360,11 @@ private fun TabbedDestination(
     onCommitmentsChange: (CommitmentLedger) -> Unit = {},
     fundsLane: Liquidity = Liquidity.Liquid,
     onFundsLaneChange: (Liquidity) -> Unit = {},
-    openFundsDetail: Boolean = false,
-    homeHeroPage: Int = 0,
-    openExpensesRange: Boolean = false,
-    openExpensesStats: Boolean = false,
-    openExpensesDetailId: String? = null,
-    openExpensesProof: Boolean = false,
+    preview: SakuPreviewOptions = SakuPreviewOptions(),
     commitmentToOpen: Commitment? = null,
     onCommitmentOpened: () -> Unit = {},
     expensesSegmentRequest: ExpensesSegment? = null,
     onExpensesSegmentConsumed: () -> Unit = {},
-    openExpensesScheduled: Boolean = false,
-    openExpensesCommitmentId: String? = null,
     onOpenExpensesScheduled: () -> Unit = {},
 ) {
     val spacing = SakuTheme.spacing
@@ -441,7 +397,7 @@ private fun TabbedDestination(
                         fundsFilter = filter
                         onSelectTab(SakuTab.Funds)
                     },
-                    initialHeroPage = homeHeroPage,
+                    initialHeroPage = preview.homeHeroPage,
                 )
 
                 SakuTab.Funds -> FundsScreen(
@@ -452,15 +408,15 @@ private fun TabbedDestination(
                     onAddAsset = { lane -> navigator.navigateTo(SakuRoute.AddAsset(lane)) },
                     onLaneChange = onFundsLaneChange,
                     onAddGoal = { navigator.navigateTo(SakuRoute.AddGoal) },
-                    openFirstDetail = openFundsDetail,
+                    openFirstDetail = preview.openFundsDetail,
                 )
                 SakuTab.Expenses -> ExpensesScreen(
-                    initialSelection = if (openExpensesRange) {
+                    initialSelection = if (preview.openExpensesRange) {
                         PeriodSelection.Range.of(CalendarDay(2026, 12, 7), CalendarDay(2026, 12, 12))
                     } else {
                         PeriodSelection.Day(sampleToday)
                     },
-                    initialSegment = if (openExpensesScheduled) {
+                    initialSegment = if (preview.openExpensesScheduled) {
                         ExpensesSegment.Scheduled
                     } else {
                         ExpensesSegment.Ledger
@@ -472,10 +428,10 @@ private fun TabbedDestination(
                     commitmentToOpen = commitmentToOpen,
                     onCommitmentOpened = onCommitmentOpened,
                     onNewCommitment = onAdd,
-                    openStats = openExpensesStats,
-                    initialDetailId = openExpensesDetailId,
-                    initialProofIndex = if (openExpensesProof) 0 else null,
-                    initialCommitmentId = openExpensesCommitmentId,
+                    openStats = preview.openExpensesStats,
+                    initialDetailId = preview.openExpensesDetailId,
+                    initialProofIndex = if (preview.openExpensesProof) 0 else null,
+                    initialCommitmentId = preview.openExpensesCommitmentId,
                 )
                 SakuTab.AiPlanner -> AiPlannerScreen()
             }
@@ -521,18 +477,7 @@ fun SakuPreviewApp(
     start: SakuRoute = SakuRoute.Tab(SakuTab.Home),
     appearance: SakuThemeMode = SakuThemeMode.System,
     initialToast: SakuToastData? = null,
-    openFundsDetail: Boolean = false,
-    homeHeroPage: Int = 0,
-    openExpensesRange: Boolean = false,
-    openExpensesStats: Boolean = false,
-    openExpensesDetailId: String? = null,
-    openExpensesProof: Boolean = false,
-    openFundsIlliquid: Boolean = false,
-    addAssetMode: AddAssetMode = AddAssetMode.Form,
-    addAssetPayload: String? = null,
-    openCreateSheet: Boolean = false,
-    openExpensesScheduled: Boolean = false,
-    openExpensesCommitmentId: String? = null,
+    preview: SakuPreviewOptions = SakuPreviewOptions(),
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
     val navigator = rememberSakuNavigator(start)
@@ -544,22 +489,7 @@ fun SakuPreviewApp(
             }
             SakuToastProvider(toastState) {
                 Box(Modifier.fillMaxSize()) {
-                    SakuDestination(
-                        navigator,
-                        toastState,
-                        openFundsDetail = openFundsDetail,
-                        homeHeroPage = homeHeroPage,
-                        openExpensesRange = openExpensesRange,
-                        openExpensesStats = openExpensesStats,
-                        openExpensesDetailId = openExpensesDetailId,
-                        openExpensesProof = openExpensesProof,
-                        openFundsIlliquid = openFundsIlliquid,
-                        addAssetMode = addAssetMode,
-                        addAssetPayload = addAssetPayload,
-                        openCreateSheet = openCreateSheet,
-                        openExpensesScheduled = openExpensesScheduled,
-                        openExpensesCommitmentId = openExpensesCommitmentId,
-                    )
+                    SakuDestination(navigator, toastState, preview)
                     SakuToastHost(
                         state = toastState,
                         modifier = Modifier.align(Alignment.BottomCenter),
