@@ -116,6 +116,22 @@ fun FundsScreen(
     SakuChromeScrollDriver(scrollState)
 
     val sources = remember(portfolio) { portfolio.liquidSources() }
+    val laneOptions = remember(portfolio) {
+        Liquidity.entries.map { it.option(portfolio) }
+    }
+    val strata = remember(portfolio, colors, semantic) {
+        Liquidity.entries.map { liquidity ->
+            SakuStratum(
+                label = liquidity.label,
+                amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
+                fraction = portfolio.share(liquidity),
+                color = when (liquidity) {
+                    Liquidity.Liquid -> colors.primaryContainer
+                    Liquidity.Illiquid -> semantic.positive
+                },
+            )
+        }
+    }
     var lane by remember { mutableStateOf(initialLane) }
     // The kind another screen pointed at; it leads the lane until the lane is switched by hand.
     var leadKind by remember { mutableStateOf<AssetKind?>(null) }
@@ -203,7 +219,7 @@ fun FundsScreen(
 
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                     SakuDropdown(
-                        options = Liquidity.entries.map { it.option(portfolio) },
+                        options = laneOptions,
                         selectedIndex = Liquidity.entries.indexOf(lane),
                         onSelect = { index ->
                             selectLane(Liquidity.entries[index])
@@ -211,17 +227,7 @@ fun FundsScreen(
                         label = "Holdings lane",
                     )
                     SakuStratifiedBar(
-                        strata = Liquidity.entries.map { liquidity ->
-                            SakuStratum(
-                                label = liquidity.label,
-                                amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
-                                fraction = portfolio.share(liquidity),
-                                color = when (liquidity) {
-                                    Liquidity.Liquid -> colors.primaryContainer
-                                    Liquidity.Illiquid -> semantic.positive
-                                },
-                            )
-                        },
+                        strata = strata,
                         onSelectStratum = { index ->
                             selectLane(Liquidity.entries[index])
                         },

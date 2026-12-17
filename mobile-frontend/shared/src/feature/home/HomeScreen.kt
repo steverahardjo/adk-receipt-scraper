@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -166,6 +167,20 @@ fun HomeScreen(
     val schedule = remember(commitments) {
         commitments.settledAndExpanded(sampleLedger, today = sampleToday)
     }
+    val strata = remember(portfolio, colors, semantic) {
+        Liquidity.entries.map { liquidity ->
+            SakuStratum(
+                label = liquidity.label,
+                amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
+                fraction = portfolio.share(liquidity),
+                color = when (liquidity) {
+                    Liquidity.Liquid -> colors.primaryContainer
+                    Liquidity.Illiquid -> semantic.positive
+                },
+            )
+        }
+    }
+    val currentHeroPage by rememberUpdatedState(heroPage)
 
     Box(
         modifier = modifier
@@ -241,17 +256,7 @@ fun HomeScreen(
                     // The hero figure is a sum; this says what it is made of, and each band is a way
                     // into the lane that holds it.
                     SakuStratifiedBar(
-                        strata = Liquidity.entries.map { liquidity ->
-                            SakuStratum(
-                                label = liquidity.label,
-                                amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
-                                fraction = portfolio.share(liquidity),
-                                color = when (liquidity) {
-                                    Liquidity.Liquid -> colors.primaryContainer
-                                    Liquidity.Illiquid -> semantic.positive
-                                },
-                            )
-                        },
+                        strata = strata,
                         onSelectStratum = { index ->
                             onOpenFunds(FundsFilter(Liquidity.entries[index]))
                         },
@@ -271,7 +276,7 @@ fun HomeScreen(
                                     onDragEnd = {
                                         val threshold = 48.dp.toPx()
                                         val pageCount = HeroPage.entries.size
-                                        val current = heroPage.ordinal
+                                        val current = currentHeroPage.ordinal
                                         when {
                                             travelled <= -threshold ->
                                                 heroPage = HeroPage.entries[(current + 1) % pageCount]
