@@ -190,6 +190,9 @@ private val MonthNames = listOf(
 
 private val WeekdayShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
+/** `Mon` … `Sun` for a weekday index, shared by date labels and weekday spend buckets. */
+internal fun weekdayLabel(index: Int): String = WeekdayShort[index]
+
 /** `December 2026` → `December`; index by month number, guarded for out-of-range arithmetic. */
 internal fun monthName(month: Int): String = MonthNames[(month - 1).coerceIn(0, 11)]
 

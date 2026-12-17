@@ -106,8 +106,8 @@ fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
     spends.forEach { row ->
         weekdaySpend[row.date.weekdayIndex] += -row.amountCents
     }
-    val byWeekday = WeekdayLabels.mapIndexed { index, label ->
-        ChartPoint(label, weekdaySpend[index] / 100f)
+    val byWeekday = WeekdaySpendDays.map { index ->
+        ChartPoint(weekdayLabel(index), weekdaySpend[index] / 100f)
     }
 
     return ExpenseStats(
@@ -122,4 +122,4 @@ fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
     )
 }
 
-private val WeekdayLabels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+private val WeekdaySpendDays = 0..6
