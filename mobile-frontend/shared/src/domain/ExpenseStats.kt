@@ -82,11 +82,11 @@ fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
         .groupBy { it.merchant }
         .map { (merchant, rows) ->
             val cents = -rows.sumOf { it.amountCents }
-            val pocket = rows
+            val pocketSpend = rows
                 .groupBy { it.pocket }
-                .maxWithOrNull(compareBy<Map.Entry<String, List<Transaction>>> { entry ->
-                    -entry.value.sumOf { it.amountCents }
-                }.thenBy { it.key })
+                .mapValues { (_, pocketRows) -> -pocketRows.sumOf { it.amountCents } }
+            val pocket = pocketSpend
+                .maxWithOrNull(compareBy<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
                 ?.key
                 .orEmpty()
             MerchantSpend(

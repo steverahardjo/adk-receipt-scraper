@@ -44,11 +44,13 @@ data class Transaction(
  * spending it.
  */
 data class DaySpend(val day: CalendarDay, val transactions: List<Transaction>) {
-    val spentCents: Int get() = -transactions.filter { it.isSpend }.sumOf { it.amountCents }
-    val netCents: Int
-        get() = transactions
-            .filter { it.kind != TransactionKind.Transfer }
-            .sumOf { it.amountCents }
+    /** Summed once when the day is built; callers read it repeatedly. */
+    val spentCents: Int = -transactions.filter { it.isSpend }.sumOf { it.amountCents }
+
+    val netCents: Int = transactions
+        .filter { it.kind != TransactionKind.Transfer }
+        .sumOf { it.amountCents }
+
     val count: Int get() = transactions.size
 }
 
