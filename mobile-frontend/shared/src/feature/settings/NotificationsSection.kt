@@ -7,18 +7,17 @@ import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuSectionHeader
-import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.icon
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.localization.SakuStrings
 
 @Composable
 internal fun NotificationsSection(preferences: SakuPreferences) {
-    val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val copy = SakuStrings.current.settings
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
+        SakuSectionHeader(title = copy.notifications)
 
         SakuListCard {
             SwitchRow(
