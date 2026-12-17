@@ -64,16 +64,20 @@ data class TransactionLedger(val transactions: List<Transaction>) {
             .filter { it.date in selection }
             .sortedWith(compareByDescending<Transaction> { it.date }.thenByDescending { it.time })
 
+    /**
+     * The selection's rows read once, with every day group and total derived from them.
+     *
+     * A screen showing a period asks for several of these at the same time; calling each getter
+     * separately would filter and sort the same ledger once per figure.
+     */
+    fun period(selection: PeriodSelection): TransactionPeriod = TransactionPeriod(inPeriod(selection))
+
     /** Rows grouped into days, newest day first; days with nothing in the selection are omitted. */
-    fun days(selection: PeriodSelection): List<DaySpend> =
-        inPeriod(selection).groupBy { it.date }.map { (day, rows) -> DaySpend(day, rows) }
+    fun days(selection: PeriodSelection): List<DaySpend> = inPeriod(selection).daySpends()
 
     /** Spend per day inside the selection, positive cents — the calendar's heat. */
     fun spentByDay(selection: PeriodSelection): Map<CalendarDay, Int> =
-        inPeriod(selection)
-            .filter { it.isSpend }
-            .groupBy { it.date }
-            .mapValues { (_, rows) -> -rows.sumOf { it.amountCents } }
+        inPeriod(selection).spentDayTotals()
 
     /** Money in over the selection. Transfers are neither income nor spending. */
     fun incomeIn(selection: PeriodSelection): Int =
@@ -83,6 +87,31 @@ data class TransactionLedger(val transactions: List<Transaction>) {
     fun outflowIn(selection: PeriodSelection): Int =
         -inPeriod(selection).filter { it.isSpend }.sumOf { it.amountCents }
 }
+
+/** One period's sorted rows plus the groups and totals the screens derive from them. */
+class TransactionPeriod internal constructor(val rows: List<Transaction>) {
+    val spends: List<Transaction> = rows.filter { it.isSpend }
+
+    /** Rows grouped into days, newest day first. */
+    val days: List<DaySpend> = rows.daySpends()
+
+    /** Spend per day, positive cents — the calendar's heat. */
+    val spentByDay: Map<CalendarDay, Int> = rows.spentDayTotals()
+
+    /** Money in over the period. Transfers are neither income nor spending. */
+    val incomeCents: Int = rows.filter { it.kind == TransactionKind.Income }.sumOf { it.amountCents }
+
+    /** Money out over the period, positive cents. */
+    val outflowCents: Int = -spends.sumOf { it.amountCents }
+}
+
+private fun List<Transaction>.daySpends(): List<DaySpend> =
+    groupBy { it.date }.map { (day, rows) -> DaySpend(day, rows) }
+
+private fun List<Transaction>.spentDayTotals(): Map<CalendarDay, Int> =
+    filter { it.isSpend }
+        .groupBy { it.date }
+        .mapValues { (_, rows) -> -rows.sumOf { it.amountCents } }
 
 /**
  * Fixture ledger for the expenses page: December so far (up to [sampleToday]) plus enough of November

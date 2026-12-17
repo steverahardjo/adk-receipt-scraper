@@ -49,7 +49,8 @@ data class ExpenseStats(
  * arrive in an arbitrary order; the biggest day breaks ties towards the earlier date.
  */
 fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
-    val spends = inPeriod(selection).filter { it.isSpend }
+    val period = period(selection)
+    val spends = period.spends
     val total = -spends.sumOf { it.amountCents }
     if (spends.isEmpty()) {
         return ExpenseStats(
@@ -64,7 +65,7 @@ fun TransactionLedger.expenseStats(selection: PeriodSelection): ExpenseStats {
         )
     }
 
-    val spendDays = days(selection).filter { it.spentCents > 0 }
+    val spendDays = period.days.filter { it.spentCents > 0 }
     val biggestDay = spendDays.minWithOrNull(
         compareByDescending<DaySpend> { it.spentCents }.thenBy { it.day },
     )

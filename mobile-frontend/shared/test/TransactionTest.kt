@@ -75,6 +75,16 @@ class TransactionTest {
     }
 
     @Test
+    fun `the period read agrees with the individual reads`() {
+        val period = ledger.period(december)
+        assertEquals(ledger.inPeriod(december), period.rows)
+        assertEquals(ledger.days(december), period.days)
+        assertEquals(ledger.spentByDay(december), period.spentByDay)
+        assertEquals(ledger.incomeIn(december), period.incomeCents)
+        assertEquals(ledger.outflowIn(december), period.outflowCents)
+    }
+
+    @Test
     fun `the fixture is internally consistent`() {
         val ids = ledger.transactions.map { it.id }
         assertEquals(ids.size, ids.toSet().size, "ids must be unique")
