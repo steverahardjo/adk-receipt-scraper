@@ -33,6 +33,8 @@ The visual language is documented in [`design/README.md`](./design/README.md) an
 - [`/tools`](./tools) — generator scripts for brand assets, icons and proof samples.
 - [`/goal-detail-plan.md`](./goal-detail-plan.md) — implementation plan for the goal detail sheet
   (planned, not started).
+- [`/onboarding-plan.md`](./onboarding-plan.md) — implementation plan for the seven-step first-run
+  onboarding wizard (planned, not started).
 
 The `kotlin` (macOS/Linux) and `kotlin.bat` (Windows) scripts in the project root are self-bootstrapping
 wrappers for the Kotlin Toolchain: they download the pinned toolchain version on first use, so no separate
