@@ -434,8 +434,6 @@
     <string name="onboarding_continue_ai">Lanjut ke chat Saku AI</string>
     <string name="onboarding_go_workspace">Buka ruang kerja saya</string>
     <string name="settings_account_security">Akun &amp; keamanan</string>
-    <string name="settings_account_security_blurb">Siapa yang masuk, dan apa yang Saku minta sebelum menampilkan saldo Anda.</string>
-    <string name="settings_signed_in_as">Masuk sebagai</string>
     <string name="settings_app_pin">PIN aplikasi</string>
     <string name="settings_app_pin_enabled">%1$d digit, diminta saat dibuka</string>
     <string name="settings_app_pin_disabled">Minta kode saat Saku dibuka</string>
@@ -460,7 +458,6 @@
     <string name="settings_pin_error_wrong">Kode itu tidak cocok.</string>
     <string name="settings_cancel">Batal</string>
     <string name="settings_automation">Otomasi</string>
-    <string name="settings_automation_blurb">Pekerjaan yang dilakukan Saku tanpa diminta: menyimpan yang masuk, membacanya, dan menjaga angka konversi tetap terkini.</string>
     <string name="settings_statement_parser">Pengurai mutasi</string>
     <string name="settings_mobile_daemon">Daemon seluler</string>
     <string name="settings_saku_ai">Saku AI</string>
@@ -511,7 +508,6 @@
     <string name="settings_daemon_listening">Mendengarkan %1$s</string>
     <string name="settings_watch_summary">%1$d dari %2$d aplikasi</string>
     <string name="settings_notifications">Notifikasi</string>
-    <string name="settings_notifications_blurb">Hanya empat alasan Saku akan mengganggu Anda. Selain itu tetap di dalam aplikasi.</string>
     <string name="settings_bill_dates">Tanggal tagihan</string>
     <string name="settings_bill_dates_subtitle">Tiga hari sebelum tagihan berulang</string>
     <string name="settings_budget_limit">Anggaran &amp; batas</string>
@@ -520,16 +516,12 @@
     <string name="settings_daily_reminder_subtitle">Dorongan malam untuk mencatat pengeluaran hari ini</string>
     <string name="settings_weekly_check">Cek mingguan</string>
     <string name="settings_weekly_check_subtitle">Rangkuman Minggu atas pengeluaran pekan ini</string>
-    <string name="settings_preferences">Preferensi</string>
-    <string name="settings_preferences_blurb">Bagaimana Saku tampil, membaca, dan mengonversi — di perangkat ini.</string>
     <string name="settings_appearance">Tampilan</string>
     <string name="settings_language_region">Bahasa &amp; wilayah</string>
     <string name="settings_foreign_exchange">Valuta asing</string>
-    <string name="settings_amounts">Jumlah</string>
     <string name="settings_obfuscate">Samarkan angka</string>
     <string name="settings_obfuscate_subtitle">Tutupi setiap saldo sampai Anda mengetuknya</string>
     <string name="settings_budgeting">Anggaran</string>
-    <string name="settings_appearance_blurb">Gelap adalah bawaan desain; setiap layar tetap terbaca di terang.</string>
     <string name="settings_base_currency">Mata uang dasar</string>
     <string name="settings_rate_source">Sumber kurs</string>
     <string name="settings_fx_blurb">Pengeluaran asing dikonversi dengan kurs pada hari dicatat.</string>
@@ -538,9 +530,7 @@
     <string name="settings_rollover">Sisa batas digulirkan</string>
     <string name="settings_rollover_subtitle">Bawa sisanya ke Januari</string>
     <string name="settings_monthly_cap">Batas bulanan</string>
-    <string name="settings_rollover_blurb">Sisa batas digulirkan ke Januari hanya saat sakelar aktif.</string>
     <string name="settings_member_since">Anggota sejak %1$s</string>
-    <string name="settings_net_worth">kekayaan bersih</string>
     <string name="settings_about">Tentang</string>
     <string name="settings_version">Versi</string>
     <string name="settings_version_value">1.4.0 · build 212</string>
@@ -556,5 +546,6 @@
     <string name="app_colorway_vampire">Vampire</string>
     <string name="app_colorway_indigo_vibe">Obsidian tenang</string>
     <string name="app_colorway_vampire_vibe">Neon malam</string>
+    <string name="settings_money_budgets">Uang &amp; anggaran</string>
     <string name="settings_colorway_heading">Warna &amp; suasana</string>
 </resources>

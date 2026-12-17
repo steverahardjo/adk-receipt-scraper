@@ -434,8 +434,6 @@
     <string name="onboarding_continue_ai">Continue to Saku AI chat</string>
     <string name="onboarding_go_workspace">Go to my workspace</string>
     <string name="settings_account_security">Account &amp; security</string>
-    <string name="settings_account_security_blurb">Who is signed in, and what Saku asks for before it shows your balances.</string>
-    <string name="settings_signed_in_as">Signed in as</string>
     <string name="settings_app_pin">App PIN</string>
     <string name="settings_app_pin_enabled">%1$d digits, asked for on open</string>
     <string name="settings_app_pin_disabled">Ask for a code when Saku opens</string>
@@ -460,7 +458,6 @@
     <string name="settings_pin_error_wrong">That code doesn&apos;t match.</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_automation">Automation</string>
-    <string name="settings_automation_blurb">The work Saku does without being asked: file what arrives, read it, and keep the numbers it converts with current.</string>
     <string name="settings_statement_parser">Statement parser</string>
     <string name="settings_mobile_daemon">Mobile daemon</string>
     <string name="settings_saku_ai">Saku AI</string>
@@ -511,7 +508,6 @@
     <string name="settings_daemon_listening">Listening to %1$s</string>
     <string name="settings_watch_summary">%1$d of %2$d apps</string>
     <string name="settings_notifications">Notifications</string>
-    <string name="settings_notifications_blurb">The only four reasons Saku will interrupt you. Anything else stays in the app.</string>
     <string name="settings_bill_dates">Bill dates</string>
     <string name="settings_bill_dates_subtitle">Three days before a recurring charge</string>
     <string name="settings_budget_limit">Budget &amp; limit</string>
@@ -520,16 +516,12 @@
     <string name="settings_daily_reminder_subtitle">An evening nudge to log the day&apos;s spending</string>
     <string name="settings_weekly_check">Weekly check</string>
     <string name="settings_weekly_check_subtitle">Sunday recap of the week&apos;s spend</string>
-    <string name="settings_preferences">Preferences</string>
-    <string name="settings_preferences_blurb">How Saku looks, reads and converts — on this device.</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_language_region">Language &amp; region</string>
     <string name="settings_foreign_exchange">Foreign exchange</string>
-    <string name="settings_amounts">Amounts</string>
     <string name="settings_obfuscate">Obfuscate numbers</string>
     <string name="settings_obfuscate_subtitle">Mask every balance until you tap it</string>
     <string name="settings_budgeting">Budgeting</string>
-    <string name="settings_appearance_blurb">Dark is the designed default; every screen holds up in light.</string>
     <string name="settings_base_currency">Base currency</string>
     <string name="settings_rate_source">Rate source</string>
     <string name="settings_fx_blurb">Foreign spending is converted at the rate of the day it was recorded.</string>
@@ -538,9 +530,7 @@
     <string name="settings_rollover">Roll over unused cap</string>
     <string name="settings_rollover_subtitle">Carry the remainder into January</string>
     <string name="settings_monthly_cap">Monthly cap</string>
-    <string name="settings_rollover_blurb">Unused cap rolls into January only when the switch is on.</string>
     <string name="settings_member_since">Member since %1$s</string>
-    <string name="settings_net_worth">net worth</string>
     <string name="settings_about">About</string>
     <string name="settings_version">Version</string>
     <string name="settings_version_value">1.4.0 · build 212</string>
@@ -556,5 +546,6 @@
     <string name="app_colorway_vampire">Vampire</string>
     <string name="app_colorway_indigo_vibe">Obsidian calm</string>
     <string name="app_colorway_vampire_vibe">Nocturnal neon</string>
+    <string name="settings_money_budgets">Money &amp; budgets</string>
     <string name="settings_colorway_heading">Colorway &amp; vibe</string>
 </resources>

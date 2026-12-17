@@ -93,11 +93,13 @@ fun SettingsScreen(
 
             AccountSecuritySection(preferences)
 
-            AutomationSection(preferences, onOpenInbox, onOpenAi, onOpenRates, onOpenDaemonApps)
-
-            PreferencesSection(preferences, onOpenBudgets, onOpenRates, onOpenLanguage, budget)
+            AppearanceSection(preferences, onOpenLanguage)
 
             NotificationsSection(preferences)
+
+            AutomationSection(preferences, onOpenInbox, onOpenAi, onOpenRates, onOpenDaemonApps)
+
+            MoneySection(preferences, onOpenBudgets, onOpenRates, budget)
 
             AboutSection()
 
