@@ -13,17 +13,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.launch
-import sjrah.saku.copyPlainText
 import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
@@ -57,6 +53,7 @@ import sjrah.saku.localization.*
 @Composable
 internal fun AutomationSection(
     preferences: SakuPreferences,
+    onOpenInbox: () -> Unit,
     onOpenDaemonApps: () -> Unit,
 ) {
     val colors = SakuTheme.colors
@@ -68,7 +65,16 @@ internal fun AutomationSection(
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
 
         SettingsBlock(title = copy.statementParser) {
-            StatementParserCard(preferences)
+            SakuListCard {
+                SakuListRow(
+                    title = copy.statementParser,
+                    subtitle = "${copy.active} \u00B7 " +
+                        copy.documentsReadTemplate.fill(preferences.inbox.storedCount),
+                    icon = SakuIcons.Mail,
+                    trailing = { ChevronTrailing() },
+                    onClick = onOpenInbox,
+                )
+            }
         }
 
         SettingsBlock(title = copy.mobileDaemon) {
@@ -113,86 +119,6 @@ internal fun AutomationSection(
                     showDivider = true,
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun StatementParserCard(preferences: SakuPreferences) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    val copy = SakuStrings.current.settings
-    val clipboard = LocalClipboard.current
-    val scope = rememberCoroutineScope()
-    val inbox = preferences.inbox
-
-    SakuCard(variant = SakuCardVariant.Elevated) {
-        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(SakuShapes.pill)
-                        .background(SakuTheme.semantic.success),
-                )
-                SakuLabel(
-                    text = copy.active,
-                    level = LabelLevel.Medium,
-                    color = SakuTheme.semantic.success,
-                )
-            }
-            SakuText(
-                text = copy.inboxBlurb,
-                style = SakuTheme.type.bodyMedium,
-                color = colors.onSurfaceVariant,
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(SakuShapes.md)
-                    .background(colors.surfaceContainer)
-                    .padding(horizontal = spacing.md, vertical = spacing.sm),
-                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                SakuMono(
-                    text = inbox.address,
-                    level = MonoLevel.Small,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                )
-                SakuIconButton(
-                    icon = SakuIcons.ContentCopy,
-                    contentDescription = copy.copyInboxAddress,
-                    onClick = { scope.launch { clipboard.copyPlainText(inbox.address) } },
-                )
-            }
-            SakuLabel(
-                text = copy.documentsReadTemplate.fill(inbox.storedCount),
-                level = LabelLevel.Medium,
-                color = colors.onSurfaceVariant,
-            )
-            InlineSwitch(
-                title = copy.fileDocumentsAuto,
-                subtitle = copy.fileDocumentsAutoSubtitle,
-                checked = preferences.autoFileStatements,
-                onCheckedChange = { preferences.autoFileStatements = it },
-            )
-            SakuButton(
-                text = copy.generateNewAddress,
-                onClick = { preferences.regenerateInbox() },
-                variant = SakuButtonVariant.Tonal,
-                icon = SakuIcons.Autorenew,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            SakuText(
-                text = copy.generateNewAddressBlurb,
-                style = SakuTheme.type.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
         }
     }
 }

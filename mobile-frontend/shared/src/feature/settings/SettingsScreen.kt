@@ -50,6 +50,7 @@ fun SettingsScreen(
     preferences: SakuPreferences,
     onBack: () -> Unit,
     onOpenBudgets: () -> Unit,
+    onOpenInbox: () -> Unit,
     onOpenDaemonApps: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
@@ -89,7 +90,7 @@ fun SettingsScreen(
 
             AccountSecuritySection(preferences)
 
-            AutomationSection(preferences, onOpenDaemonApps)
+            AutomationSection(preferences, onOpenInbox, onOpenDaemonApps)
 
             PreferencesSection(preferences, onOpenBudgets, budget)
 

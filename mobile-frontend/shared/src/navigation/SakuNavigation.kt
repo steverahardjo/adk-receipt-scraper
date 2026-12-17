@@ -72,6 +72,9 @@ sealed interface SakuRoute {
 
     /** Profile & settings, opened from the avatar in the home header. */
     data object Settings : SakuRoute
+
+    /** Saku inbox setup: the forwarding address and its filing rules. */
+    data object SettingsInbox : SakuRoute
 }
 
 /**

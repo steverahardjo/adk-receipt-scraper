@@ -329,6 +329,8 @@ fun renderScreenshots(
         Capture("daemon-apps-dark", SakuThemeMode.Dark, SakuRoute.DaemonApps, height = 1240),
         Capture("daemon-apps-light", SakuThemeMode.Light, SakuRoute.DaemonApps, height = 1240),
         Capture("settings-dark", SakuThemeMode.Dark, SakuRoute.Settings, height = 3500),
+        Capture("settings-inbox-dark", SakuThemeMode.Dark, SakuRoute.SettingsInbox, height = 1400),
+        Capture("settings-inbox-light", SakuThemeMode.Light, SakuRoute.SettingsInbox, height = 1400),
         Capture("settings-light", SakuThemeMode.Light, SakuRoute.Settings, height = 3500),
         Capture(
             name = "settings-vampire-dark",

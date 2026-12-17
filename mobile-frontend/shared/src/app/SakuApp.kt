@@ -72,6 +72,7 @@ import sjrah.saku.domain.newInbox
 import sjrah.saku.domain.sampleToday
 import sjrah.saku.feature.onboarding.OnboardingScreen
 import sjrah.saku.feature.settings.DaemonAppsScreen
+import sjrah.saku.feature.settings.InboxSettingsScreen
 import sjrah.saku.feature.settings.SettingsScreen
 import sjrah.saku.feature.splash.SplashScreen
 import sjrah.saku.feature.welcome.WelcomeScreen
@@ -354,8 +355,14 @@ private fun SakuDestination(
                     preferences = preferences,
                     onBack = { navigator.back() },
                     onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
+                    onOpenInbox = { navigator.navigateTo(SakuRoute.SettingsInbox) },
                     onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },
                     onSignOut = { navigator.resetTo(SakuRoute.Welcome) },
+                )
+
+                SakuRoute.SettingsInbox -> InboxSettingsScreen(
+                    preferences = preferences,
+                    onBack = { navigator.back() },
                 )
 
                 SakuRoute.DaemonApps -> DaemonAppsScreen(

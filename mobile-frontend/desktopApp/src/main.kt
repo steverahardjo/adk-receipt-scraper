@@ -75,7 +75,10 @@ private fun parseRoute(value: String): SakuRoute = when (value.lowercase()) {
     "add", "add-record", "record" -> SakuRoute.AddRecord
     "goal", "add-goal", "new-goal" -> SakuRoute.AddGoal
     "budgets" -> SakuRoute.Budgets
-    else -> error("Unknown route \"$value\". Try one of: home, funds, expenses, ai, add, goal, budgets.")
+    "settings" -> SakuRoute.Settings
+    "settings-inbox" -> SakuRoute.SettingsInbox
+    "daemon-apps" -> SakuRoute.DaemonApps
+    else -> error("Unknown route \"$value\". Try one of: home, funds, expenses, ai, add, goal, budgets, settings, settings-inbox, daemon-apps.")
 }
 
 private fun parseAppearance(value: String): SakuThemeMode = when (value.lowercase()) {
