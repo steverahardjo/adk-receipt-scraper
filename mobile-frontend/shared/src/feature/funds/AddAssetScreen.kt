@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -39,8 +37,7 @@ import sjrah.saku.designsystem.components.LocalSakuToast
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuBody
 import sjrah.saku.designsystem.components.SakuButton
-import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuChipVariant
+import sjrah.saku.designsystem.components.SakuChipPicker
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuHeaderAction
 import sjrah.saku.designsystem.components.SakuLabel
@@ -188,13 +185,15 @@ fun AddAssetScreen(
             when (mode) {
                 AddAssetMode.Form -> {
                     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
-                        KindPicker(
-                            kinds = kinds,
+                        SakuChipPicker(
+                            options = kinds,
                             selected = kind,
+                            optionLabel = { it.label },
                             onSelect = { picked ->
                                 kind = picked
                                 owed = picked == AssetKind.Credit
                             },
+                            heading = "Kind",
                         )
                         SakuTextField(
                             value = name,
@@ -294,35 +293,6 @@ private val AddAssetModes = listOf(
     SakuSegment(label = "Type it", icon = SakuIcons.Edit),
     SakuSegment(label = "Tap tag", icon = SakuIcons.Nfc),
 )
-
-/** The lane's kinds as single-select chips; the kind decides the group the row lands in. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun KindPicker(
-    kinds: List<AssetKind>,
-    selected: AssetKind,
-    onSelect: (AssetKind) -> Unit,
-) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SakuLabel(text = "Kind", level = LabelLevel.Medium, color = colors.onSurfaceVariant)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            kinds.forEach { kind ->
-                SakuChip(
-                    text = kind.label,
-                    variant = SakuChipVariant.Filter,
-                    selected = kind == selected,
-                    onClick = { onSelect(kind) },
-                )
-            }
-        }
-    }
-}
 
 /**
  * The waiting room: a reader, a status line that tells the truth about the hardware, and one button.

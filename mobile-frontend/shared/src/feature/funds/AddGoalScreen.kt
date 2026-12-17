@@ -29,6 +29,7 @@ import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuChip
+import sjrah.saku.designsystem.components.SakuChipPicker
 import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuDropdown
 import sjrah.saku.designsystem.components.SakuDropdownOption
@@ -167,9 +168,12 @@ fun AddGoalScreen(
                 onToggleDue = { hasDue = it; if (it) due = maxOf(due, today) },
             )
 
-            CadencePicker(
+            SakuChipPicker(
+                options = GoalCadence.entries,
                 selected = cadence,
+                optionLabel = { it.label },
                 onSelect = { cadence = it; cadenceTouched = true },
+                heading = "Interval",
             )
 
             SakuTextField(
@@ -307,31 +311,6 @@ private fun DuePicker(
                 onClick = { onStep(1) },
                 enabled = enabled,
             )
-        }
-    }
-}
-
-/** How often money is put aside; the chips are the cadence enum, never a free-form interval field. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CadencePicker(selected: GoalCadence, onSelect: (GoalCadence) -> Unit) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SakuLabel(text = "Interval", level = LabelLevel.Medium, color = colors.onSurfaceVariant)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            GoalCadence.entries.forEach { option ->
-                SakuChip(
-                    text = option.label,
-                    variant = SakuChipVariant.Filter,
-                    selected = option == selected,
-                    onClick = { onSelect(option) },
-                )
-            }
         }
     }
 }
@@ -480,27 +459,16 @@ private fun FundingSource(
 }
 
 /** What the balance becomes once the deadline passes; the promise includes the destination. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ReleasePicker(selected: GoalRelease, onSelect: (GoalRelease) -> Unit) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SakuLabel(text = "On maturity", level = LabelLevel.Medium, color = colors.onSurfaceVariant)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            GoalRelease.entries.forEach { option ->
-                SakuChip(
-                    text = option.label,
-                    variant = SakuChipVariant.Filter,
-                    selected = option == selected,
-                    onClick = { onSelect(option) },
-                )
-            }
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm)) {
+        SakuChipPicker(
+            options = GoalRelease.entries,
+            selected = selected,
+            optionLabel = { it.label },
+            onSelect = onSelect,
+            heading = "On maturity",
+        )
         SakuHairline()
     }
 }

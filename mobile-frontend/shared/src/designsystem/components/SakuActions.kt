@@ -15,6 +15,9 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -348,6 +351,49 @@ fun SakuChip(
                 tint = resolvedIconTint,
                 modifier = Modifier.size(14.dp),
             )
+        }
+    }
+}
+
+/**
+ * A labelled single-select row of filter chips that wraps onto another line when narrow.
+ *
+ * Callers keep their own option type and label; the picker owns only the heading, wrap spacing and
+ * chip treatment so every form reads the same.
+ *
+ * @param heading label above the chips; omit for an unlabelled filter row.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun <T> SakuChipPicker(
+    options: List<T>,
+    selected: T,
+    optionLabel: (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier,
+    heading: String? = null,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+    ) {
+        if (heading != null) {
+            SakuLabel(text = heading, level = LabelLevel.Medium, color = colors.onSurfaceVariant)
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+        ) {
+            options.forEach { option ->
+                SakuChip(
+                    text = optionLabel(option),
+                    variant = SakuChipVariant.Filter,
+                    selected = option == selected,
+                    onClick = { onSelect(option) },
+                )
+            }
         }
     }
 }

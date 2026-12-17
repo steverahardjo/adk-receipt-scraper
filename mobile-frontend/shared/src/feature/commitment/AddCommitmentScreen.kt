@@ -27,6 +27,7 @@ import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuChip
+import sjrah.saku.designsystem.components.SakuChipPicker
 import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuIconButton
@@ -162,10 +163,12 @@ fun AddCommitmentScreen(
                 },
             )
 
-            RepeatPicker(
+            SakuChipPicker(
                 options = repeats,
                 selected = repeat,
+                optionLabel = { it.label },
                 onSelect = { repeat = it },
+                heading = "Repeats",
             )
 
             SakuTextField(
@@ -189,7 +192,13 @@ fun AddCommitmentScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
 
-            PocketPicker(selected = pocket, onSelect = { pocket = it })
+            SakuChipPicker(
+                options = CommitmentPockets,
+                selected = pocket,
+                optionLabel = { it },
+                onSelect = { pocket = it },
+                heading = "Pocket",
+            )
 
             SakuTextField(
                 value = note,
@@ -293,57 +302,4 @@ private fun KindPicker(selected: CommitmentKind, onSelect: (CommitmentKind) -> U
         selectedIndex = options.indexOf(selected).coerceAtLeast(0),
         onSelect = { index -> onSelect(options[index]) },
     )
-}
-
-/** How it comes back. A booking gets one option; the other kinds get the whole scale. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RepeatPicker(
-    options: List<Repeat>,
-    selected: Repeat,
-    onSelect: (Repeat) -> Unit,
-) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SakuLabel(text = "Repeats", level = LabelLevel.Medium, color = colors.onSurfaceVariant)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            options.forEach { option ->
-                SakuChip(
-                    text = option.label,
-                    variant = SakuChipVariant.Filter,
-                    selected = option == selected,
-                    onClick = { onSelect(option) },
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun PocketPicker(selected: String, onSelect: (String) -> Unit) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-        SakuLabel(text = "Pocket", level = LabelLevel.Medium, color = colors.onSurfaceVariant)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            CommitmentPockets.forEach { pocket ->
-                SakuChip(
-                    text = pocket,
-                    variant = SakuChipVariant.Filter,
-                    selected = pocket == selected,
-                    onClick = { onSelect(pocket) },
-                )
-            }
-        }
-    }
 }

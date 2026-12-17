@@ -5,10 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -41,6 +39,7 @@ import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuBody
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuChip
+import sjrah.saku.designsystem.components.SakuChipPicker
 import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuHeaderAction
@@ -142,9 +141,13 @@ fun AddRecordScreen(
                         onSelect = { source = it },
                     )
 
-                    CategoryPicker(
+                    SakuChipPicker(
+                        options = Categories,
                         selected = category,
+                        optionLabel = { it },
                         onSelect = { category = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        heading = "Category",
                     )
 
                     SakuButton(
@@ -408,41 +411,5 @@ private fun SourceTile(
             level = MonoLevel.Small,
             color = if (selected) content else colors.onSurfaceVariant,
         )
-    }
-}
-
-/** Single-select category chips that wrap onto a second line on narrow screens. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun CategoryPicker(
-    selected: String,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(spacing.sm),
-    ) {
-        SakuLabel(
-            text = "Category",
-            level = LabelLevel.Medium,
-            color = colors.onSurfaceVariant,
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(spacing.sm),
-        ) {
-            Categories.forEach { name ->
-                SakuChip(
-                    text = name,
-                    variant = SakuChipVariant.Filter,
-                    selected = selected == name,
-                    onClick = { onSelect(name) },
-                )
-            }
-        }
     }
 }
