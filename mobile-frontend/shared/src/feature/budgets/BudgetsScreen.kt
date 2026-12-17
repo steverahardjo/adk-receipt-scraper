@@ -128,13 +128,8 @@ fun BudgetsScreen(
     val remaining = overallCap - snapshot.spentCents - overallCommitted
     val overallProgress = (snapshot.spentCents + overallCommitted).toFloat() / overallCap
 
-    val slices = remember(snapshot, colors, semantic) {
-        val palette = listOf(
-            colors.primaryContainer,
-            colors.primary,
-            semantic.success,
-            semantic.warning,
-        )
+    val palette = SakuTheme.chartPalette
+    val slices = remember(snapshot, palette) {
         snapshot.categories.mapIndexed { index, category ->
             SakuChartSlice(
                 label = category.label,

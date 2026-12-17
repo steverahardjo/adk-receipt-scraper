@@ -76,7 +76,6 @@ fun SakuChatChart(
 ) {
     if (data.isEmpty()) return
     val colors = SakuTheme.colors
-    val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val description = data.joinToString(
         prefix = "$title: ",
@@ -128,12 +127,7 @@ fun SakuChatChart(
             )
 
             SakuChatChartKind.Donut -> {
-                val palette = listOf(
-                    colors.primaryContainer,
-                    colors.primary,
-                    semantic.success,
-                    semantic.warning,
-                )
+                val palette = SakuTheme.chartPalette
                 val slices = data.mapIndexed { index, datum ->
                     SakuChartSlice(datum.label, datum.value, palette[index % palette.size])
                 }

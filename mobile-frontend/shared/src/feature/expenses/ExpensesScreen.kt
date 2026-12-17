@@ -199,8 +199,8 @@ fun ExpensesScreen(
             )
         }
     }
-    val categorySlices = remember(stats, colors, semantic) {
-        val palette = listOf(colors.primaryContainer, colors.primary, semantic.success, semantic.warning)
+    val palette = SakuTheme.chartPalette
+    val categorySlices = remember(stats, palette) {
         stats.categories.mapIndexed { index, category ->
             SakuChartSlice(
                 label = category.pocket,

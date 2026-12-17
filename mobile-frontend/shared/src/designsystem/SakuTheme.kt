@@ -76,4 +76,9 @@ object SakuTheme {
 
     /** Corner radii. */
     val shapes: SakuShapes get() = SakuShapes
+
+    /** Ordered chart colours, shared by charts and callers that build slices by hand. */
+    val chartPalette: List<androidx.compose.ui.graphics.Color>
+        @Composable @ReadOnlyComposable
+        get() = listOf(colors.primaryContainer, colors.primary, semantic.success, semantic.warning)
 }

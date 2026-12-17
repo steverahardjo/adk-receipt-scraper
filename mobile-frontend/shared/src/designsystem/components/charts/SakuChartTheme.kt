@@ -44,26 +44,17 @@ data class SakuChartLegendItem(
 internal fun rememberSakuVicoTheme(): VicoTheme {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
-    return remember(colors, semantic) {
+    val palette = SakuTheme.chartPalette
+    return remember(colors, semantic, palette) {
         VicoTheme(
             candlestickCartesianLayerColors = VicoTheme.CandlestickCartesianLayerColors(
                 bullish = semantic.positive,
                 neutral = colors.outline,
                 bearish = semantic.negative,
             ),
-            columnCartesianLayerColors = listOf(
-                colors.primaryContainer,
-                colors.primary,
-                semantic.success,
-                semantic.warning,
-            ),
-            lineCartesianLayerColors = listOf(colors.primaryContainer, colors.primary),
-            pieChartColors = listOf(
-                colors.primaryContainer,
-                colors.primary,
-                semantic.success,
-                semantic.warning,
-            ),
+            columnCartesianLayerColors = palette,
+            lineCartesianLayerColors = palette.take(2),
+            pieChartColors = palette,
             lineColor = colors.outlineVariant,
             textColor = colors.onSurfaceVariant,
         )
