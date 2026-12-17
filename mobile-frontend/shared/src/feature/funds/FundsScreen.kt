@@ -38,7 +38,6 @@ import sjrah.saku.designsystem.components.SakuDropdownOption
 import sjrah.saku.designsystem.components.SakuGoalCard
 import sjrah.saku.designsystem.components.SakuGroupHeader
 import sjrah.saku.designsystem.components.SakuHairline
-import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
@@ -47,8 +46,8 @@ import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuStratifiedBar
 import sjrah.saku.designsystem.components.SakuStratum
-import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTopBar
+import sjrah.saku.designsystem.components.SakuTopBarActions
 import sjrah.saku.designsystem.components.SakuVaultRow
 import sjrah.saku.designsystem.components.SakuToastData
 import sjrah.saku.designsystem.components.SakuToastTone
@@ -161,14 +160,7 @@ fun FundsScreen(
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = {
-                SakuThemeToggle()
-                SakuIconButton(
-                    icon = SakuIcons.Notifications,
-                    contentDescription = "Open notifications",
-                    onClick = {},
-                )
-            },
+            actions = { SakuTopBarActions() },
         )
 
         Column(

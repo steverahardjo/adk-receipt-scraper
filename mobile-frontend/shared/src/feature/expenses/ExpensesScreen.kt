@@ -38,16 +38,15 @@ import sjrah.saku.designsystem.components.SakuMerchantSpend
 import sjrah.saku.designsystem.components.SakuSheet
 import sjrah.saku.designsystem.components.SakuSpendStats
 import sjrah.saku.designsystem.components.charts.SakuChartSlice
-import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuSegment
 import sjrah.saku.designsystem.components.SakuSegmentedControl
 import sjrah.saku.designsystem.components.SakuTextField
-import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.SakuTopBar
+import sjrah.saku.designsystem.components.SakuTopBarActions
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.designsystem.components.rememberSakuChrome
@@ -250,14 +249,7 @@ fun ExpensesScreen(
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = {
-                SakuThemeToggle()
-                SakuIconButton(
-                    icon = SakuIcons.Notifications,
-                    contentDescription = "Open notifications",
-                    onClick = {},
-                )
-            },
+            actions = { SakuTopBarActions() },
         )
 
         Column(

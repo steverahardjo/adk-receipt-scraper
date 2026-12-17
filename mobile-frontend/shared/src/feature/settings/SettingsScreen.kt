@@ -54,6 +54,7 @@ import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuMono
+import sjrah.saku.designsystem.components.SakuNotificationsAction
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuSwitch
 import sjrah.saku.designsystem.components.SakuText
@@ -120,13 +121,7 @@ fun SettingsScreen(
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = {
-                SakuIconButton(
-                    icon = SakuIcons.Notifications,
-                    contentDescription = "Open notifications",
-                    onClick = {},
-                )
-            },
+            actions = { SakuNotificationsAction() },
         )
 
         Column(

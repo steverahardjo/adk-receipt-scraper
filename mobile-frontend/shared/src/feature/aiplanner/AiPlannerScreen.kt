@@ -37,7 +37,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuBrandIcons
-import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuPalette
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
@@ -65,9 +64,9 @@ import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChromeEdge
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuFloatingHeader
-import sjrah.saku.designsystem.components.SakuHeaderAction
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
+import sjrah.saku.designsystem.components.SakuNotificationsAction
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
@@ -131,13 +130,7 @@ fun AiPlannerScreen(modifier: Modifier = Modifier) {
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
             leading = { BrandBadge() },
-            actions = {
-                SakuHeaderAction(
-                    icon = SakuIcons.Notifications,
-                    contentDescription = "Open notifications",
-                    onClick = {},
-                )
-            },
+            actions = { SakuNotificationsAction() },
         )
 
         Row(

@@ -251,6 +251,35 @@ fun SakuHeaderAction(
     )
 }
 
+/**
+ * The notifications action shared by every header.
+ *
+ * Notifications have no destination yet; owning the inert tap here keeps every screen's header
+ * saying the same thing until there is a screen to open.
+ */
+@Composable
+fun SakuNotificationsAction(modifier: Modifier = Modifier) {
+    SakuIconButton(
+        icon = SakuIcons.Notifications,
+        contentDescription = "Open notifications",
+        onClick = {},
+        modifier = modifier,
+    )
+}
+
+/** The standard tab-root header actions: appearance toggle and the notifications action. */
+@Composable
+fun SakuTopBarActions(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SakuThemeToggle()
+        SakuNotificationsAction()
+    }
+}
+
 /** Which window edge a piece of floating chrome slides out of. */
 enum class SakuChromeEdge { Top, Bottom }
 

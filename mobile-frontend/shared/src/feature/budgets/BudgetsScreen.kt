@@ -35,13 +35,12 @@ import sjrah.saku.designsystem.components.SakuDeltaBadge
 import sjrah.saku.designsystem.components.SakuDisplay
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuHairline
-import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuIconTile
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuProgressBar
 import sjrah.saku.designsystem.components.SakuSectionHeader
-import sjrah.saku.designsystem.components.SakuThemeToggle
+import sjrah.saku.designsystem.components.SakuTopBarActions
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.rememberSakuChromeState
@@ -161,14 +160,7 @@ fun BudgetsScreen(
             modifier = Modifier
                 .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
                 .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = {
-                SakuThemeToggle()
-                SakuIconButton(
-                    icon = SakuIcons.Notifications,
-                    contentDescription = "Open notifications",
-                    onClick = {},
-                )
-            },
+            actions = { SakuTopBarActions() },
         )
 
         Column(
