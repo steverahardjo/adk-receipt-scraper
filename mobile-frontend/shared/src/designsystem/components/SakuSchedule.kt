@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -123,6 +124,12 @@ fun SakuCalendar(
     var gridSize by remember { mutableStateOf(IntSize.Zero) }
     // The day the current drag started on; the span grows from here as the finger moves.
     var anchor by remember { mutableStateOf<Int?>(null) }
+    // The drag detector outlives recompositions, so it must read the current callbacks rather than
+    // the ones captured when the month grid was built.
+    val currentEnabledOf by rememberUpdatedState(enabledOf)
+    val currentOnRangeStart by rememberUpdatedState(onRangeStart)
+    val currentOnRangeExtend by rememberUpdatedState(onRangeExtend)
+    val currentOnRangeEnd by rememberUpdatedState(onRangeEnd)
 
     fun dayAt(position: androidx.compose.ui.geometry.Offset): Int? {
         if (gridSize.width <= 0 || gridSize.height <= 0 || rows == 0) return null
@@ -179,9 +186,9 @@ fun SakuCalendar(
                     detectDragGestures(
                         onDragStart = { offset ->
                             dayAt(offset)?.let { day ->
-                                if (enabledOf(day)) {
+                                if (currentEnabledOf(day)) {
                                     anchor = day
-                                    onRangeStart(day)
+                                    currentOnRangeStart(day)
                                 }
                             }
                         },
@@ -189,16 +196,16 @@ fun SakuCalendar(
                             change.consume()
                             val start = anchor
                             val day = dayAt(change.position)
-                            if (start != null && day != null && enabledOf(day) && day >= start) {
-                                onRangeExtend(day)
+                            if (start != null && day != null && currentEnabledOf(day) && day >= start) {
+                                currentOnRangeExtend(day)
                             }
                         },
                         onDragEnd = {
-                            if (anchor != null) onRangeEnd()
+                            if (anchor != null) currentOnRangeEnd()
                             anchor = null
                         },
                         onDragCancel = {
-                            if (anchor != null) onRangeEnd()
+                            if (anchor != null) currentOnRangeEnd()
                             anchor = null
                         },
                     )
