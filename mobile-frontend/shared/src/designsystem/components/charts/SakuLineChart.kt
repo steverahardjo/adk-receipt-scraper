@@ -105,10 +105,11 @@ fun SakuLineChart(
     val gridColor = colors.outlineVariant.copy(alpha = 0.45f)
     val description = contentDescription ?: "Line chart: ${data.spokenSummary()}"
     val modelProducer = remember { CartesianChartModelProducer() }
+    val values = remember(data) { data.map { it.value } }
 
-    LaunchedEffect(modelProducer, data) {
+    LaunchedEffect(modelProducer, values) {
         modelProducer.runTransaction {
-            lineModel { series(data.map { it.value }) }
+            lineModel { series(values) }
         }
     }
 

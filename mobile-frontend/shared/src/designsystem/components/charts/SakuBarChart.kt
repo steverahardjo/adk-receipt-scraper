@@ -73,10 +73,11 @@ fun SakuBarChart(
     val accentColor = if (highlightColor == Color.Unspecified) colors.primaryContainer else highlightColor
     val description = contentDescription ?: "Bar chart: ${data.spokenSummary()}"
     val modelProducer = remember { CartesianChartModelProducer() }
+    val values = remember(data) { data.map { it.value } }
 
-    LaunchedEffect(modelProducer, data) {
+    LaunchedEffect(modelProducer, values) {
         modelProducer.runTransaction {
-            columnModel { series(data.map { it.value }) }
+            columnModel { series(values) }
         }
     }
 

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,7 +68,10 @@ internal fun NetWorthTrendPage(
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
-    val points = trend.series(range)
+    val points = remember(trend, range) { trend.series(range) }
+    val chartData = remember(points) {
+        points.map { ChartPoint(it.label, it.cents / 100f) }
+    }
     val index = (scrubIndex ?: points.lastIndex).coerceIn(points.indices)
     val point = points[index]
     val previous = points.getOrNull(index - 1)
@@ -122,7 +126,7 @@ internal fun NetWorthTrendPage(
         }
 
         SakuLineChart(
-            data = points.map { ChartPoint(it.label, it.cents / 100f) },
+            data = chartData,
             highlightIndex = index,
             onScrub = onScrub,
             height = 132.dp,
