@@ -8,6 +8,7 @@ import sjrah.saku.app.SakuPreviewOptions
 import sjrah.saku.designsystem.components.SakuToastData
 import sjrah.saku.designsystem.components.SakuToastDuration
 import sjrah.saku.designsystem.components.SakuToastTone
+import sjrah.saku.designsystem.SakuColorway
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.Liquidity
@@ -38,6 +39,7 @@ fun renderScreenshots(
     outputDir: String,
     only: List<String> = emptyList(),
     language: SakuLanguage = SakuLanguage.English,
+    colorway: SakuColorway? = null,
 ) {
     val directory = File(outputDir).apply { mkdirs() }
     val selected = { name: String ->
@@ -47,6 +49,18 @@ fun renderScreenshots(
     val captures = listOf(
         Capture("home-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Home)),
         Capture("home-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.Home)),
+        Capture(
+            name = "home-vampire-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Tab(SakuTab.Home),
+            preview = SakuPreviewOptions(colorway = SakuColorway.Vampire),
+        ),
+        Capture(
+            name = "home-vampire-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Tab(SakuTab.Home),
+            preview = SakuPreviewOptions(colorway = SakuColorway.Vampire),
+        ),
         // The dock and the chooser behind its disc: the two things every screen now shares, so they
         // get both themes. `dock-*` is Home because the disc has to be loud on the busiest page.
         Capture("dock-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.Home), height = 900),
@@ -317,6 +331,13 @@ fun renderScreenshots(
         Capture("settings-dark", SakuThemeMode.Dark, SakuRoute.Settings, height = 3500),
         Capture("settings-light", SakuThemeMode.Light, SakuRoute.Settings, height = 3500),
         Capture(
+            name = "settings-vampire-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Settings,
+            preview = SakuPreviewOptions(colorway = SakuColorway.Vampire),
+            height = 3500,
+        ),
+        Capture(
             name = "toast-dark",
             mode = SakuThemeMode.Dark,
             route = SakuRoute.Tab(SakuTab.Home),
@@ -350,7 +371,10 @@ fun renderScreenshots(
                 mode = capture.mode,
                 route = capture.route,
                 toast = capture.toast,
-                preview = capture.preview.copy(language = language),
+                preview = capture.preview.copy(
+                    language = language,
+                    colorway = colorway ?: capture.preview.colorway,
+                ),
                 height = capture.height,
             ),
         )

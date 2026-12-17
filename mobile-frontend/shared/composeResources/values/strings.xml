@@ -32,11 +32,11 @@
     <string name="create_bill">Bill</string>
     <string name="create_bill_line">What repeats</string>
     <string name="create_booking">Booking</string>
-    <string name="create_booking_line">What&amp;amp;amp;amp;amp;amp;amp;amp;apos;s coming</string>
+    <string name="create_booking_line">What&apos;s coming</string>
     <string name="create_holding">Holding</string>
     <string name="create_holding_line">A bank, card or asset</string>
     <string name="create_goal">Goal</string>
-    <string name="create_goal_line">What you&amp;amp;amp;amp;amp;amp;amp;amp;apos;re saving for</string>
+    <string name="create_goal_line">What you&apos;re saving for</string>
     <string name="create_subscription_note">A bill that repeats becomes a subscription on its own.</string>
     <string name="title_home">Home</string>
     <string name="log_expense">Log expense</string>
@@ -44,9 +44,9 @@
     <string name="title_expenses">Expenses</string>
     <string name="title_funds">Funds</string>
     <string name="title_ai_planner">Saku AI</string>
-    <string name="subtitle_ai_planner">Planner &amp;amp;amp;amp;amp;amp;amp;amp;amp; research</string>
+    <string name="subtitle_ai_planner">Planner &amp; research</string>
     <string name="title_settings">Saku</string>
-    <string name="subtitle_settings">Profile &amp;amp;amp;amp;amp;amp;amp;amp;amp; settings</string>
+    <string name="subtitle_settings">Profile &amp; settings</string>
     <string name="splash_subtitle">Pockets, funds and net worth</string>
     <string name="label_liquidity_liquid">Liquid</string>
     <string name="label_liquidity_illiquid">Illiquid</string>
@@ -552,4 +552,9 @@
     <string name="budgets_vs_q3">vs Q3</string>
     <string name="component_card_holder">CARD HOLDER</string>
     <string name="component_valid_thru">VALID THRU</string>
+    <string name="app_colorway_indigo">Indigo</string>
+    <string name="app_colorway_vampire">Vampire</string>
+    <string name="app_colorway_indigo_vibe">Obsidian calm</string>
+    <string name="app_colorway_vampire_vibe">Nocturnal neon</string>
+    <string name="settings_colorway_heading">Colorway &amp; vibe</string>
 </resources>

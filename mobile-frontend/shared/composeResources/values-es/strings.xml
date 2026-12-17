@@ -552,4 +552,9 @@
     <string name="budgets_vs_q3">vs T3</string>
     <string name="component_card_holder">TITULAR</string>
     <string name="component_valid_thru">VÁLIDO HASTA</string>
+    <string name="app_colorway_indigo">Índigo</string>
+    <string name="app_colorway_vampire">Vampiro</string>
+    <string name="app_colorway_indigo_vibe">Obsidiana serena</string>
+    <string name="app_colorway_vampire_vibe">Neón nocturno</string>
+    <string name="settings_colorway_heading">Paleta y ambiente</string>
 </resources>

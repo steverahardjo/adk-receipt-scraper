@@ -80,6 +80,10 @@ object SakuStringsFactory {
             attachImage = stringResource(Res.string.attach_image),
             attachFile = stringResource(Res.string.attach_file),
             sendPrompt = stringResource(Res.string.send_prompt),
+            colorwayIndigo = stringResource(Res.string.app_colorway_indigo),
+            colorwayVampire = stringResource(Res.string.app_colorway_vampire),
+            colorwayIndigoVibe = stringResource(Res.string.app_colorway_indigo_vibe),
+            colorwayVampireVibe = stringResource(Res.string.app_colorway_vampire_vibe),
         ),
         create = CreateStrings(
             addSomething = stringResource(Res.string.add_something),
@@ -393,6 +397,7 @@ object SakuStringsFactory {
             designReferencesSubtitle = stringResource(Res.string.settings_design_references_subtitle),
             licences = stringResource(Res.string.settings_licences),
             licencesSubtitle = stringResource(Res.string.settings_licences_subtitle),
+            colorwayHeading = stringResource(Res.string.settings_colorway_heading),
         ),
         splash = SplashStrings(
             subtitle = stringResource(Res.string.splash_subtitle),

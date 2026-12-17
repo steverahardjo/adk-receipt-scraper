@@ -204,13 +204,13 @@ private fun WelcomeBackdrop(modifier: Modifier = Modifier) {
     )
 
     val primaryBrush = Brush.verticalGradient(
-        0.0f to SakuPalette.Indigo.copy(alpha = if (darkSurface) 0.48f else 0.26f),
-        0.55f to SakuPalette.Success.copy(alpha = if (darkSurface) 0.22f else 0.14f),
+        0.0f to SakuTheme.colors.primaryContainer.copy(alpha = if (darkSurface) 0.48f else 0.26f),
+        0.55f to SakuTheme.semantic.success.copy(alpha = if (darkSurface) 0.22f else 0.14f),
         1.0f to Color.Transparent,
     )
     val secondaryBrush = Brush.verticalGradient(
-        0.0f to Color(0xFFBDC2FF).copy(alpha = if (darkSurface) 0.34f else 0.55f),
-        0.6f to SakuPalette.Indigo.copy(alpha = if (darkSurface) 0.18f else 0.12f),
+        0.0f to SakuTheme.colors.primary.copy(alpha = if (darkSurface) 0.34f else 0.55f),
+        0.6f to SakuTheme.colors.primaryContainer.copy(alpha = if (darkSurface) 0.18f else 0.12f),
         1.0f to Color.Transparent,
     )
 
@@ -258,10 +258,10 @@ private val BarHeights = listOf(0.66f, 0.80f, 0.50f, 0.83f, 0.75f, 0.66f, 0.80f)
 @Composable
 private fun GradientLogoBadge(size: Dp = 48.dp) {
     val ringColors = listOf(
-        SakuPalette.Indigo,
-        Color(0xFFBDC2FF),
-        SakuPalette.Success,
-        SakuPalette.Indigo,
+        SakuTheme.colors.primaryContainer,
+        SakuTheme.colors.primary,
+        SakuTheme.semantic.success,
+        SakuTheme.colors.primaryContainer,
     )
     val ring = Brush.sweepGradient(ringColors)
     Box(

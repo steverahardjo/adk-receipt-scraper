@@ -56,8 +56,12 @@ val SakuThemeMode.icon: ImageVector
 class SakuAppearanceState internal constructor(
     initialMode: SakuThemeMode,
     systemInDarkTheme: Boolean,
+    initialColorway: SakuColorway = SakuColorway.Indigo,
 ) {
     var mode: SakuThemeMode by mutableStateOf(initialMode)
+        private set
+
+    var colorway: SakuColorway by mutableStateOf(initialColorway)
         private set
 
     internal var systemDark: Boolean by mutableStateOf(systemInDarkTheme)
@@ -72,6 +76,10 @@ class SakuAppearanceState internal constructor(
 
     fun selectMode(mode: SakuThemeMode) {
         this.mode = mode
+    }
+
+    fun selectColorway(colorway: SakuColorway) {
+        this.colorway = colorway
     }
 
     /** System → Light → Dark → System. */
@@ -90,9 +98,10 @@ class SakuAppearanceState internal constructor(
 @Composable
 fun rememberSakuAppearanceState(
     initialMode: SakuThemeMode = SakuThemeMode.System,
+    initialColorway: SakuColorway = SakuColorway.Indigo,
 ): SakuAppearanceState {
     val systemDark = isSystemInDarkTheme()
-    val state = remember { SakuAppearanceState(initialMode, systemDark) }
+    val state = remember { SakuAppearanceState(initialMode, systemDark, initialColorway) }
     SideEffect { state.systemDark = systemDark }
     return state
 }

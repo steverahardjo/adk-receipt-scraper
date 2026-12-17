@@ -41,3 +41,10 @@ python3 -m http.server -d design 8000
   All numeric figures use `tabular-nums`.
 - Layout is mobile-first on a 390dp viewport, 4/8dp grid, 16dp page margin, 24dp cards, 9999dp pills.
 - Depth comes from tonal surface steps, not borders or drop shadows.
+
+## Colorways
+
+[`colorways.css`](./colorways.css) carries the CSS custom properties for the app's colour schemes:
+`indigo` (the original obsidian + indigo-violet palette) and `vampire` (from the VS Code Vampire
+theme, a Dracula-derived slate-teal night palette with crimson `#FF3E6D` and icy cyan `#8BDEFF`
+accents).

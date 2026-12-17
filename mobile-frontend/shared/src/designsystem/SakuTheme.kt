@@ -22,10 +22,12 @@ import androidx.compose.runtime.remember
 @Composable
 fun SakuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    colorway: SakuColorway = SakuColorway.Indigo,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme: ColorScheme = if (darkTheme) SakuDarkColorScheme else SakuLightColorScheme
-    val semanticColors = if (darkTheme) SakuDarkSemanticColors else SakuLightSemanticColors
+    val palette = colorway.palette
+    val colorScheme: ColorScheme = if (darkTheme) palette.dark else palette.light
+    val semanticColors = if (darkTheme) palette.darkSemantic else palette.lightSemantic
     val spacing = remember { SakuSpacing() }
     val motion = remember { SakuMotion() }
     val typography = rememberSakuTypography()

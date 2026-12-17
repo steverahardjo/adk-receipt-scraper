@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.LocalSakuAppearance
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
+import sjrah.saku.designsystem.SakuColorway
 import sjrah.saku.designsystem.components.LocalSakuChrome
 import sjrah.saku.designsystem.components.SakuDock
 import sjrah.saku.designsystem.components.SakuDockItem
@@ -95,7 +96,7 @@ fun SakuApp(
 ) {
     val appearanceState = rememberSakuAppearanceState(appearance)
 
-    SakuTheme(darkTheme = appearanceState.isDark) {
+    SakuTheme(darkTheme = appearanceState.isDark, colorway = appearanceState.colorway) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
             val navigator = rememberSakuNavigator()
             val toastState = rememberSakuToastState()
@@ -151,6 +152,7 @@ data class SakuPreviewOptions(
     val openExpensesScheduled: Boolean = false,
     val openExpensesCommitmentId: String? = null,
     val language: SakuLanguage = SakuLanguage.English,
+    val colorway: SakuColorway = SakuColorway.Indigo,
 )
 
 @Composable
@@ -533,9 +535,9 @@ fun SakuPreviewApp(
     initialToast: SakuToastData? = null,
     preview: SakuPreviewOptions = SakuPreviewOptions(),
 ) {
-    val appearanceState = rememberSakuAppearanceState(appearance)
+    val appearanceState = rememberSakuAppearanceState(appearance, preview.colorway)
     val navigator = rememberSakuNavigator(start)
-    SakuTheme(darkTheme = appearanceState.isDark) {
+    SakuTheme(darkTheme = appearanceState.isDark, colorway = appearanceState.colorway) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
             val toastState = rememberSakuToastState()
             LaunchedEffect(Unit) {

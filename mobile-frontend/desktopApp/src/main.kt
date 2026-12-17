@@ -7,6 +7,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import sjrah.saku.app.SakuPreviewApp
 import sjrah.saku.app.SakuPreviewOptions
+import sjrah.saku.designsystem.SakuColorway
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.navigation.SakuRoute
@@ -23,10 +24,12 @@ fun main(args: Array<String>) {
             ?.filter { it.isNotEmpty() }
             .orEmpty()
         val language = args.valueFor("--language")?.let(::parseLanguage) ?: SakuLanguage.English
+        val colorway = args.valueFor("--colorway")?.let(::parseColorway)
         renderScreenshots(
             outputDir = args.getOrNull(screenshotFlag + 1) ?: "build/screenshots",
             only = only,
             language = language,
+            colorway = colorway,
         )
         return
     }
@@ -35,6 +38,7 @@ fun main(args: Array<String>) {
     val start = args.valueFor("--route")?.let(::parseRoute)
     val appearance = args.valueFor("--appearance")?.let(::parseAppearance) ?: SakuThemeMode.System
     val language = args.valueFor("--language")?.let(::parseLanguage) ?: SakuLanguage.English
+    val colorway = args.valueFor("--colorway")?.let(::parseColorway) ?: SakuColorway.Indigo
 
     application {
         Window(
@@ -48,7 +52,7 @@ fun main(args: Array<String>) {
                 SakuPreviewApp(
                     start = start,
                     appearance = appearance,
-                    preview = SakuPreviewOptions(language = language),
+                    preview = SakuPreviewOptions(language = language, colorway = colorway),
                 )
             }
         }
@@ -79,6 +83,12 @@ private fun parseAppearance(value: String): SakuThemeMode = when (value.lowercas
     "light" -> SakuThemeMode.Light
     "system" -> SakuThemeMode.System
     else -> error("Unknown appearance \"$value\". Try dark, light or system.")
+}
+
+private fun parseColorway(value: String): SakuColorway = when (value.lowercase()) {
+    "indigo" -> SakuColorway.Indigo
+    "vampire" -> SakuColorway.Vampire
+    else -> error("Unknown colorway \"$value\". Try indigo or vampire.")
 }
 
 private fun parseLanguage(value: String): SakuLanguage = SakuLanguage.entries.firstOrNull {

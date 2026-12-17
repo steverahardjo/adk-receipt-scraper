@@ -70,6 +70,10 @@ data class AppStrings(
     val attachImage: String,
     val attachFile: String,
     val sendPrompt: String,
+    val colorwayIndigo: String,
+    val colorwayVampire: String,
+    val colorwayIndigoVibe: String,
+    val colorwayVampireVibe: String,
 )
 
 @Immutable
@@ -395,6 +399,7 @@ data class SettingsStrings(
     val designReferencesSubtitle: String,
     val licences: String,
     val licencesSubtitle: String,
+    val colorwayHeading: String,
 )
 
 @Immutable

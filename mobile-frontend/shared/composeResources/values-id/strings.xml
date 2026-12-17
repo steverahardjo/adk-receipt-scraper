@@ -44,9 +44,9 @@
     <string name="title_expenses">Pengeluaran</string>
     <string name="title_funds">Dana</string>
     <string name="title_ai_planner">Saku AI</string>
-    <string name="subtitle_ai_planner">Perencana &amp;amp;amp;amp;amp;amp;amp;amp;amp; riset</string>
+    <string name="subtitle_ai_planner">Perencana &amp; riset</string>
     <string name="title_settings">Saku</string>
-    <string name="subtitle_settings">Profil &amp;amp;amp;amp;amp;amp;amp;amp;amp; pengaturan</string>
+    <string name="subtitle_settings">Profil &amp; pengaturan</string>
     <string name="splash_subtitle">Kantong, dana, dan kekayaan bersih</string>
     <string name="label_liquidity_liquid">Likuid</string>
     <string name="label_liquidity_illiquid">Tidak likuid</string>
@@ -552,4 +552,9 @@
     <string name="budgets_vs_q3">vs K3</string>
     <string name="component_card_holder">PEMEGANG KARTU</string>
     <string name="component_valid_thru">BERLAKU HINGGA</string>
+    <string name="app_colorway_indigo">Indigo</string>
+    <string name="app_colorway_vampire">Vampire</string>
+    <string name="app_colorway_indigo_vibe">Obsidian tenang</string>
+    <string name="app_colorway_vampire_vibe">Neon malam</string>
+    <string name="settings_colorway_heading">Warna &amp; suasana</string>
 </resources>

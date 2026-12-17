@@ -10,7 +10,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.LocalSakuAppearance
+import sjrah.saku.designsystem.SakuColorway
 import sjrah.saku.designsystem.SakuIcons
+import sjrah.saku.designsystem.localizedLabel
+import sjrah.saku.designsystem.localizedVibe
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.designsystem.components.LabelLevel
@@ -94,6 +97,7 @@ private fun AppearanceCard() {
     val copy = SakuStrings.current.settings
     val appearance = LocalSakuAppearance.current
     val selected = appearance?.mode ?: SakuThemeMode.System
+    val selectedColorway = appearance?.colorway ?: SakuColorway.Indigo
 
     SakuCard(variant = SakuCardVariant.Elevated) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
@@ -113,6 +117,26 @@ private fun AppearanceCard() {
                     )
                 }
             }
+            SakuLabel(
+                text = copy.colorwayHeading,
+                level = LabelLevel.Medium,
+                color = colors.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
+                SakuColorway.entries.forEach { option ->
+                    SakuChip(
+                        text = option.localizedLabel(),
+                        variant = SakuChipVariant.Filter,
+                        selected = selectedColorway == option,
+                        onClick = { appearance?.selectColorway(option) },
+                    )
+                }
+            }
+            SakuText(
+                text = selectedColorway.localizedVibe(),
+                style = SakuTheme.type.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
         }
     }
 }

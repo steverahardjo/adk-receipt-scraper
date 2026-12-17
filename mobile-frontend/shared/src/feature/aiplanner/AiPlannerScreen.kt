@@ -327,7 +327,7 @@ private fun BrandBadge(size: androidx.compose.ui.unit.Dp = 36.dp) {
     ) {
         Icon(
             imageVector = SakuBrandIcons.Gemini,
-            contentDescription = copy.sakuAiIcon,
+            contentDescription = SakuStrings.current.planner.sakuAiIcon,
             tint = SakuTheme.colors.primary,
             modifier = Modifier.size(size * 0.56f),
         )

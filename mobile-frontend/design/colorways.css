@@ -1,0 +1,114 @@
+/*
+ * Saku colorways as CSS custom properties for the HTML design references.
+ *
+ * Indigo is the original Linear-inspired obsidian / indigo-violet palette.
+ * Vampire is imported from the VS Code "Vampire" theme (ebenjs/vampire-vscode-theme), a Dracula
+ * derivative: slate-teal night surfaces (#252C30), icy cyan text (#8BDEFF), hot crimson accents
+ * (#FF3E6D), purple (#C792EA), cyan (#89DDFF), green (#50FA7B) and yellow (#FFCB6B).
+ *
+ * Usage: <link rel="stylesheet" href="../colorways.css"> and set data-colorway + .dark/.light.
+ */
+:root,
+[data-colorway="indigo"] {
+  --colorway-name: "Indigo";
+  --colorway-vibe: "Obsidian calm";
+
+  --saku-primary: #4450b7;
+  --saku-on-primary: #ffffff;
+  --saku-primary-container: #5e6ad2;
+  --saku-on-primary-container: #fdfaff;
+  --saku-secondary: #575b84;
+  --saku-secondary-container: #cbcefe;
+  --saku-tertiary: #834f00;
+  --saku-error: #ba1a1a;
+  --saku-background: #fbf8ff;
+  --saku-surface: #fbf8ff;
+  --saku-surface-container-lowest: #ffffff;
+  --saku-surface-container-low: #f5f2fc;
+  --saku-surface-container: #efecf6;
+  --saku-surface-container-high: #e9e7f0;
+  --saku-surface-container-highest: #e4e1eb;
+  --saku-on-surface: #1b1b22;
+  --saku-on-surface-variant: #454652;
+  --saku-outline: #767684;
+  --saku-outline-variant: #c6c5d5;
+  --saku-success: #059669;
+  --saku-warning: #f59e0b;
+}
+
+[data-colorway="indigo"].dark,
+.dark [data-colorway="indigo"] {
+  --saku-primary: #bdc2ff;
+  --saku-on-primary: #121f8b;
+  --saku-primary-container: #5e6ad2;
+  --saku-on-primary-container: #fdfaff;
+  --saku-secondary: #c0c3f2;
+  --saku-secondary-container: #42466e;
+  --saku-tertiary: #ffb867;
+  --saku-error: #ffb4ab;
+  --saku-background: #121319;
+  --saku-surface: #121319;
+  --saku-surface-container-lowest: #0d0e14;
+  --saku-surface-container-low: #1b1b22;
+  --saku-surface-container: #1f1f26;
+  --saku-surface-container-high: #292930;
+  --saku-surface-container-highest: #34343b;
+  --saku-on-surface: #e4e1eb;
+  --saku-on-surface-variant: #c6c5d5;
+  --saku-outline: #908f9e;
+  --saku-outline-variant: #454652;
+  --saku-success: #34d399;
+  --saku-warning: #ffb867;
+}
+
+[data-colorway="vampire"] {
+  --colorway-name: "Vampire";
+  --colorway-vibe: "Nocturnal neon";
+
+  --saku-primary: #a61e49;
+  --saku-on-primary: #ffffff;
+  --saku-primary-container: #ff3e6d;
+  --saku-on-primary-container: #ffffff;
+  --saku-secondary: #6b4a7a;
+  --saku-secondary-container: #ead7f2;
+  --saku-tertiary: #0e6a82;
+  --saku-error: #ba1a1a;
+  --saku-background: #fbf4f7;
+  --saku-surface: #fbf4f7;
+  --saku-surface-container-lowest: #ffffff;
+  --saku-surface-container-low: #f6ebef;
+  --saku-surface-container: #f0e3e8;
+  --saku-surface-container-high: #eadbe1;
+  --saku-surface-container-highest: #e4d4da;
+  --saku-on-surface: #241a20;
+  --saku-on-surface-variant: #57434a;
+  --saku-outline: #897178;
+  --saku-outline-variant: #d7bfc6;
+  --saku-success: #059669;
+  --saku-warning: #f59e0b;
+}
+
+[data-colorway="vampire"].dark,
+.dark [data-colorway="vampire"] {
+  --saku-primary: #ffb1c8;
+  --saku-on-primary: #5c0b27;
+  --saku-primary-container: #ff3e6d;
+  --saku-on-primary-container: #fff0f4;
+  --saku-secondary: #ddb9ec;
+  --saku-secondary-container: #523264;
+  --saku-tertiary: #89ddff;
+  --saku-error: #ffb4ab;
+  --saku-background: #1e2428;
+  --saku-surface: #1e2428;
+  --saku-surface-container-lowest: #151a1d;
+  --saku-surface-container-low: #252c30;
+  --saku-surface-container: #2b3439;
+  --saku-surface-container-high: #344248;
+  --saku-surface-container-highest: #3f4e55;
+  --saku-on-surface: #e0f2f7;
+  --saku-on-surface-variant: #a8c0c8;
+  --saku-outline: #71878f;
+  --saku-outline-variant: #3f4e55;
+  --saku-success: #50fa7b;
+  --saku-warning: #ffcb6b;
+}
