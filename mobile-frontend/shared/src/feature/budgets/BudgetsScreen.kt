@@ -47,7 +47,6 @@ import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.rememberSakuChromeState
 import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.designsystem.components.charts.SakuBarChart
-import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.charts.SakuChartLegend
 import sjrah.saku.designsystem.components.charts.SakuChartLegendItem
 import sjrah.saku.designsystem.components.charts.SakuChartSlice
@@ -147,13 +146,8 @@ fun BudgetsScreen(
             )
         }
     }
-    // The domain plots plain points; the design-system chart wants its own datum type.
-    val dailySpend = remember(snapshot) {
-        snapshot.dailySpend.map { SakuChartDatum(it.label, it.value) }
-    }
-    val trend = remember(snapshot) {
-        snapshot.trend.map { SakuChartDatum(it.label, it.value) }
-    }
+    val dailySpend = snapshot.dailySpend
+    val trend = snapshot.trend
 
     Column(
         modifier = modifier

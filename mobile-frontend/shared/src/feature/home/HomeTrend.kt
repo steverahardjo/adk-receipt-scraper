@@ -33,8 +33,8 @@ import sjrah.saku.designsystem.components.SakuDeltaBadge
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
-import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.charts.SakuLineChart
+import sjrah.saku.domain.ChartPoint
 import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.NetWorthTrend
 import sjrah.saku.domain.formatUsd
@@ -122,7 +122,7 @@ internal fun NetWorthTrendPage(
         }
 
         SakuLineChart(
-            data = points.map { SakuChartDatum(it.label, it.cents / 100f) },
+            data = points.map { ChartPoint(it.label, it.cents / 100f) },
             highlightIndex = index,
             onScrub = onScrub,
             height = 132.dp,

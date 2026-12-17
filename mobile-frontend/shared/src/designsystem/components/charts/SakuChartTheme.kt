@@ -6,16 +6,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.common.VicoTheme
+import sjrah.saku.domain.ChartPoint
 import sjrah.saku.designsystem.SakuTheme
-
-/**
- * One labelled value in a [SakuBarChart] or [SakuLineChart].
- *
- * Charts take plain floats so they stay presentational: screens format currency, percentages and
- * date ranges themselves.
- */
-@Immutable
-data class SakuChartDatum(val label: String, val value: Float)
 
 /** One segment of a [SakuDonutChart]. */
 @Immutable
@@ -68,5 +60,5 @@ internal fun SakuChartTheme(content: @Composable () -> Unit) {
 }
 
 /** Screen-reader summary for a labelled series, e.g. `Mon 42, Tue 56`. */
-internal fun List<SakuChartDatum>.spokenSummary(): String =
+internal fun List<ChartPoint>.spokenSummary(): String =
     joinToString(separator = ", ") { datum -> "${datum.label} ${datum.value.toInt()}" }

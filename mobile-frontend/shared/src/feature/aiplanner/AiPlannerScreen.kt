@@ -70,7 +70,6 @@ import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.rememberSakuChrome
-import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.ChartPoint
 import sjrah.saku.domain.ChatAction
@@ -436,7 +435,7 @@ private fun ChatBlockContent(
     when (block) {
         is ChatBlock.Chart -> SakuChatChart(
             title = block.title,
-            data = block.points.map { SakuChartDatum(it.label, it.value) },
+            data = block.points,
             caption = block.caption,
             kind = block.kind.toSakuKind(),
             highlightIndex = block.highlightIndex,

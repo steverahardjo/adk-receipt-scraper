@@ -41,6 +41,7 @@ import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import kotlin.math.roundToInt
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.domain.ChartPoint
 
 /** Horizontal breathing room between the plot and the chart edges; the scrub mapping shares it. */
 private val PlotInset = 6.dp
@@ -58,7 +59,7 @@ private val PlotInset = 6.dp
  *
  * ```kotlin
  * SakuLineChart(
- *     data = months.map { SakuChartDatum(it.label, it.spend) },
+ *     data = months.map { ChartPoint(it.label, it.spend) },
  *     highlightIndex = months.lastIndex,
  * )
  * ```
@@ -76,7 +77,7 @@ private val PlotInset = 6.dp
  */
 @Composable
 fun SakuLineChart(
-    data: List<SakuChartDatum>,
+    data: List<ChartPoint>,
     modifier: Modifier = Modifier,
     lineColor: Color = Color.Unspecified,
     highlightIndex: Int? = data.lastIndex,

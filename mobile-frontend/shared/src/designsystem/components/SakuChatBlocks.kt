@@ -32,12 +32,12 @@ import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.charts.SakuBarChart
-import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.charts.SakuChartLegend
 import sjrah.saku.designsystem.components.charts.SakuChartLegendItem
 import sjrah.saku.designsystem.components.charts.SakuChartSlice
 import sjrah.saku.designsystem.components.charts.SakuDonutChart
 import sjrah.saku.designsystem.components.charts.SakuLineChart
+import sjrah.saku.domain.ChartPoint
 
 /** The chart shapes [SakuChatChart] can draw, mirroring the chart components it wraps. */
 enum class SakuChatChartKind {
@@ -57,7 +57,7 @@ enum class SakuChatChartKind {
  * SakuChatChart(
  *     title = "Runway",
  *     caption = "months covered",
- *     data = months.map { SakuChartDatum(it.label, it.value) },
+ *     data = months.map { ChartPoint(it.label, it.value) },
  * )
  * ```
  *
@@ -68,7 +68,7 @@ enum class SakuChatChartKind {
 @Composable
 fun SakuChatChart(
     title: String,
-    data: List<SakuChartDatum>,
+    data: List<ChartPoint>,
     modifier: Modifier = Modifier,
     caption: String = "",
     kind: SakuChatChartKind = SakuChatChartKind.Line,

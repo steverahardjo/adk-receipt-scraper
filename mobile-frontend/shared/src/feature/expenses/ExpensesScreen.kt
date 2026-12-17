@@ -37,7 +37,6 @@ import sjrah.saku.designsystem.components.SakuChipVariant
 import sjrah.saku.designsystem.components.SakuMerchantSpend
 import sjrah.saku.designsystem.components.SakuSheet
 import sjrah.saku.designsystem.components.SakuSpendStats
-import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.charts.SakuChartSlice
 import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
@@ -473,7 +472,7 @@ fun ExpensesScreen(
                 }.orEmpty(),
                 merchants = merchantRows,
                 slices = categorySlices,
-                rhythm = stats.byWeekday.map { SakuChartDatum(it.label, it.value) },
+                rhythm = stats.byWeekday,
             )
         }
     }

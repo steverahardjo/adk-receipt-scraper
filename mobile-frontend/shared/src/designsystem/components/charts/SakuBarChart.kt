@@ -30,6 +30,7 @@ import com.patrykandpatrick.vico.compose.common.Insets
 import com.patrykandpatrick.vico.compose.common.component.rememberLineComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.domain.ChartPoint
 
 /**
  * `bar-chart` — a compact column chart for daily spend velocity and other short series.
@@ -41,7 +42,7 @@ import sjrah.saku.designsystem.SakuTheme
  *
  * ```kotlin
  * SakuBarChart(
- *     data = listOf(SakuChartDatum("M", 42f), SakuChartDatum("T", 56f)),
+ *     data = listOf(ChartPoint("M", 42f), ChartPoint("T", 56f)),
  *     highlightIndex = 5,
  * )
  * ```
@@ -53,7 +54,7 @@ import sjrah.saku.designsystem.SakuTheme
  */
 @Composable
 fun SakuBarChart(
-    data: List<SakuChartDatum>,
+    data: List<ChartPoint>,
     modifier: Modifier = Modifier,
     highlightIndex: Int? = data.lastIndex,
     barWidth: Dp = 26.dp,

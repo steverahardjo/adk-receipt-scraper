@@ -11,11 +11,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.charts.SakuBarChart
-import sjrah.saku.designsystem.components.charts.SakuChartDatum
 import sjrah.saku.designsystem.components.charts.SakuChartLegend
 import sjrah.saku.designsystem.components.charts.SakuChartLegendItem
 import sjrah.saku.designsystem.components.charts.SakuChartSlice
 import sjrah.saku.designsystem.components.charts.SakuDonutChart
+import sjrah.saku.domain.ChartPoint
 
 /** One ranked row in [SakuSpendStats]: who took the money, how often, how much, what share. */
 data class SakuMerchantSpend(
@@ -47,7 +47,7 @@ fun SakuSpendStats(
     modifier: Modifier = Modifier,
     merchants: List<SakuMerchantSpend> = emptyList(),
     slices: List<SakuChartSlice> = emptyList(),
-    rhythm: List<SakuChartDatum> = emptyList(),
+    rhythm: List<ChartPoint> = emptyList(),
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
