@@ -44,11 +44,13 @@ import sjrah.saku.designsystem.localizedLabel
 internal fun PreferencesSection(
     preferences: SakuPreferences,
     onOpenBudgets: () -> Unit,
+    onOpenRates: () -> Unit,
     budget: BudgetSnapshot = sampleBudget(BudgetPeriod.December),
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val copy = SakuStrings.current.settings
+    val labels = SakuStrings.current.labels
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
 
@@ -61,7 +63,16 @@ internal fun PreferencesSection(
         }
 
         SettingsBlock(title = copy.foreignExchange) {
-            ForeignExchangeCard(preferences)
+            SakuListCard {
+                SakuListRow(
+                    title = copy.foreignExchange,
+                    subtitle = "${labels.rateSource(preferences.rateSource)} \u00B7 " +
+                        labels.rateSourceCadence(preferences.rateSource),
+                    icon = SakuIcons.CurrencyExchange,
+                    trailing = { ChevronTrailing() },
+                    onClick = onOpenRates,
+                )
+            }
         }
 
         SettingsBlock(title = copy.amounts) {
@@ -170,43 +181,6 @@ private fun LanguageCard(preferences: SakuPreferences) {
                     }
                 },
                 onClick = { preferences.language = language },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ForeignExchangeCard(preferences: SakuPreferences) {
-    val spacing = SakuTheme.spacing
-    val strings = SakuStrings.current
-    val copy = strings.settings
-    val labels = strings.labels
-
-    SakuListCard {
-        SakuListRow(
-            title = copy.baseCurrency,
-            subtitle = "USD \u00B7 $",
-            icon = SakuIcons.Payments,
-        )
-        SakuListRow(
-            title = copy.rateSource,
-            subtitle = "${labels.rateSource(preferences.rateSource)} \u00B7 " +
-                labels.rateSourceCadence(preferences.rateSource),
-            icon = SakuIcons.CurrencyExchange,
-            showDivider = true,
-        )
-        Column(
-            modifier = Modifier.padding(
-                start = spacing.lg,
-                top = spacing.sm,
-                end = spacing.lg,
-                bottom = spacing.md,
-            ),
-        ) {
-            SakuText(
-                text = copy.fxBlurb,
-                style = SakuTheme.type.bodySmall,
-                color = SakuTheme.colors.onSurfaceVariant,
             )
         }
     }

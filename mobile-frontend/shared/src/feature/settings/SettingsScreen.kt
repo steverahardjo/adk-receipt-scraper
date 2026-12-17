@@ -52,6 +52,7 @@ fun SettingsScreen(
     onOpenBudgets: () -> Unit,
     onOpenInbox: () -> Unit,
     onOpenAi: () -> Unit,
+    onOpenRates: () -> Unit,
     onOpenDaemonApps: () -> Unit,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
@@ -91,9 +92,9 @@ fun SettingsScreen(
 
             AccountSecuritySection(preferences)
 
-            AutomationSection(preferences, onOpenInbox, onOpenAi, onOpenDaemonApps)
+            AutomationSection(preferences, onOpenInbox, onOpenAi, onOpenRates, onOpenDaemonApps)
 
-            PreferencesSection(preferences, onOpenBudgets, budget)
+            PreferencesSection(preferences, onOpenBudgets, onOpenRates, budget)
 
             NotificationsSection(preferences)
 

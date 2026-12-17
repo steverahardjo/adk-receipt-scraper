@@ -55,6 +55,7 @@ internal fun AutomationSection(
     preferences: SakuPreferences,
     onOpenInbox: () -> Unit,
     onOpenAi: () -> Unit,
+    onOpenRates: () -> Unit,
     onOpenDaemonApps: () -> Unit,
 ) {
     val colors = SakuTheme.colors
@@ -101,36 +102,13 @@ internal fun AutomationSection(
 
         SettingsBlock(title = copy.automaticPricing) {
             SakuListCard {
-                Column(
-                    modifier = Modifier.padding(
-                        start = spacing.lg,
-                        top = spacing.md,
-                        end = spacing.lg,
-                        bottom = spacing.sm,
-                    ),
-                ) {
-                    SakuText(
-                        text = copy.automaticPricingBlurb,
-                        style = SakuTheme.type.bodySmall,
-                        color = colors.onSurfaceVariant,
-                    )
-                }
-                SwitchRow(
-                    title = copy.autoFetchFx,
+                SakuListRow(
+                    title = copy.automaticPricing,
                     subtitle = "${labels.rateSource(preferences.rateSource)} \u00B7 " +
                         labels.rateSourceCadence(preferences.rateSource),
                     icon = SakuIcons.CurrencyExchange,
-                    checked = preferences.autoFetchRates,
-                    onCheckedChange = { preferences.autoFetchRates = it },
-                    showDivider = true,
-                )
-                SwitchRow(
-                    title = copy.autoRefreshAssets,
-                    subtitle = copy.autoRefreshAssetsSubtitle,
-                    icon = SakuIcons.ShowChart,
-                    checked = preferences.autoRefreshAssets,
-                    onCheckedChange = { preferences.autoRefreshAssets = it },
-                    showDivider = true,
+                    trailing = { ChevronTrailing() },
+                    onClick = onOpenRates,
                 )
             }
         }

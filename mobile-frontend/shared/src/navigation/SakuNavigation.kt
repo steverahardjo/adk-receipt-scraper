@@ -78,6 +78,9 @@ sealed interface SakuRoute {
 
     /** Saku AI provider and API key settings. */
     data object SettingsAi : SakuRoute
+
+    /** Foreign exchange and automatic pricing settings. */
+    data object SettingsRates : SakuRoute
 }
 
 /**
