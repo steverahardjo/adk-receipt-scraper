@@ -52,6 +52,7 @@ import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.SakuTextField
 import sjrah.saku.designsystem.components.SakuText
+import sjrah.saku.domain.sanitizeUsdInput
 
 /**
  * Add record (design: `design/screens/add_record_ocr_manual`).
@@ -126,7 +127,7 @@ fun AddRecordScreen(
 
                     AmountCard(
                         amount = amount,
-                        onAmountChange = { amount = sanitizeAmount(it) },
+                        onAmountChange = { amount = sanitizeUsdInput(it) },
                     )
 
                     SakuTextField(
@@ -444,15 +445,4 @@ private fun CategoryPicker(
             }
         }
     }
-}
-
-/** Keeps the amount field to `digits[.digits]` with at most two decimals. */
-private fun sanitizeAmount(input: String): String {
-    val filtered = input.filter { it.isDigit() || it == '.' }
-    val firstDot = filtered.indexOf('.')
-    if (firstDot < 0) return filtered.take(9)
-
-    val whole = filtered.substring(0, firstDot).take(9)
-    val decimals = filtered.substring(firstDot + 1).filter { it.isDigit() }.take(2)
-    return "$whole.$decimals"
 }
