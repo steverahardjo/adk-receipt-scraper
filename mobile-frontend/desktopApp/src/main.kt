@@ -25,7 +25,7 @@ fun main(args: Array<String>) {
             ?.filter { it.isNotEmpty() }
             .orEmpty()
         val language = args.valueFor("--language")?.let(::parseLanguage) ?: SakuLanguage.English
-        val colorway = args.valueFor("--colorway")?.let(::parseColorway)
+        val colorway = args.valueFor("--colorway")
         renderScreenshots(
             outputDir = args.getOrNull(screenshotFlag + 1) ?: "build/screenshots",
             only = only,
@@ -44,7 +44,7 @@ fun main(args: Array<String>) {
     val onboardingStep = stepArg?.let(::parseOnboardingStep) ?: OnboardingStep.SignIn
     val appearance = args.valueFor("--appearance")?.let(::parseAppearance) ?: SakuThemeMode.System
     val language = args.valueFor("--language")?.let(::parseLanguage) ?: SakuLanguage.English
-    val colorway = args.valueFor("--colorway")?.let(::parseColorway) ?: SakuColorway.Indigo
+    val colorway = args.valueFor("--colorway") ?: SakuColorway.DefaultId
 
     application {
         Window(
@@ -106,12 +106,6 @@ private fun parseAppearance(value: String): SakuThemeMode = when (value.lowercas
     "light" -> SakuThemeMode.Light
     "system" -> SakuThemeMode.System
     else -> error("Unknown appearance \"$value\". Try dark, light or system.")
-}
-
-private fun parseColorway(value: String): SakuColorway = when (value.lowercase()) {
-    "indigo" -> SakuColorway.Indigo
-    "vampire" -> SakuColorway.Vampire
-    else -> error("Unknown colorway \"$value\". Try indigo or vampire.")
 }
 
 private fun parseLanguage(value: String): SakuLanguage = SakuLanguage.entries.firstOrNull {

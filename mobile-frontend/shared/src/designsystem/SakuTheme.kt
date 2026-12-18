@@ -22,7 +22,7 @@ import androidx.compose.runtime.remember
 @Composable
 fun SakuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    colorway: SakuColorway = SakuColorway.Indigo,
+    colorway: SakuColorway = SakuColorway.Fallback,
     content: @Composable () -> Unit,
 ) {
     val palette = colorway.palette

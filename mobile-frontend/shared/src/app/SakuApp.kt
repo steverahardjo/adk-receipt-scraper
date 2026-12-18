@@ -29,6 +29,7 @@ import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.designsystem.SakuColorway
+import sjrah.saku.designsystem.colorway.rememberColorwayCatalog
 import sjrah.saku.designsystem.components.LocalSakuChrome
 import sjrah.saku.designsystem.components.SakuDock
 import sjrah.saku.designsystem.components.SakuDockItem
@@ -104,7 +105,8 @@ fun SakuApp(
     modifier: Modifier = Modifier,
     appearance: SakuThemeMode = SakuThemeMode.System,
 ) {
-    val appearanceState = rememberSakuAppearanceState(appearance)
+    val catalog = rememberColorwayCatalog()
+    val appearanceState = rememberSakuAppearanceState(appearance, colorways = catalog.colorways)
 
     SakuTheme(darkTheme = appearanceState.isDark, colorway = appearanceState.colorway) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {
@@ -162,7 +164,7 @@ data class SakuPreviewOptions(
     val openExpensesScheduled: Boolean = false,
     val openExpensesCommitmentId: String? = null,
     val language: SakuLanguage = SakuLanguage.English,
-    val colorway: SakuColorway = SakuColorway.Indigo,
+    val colorway: String = SakuColorway.DefaultId,
     val onboardingStep: OnboardingStep = OnboardingStep.SignIn,
     val onboardingDraft: OnboardingDraft = OnboardingDraft(),
 )
@@ -611,7 +613,12 @@ fun SakuPreviewApp(
     initialToast: SakuToastData? = null,
     preview: SakuPreviewOptions = SakuPreviewOptions(),
 ) {
-    val appearanceState = rememberSakuAppearanceState(appearance, preview.colorway)
+    val catalog = rememberColorwayCatalog()
+    val appearanceState = rememberSakuAppearanceState(
+        initialMode = appearance,
+        initialColorwayId = preview.colorway,
+        colorways = catalog.colorways,
+    )
     val navigator = rememberSakuNavigator(start)
     SakuTheme(darkTheme = appearanceState.isDark, colorway = appearanceState.colorway) {
         CompositionLocalProvider(LocalSakuAppearance provides appearanceState) {

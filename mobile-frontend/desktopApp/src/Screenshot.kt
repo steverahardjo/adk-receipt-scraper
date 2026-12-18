@@ -8,7 +8,6 @@ import sjrah.saku.app.SakuPreviewOptions
 import sjrah.saku.designsystem.components.SakuToastData
 import sjrah.saku.designsystem.components.SakuToastDuration
 import sjrah.saku.designsystem.components.SakuToastTone
-import sjrah.saku.designsystem.SakuColorway
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.Liquidity
@@ -42,7 +41,7 @@ fun renderScreenshots(
     outputDir: String,
     only: List<String> = emptyList(),
     language: SakuLanguage = SakuLanguage.English,
-    colorway: SakuColorway? = null,
+    colorway: String? = null,
 ) {
     val directory = File(outputDir).apply { mkdirs() }
     val selected = { name: String ->
@@ -56,13 +55,13 @@ fun renderScreenshots(
             name = "home-vampire-dark",
             mode = SakuThemeMode.Dark,
             route = SakuRoute.Tab(SakuTab.Home),
-            preview = SakuPreviewOptions(colorway = SakuColorway.Vampire),
+            preview = SakuPreviewOptions(colorway = "vampire"),
         ),
         Capture(
             name = "home-vampire-light",
             mode = SakuThemeMode.Light,
             route = SakuRoute.Tab(SakuTab.Home),
-            preview = SakuPreviewOptions(colorway = SakuColorway.Vampire),
+            preview = SakuPreviewOptions(colorway = "vampire"),
         ),
         // The dock and the chooser behind its disc: the two things every screen now shares, so they
         // get both themes. `dock-*` is Home because the disc has to be loud on the busiest page.
@@ -371,7 +370,7 @@ fun renderScreenshots(
             name = "settings-vampire-dark",
             mode = SakuThemeMode.Dark,
             route = SakuRoute.Settings,
-            preview = SakuPreviewOptions(colorway = SakuColorway.Vampire),
+            preview = SakuPreviewOptions(colorway = "vampire"),
             height = 2050,
         ),
         Capture(

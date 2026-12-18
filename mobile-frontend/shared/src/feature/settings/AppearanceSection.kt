@@ -8,7 +8,6 @@ import sjrah.saku.designsystem.LocalSakuAppearance
 import sjrah.saku.designsystem.SakuColorway
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.SakuCard
 import sjrah.saku.designsystem.components.SakuCardVariant
@@ -19,9 +18,6 @@ import sjrah.saku.designsystem.components.SakuListCard
 import sjrah.saku.designsystem.components.SakuListRow
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuText
-import sjrah.saku.designsystem.icon
-import sjrah.saku.designsystem.localizedLabel
-import sjrah.saku.designsystem.localizedVibe
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.localization.SakuStrings
 
@@ -69,39 +65,28 @@ private fun AppearanceCard() {
     val spacing = SakuTheme.spacing
     val copy = SakuStrings.current.settings
     val appearance = LocalSakuAppearance.current
-    val selected = appearance?.mode ?: SakuThemeMode.System
-    val selectedColorway = appearance?.colorway ?: SakuColorway.Indigo
+    val selectedColorway = appearance?.colorway ?: SakuColorway.Fallback
+    val colorways = appearance?.availableColorways ?: listOf(SakuColorway.Fallback)
 
     SakuCard(variant = SakuCardVariant.Elevated) {
         Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                SakuThemeMode.entries.forEach { option ->
-                    SakuChip(
-                        text = option.localizedLabel(),
-                        variant = SakuChipVariant.Filter,
-                        selected = selected == option,
-                        onClick = { appearance?.selectMode(option) },
-                        leadingIcon = option.icon,
-                    )
-                }
-            }
             SakuLabel(
                 text = copy.colorwayHeading,
                 level = LabelLevel.Medium,
                 color = colors.onSurfaceVariant,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-                SakuColorway.entries.forEach { option ->
+                colorways.forEach { option ->
                     SakuChip(
-                        text = option.localizedLabel(),
+                        text = option.title,
                         variant = SakuChipVariant.Filter,
-                        selected = selectedColorway == option,
+                        selected = selectedColorway.id == option.id,
                         onClick = { appearance?.selectColorway(option) },
                     )
                 }
             }
             SakuText(
-                text = selectedColorway.localizedVibe(),
+                text = selectedColorway.vibe,
                 style = SakuTheme.type.bodySmall,
                 color = colors.onSurfaceVariant,
             )

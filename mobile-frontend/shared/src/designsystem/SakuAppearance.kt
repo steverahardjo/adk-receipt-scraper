@@ -56,13 +56,17 @@ val SakuThemeMode.icon: ImageVector
 class SakuAppearanceState internal constructor(
     initialMode: SakuThemeMode,
     systemInDarkTheme: Boolean,
-    initialColorway: SakuColorway = SakuColorway.Indigo,
+    initialColorwayId: String = SakuColorway.DefaultId,
 ) {
     var mode: SakuThemeMode by mutableStateOf(initialMode)
         private set
 
-    var colorway: SakuColorway by mutableStateOf(initialColorway)
+    /** The id the user picked; resolved against [colorways] on read. */
+    var colorwayId: String by mutableStateOf(initialColorwayId)
         private set
+
+    /** Colorways the loaded catalog offers; empty until the JSON files parse. */
+    internal var colorways: List<SakuColorway> by mutableStateOf(emptyList())
 
     internal var systemDark: Boolean by mutableStateOf(systemInDarkTheme)
 
@@ -74,12 +78,20 @@ class SakuAppearanceState internal constructor(
             SakuThemeMode.Dark -> true
         }
 
+    /** The loaded colorway for [colorwayId], or the built-in fallback while the catalog loads. */
+    val colorway: SakuColorway
+        get() = colorways.firstOrNull { it.id == colorwayId } ?: SakuColorway.Fallback
+
+    /** What settings offers: the catalog when loaded, otherwise the single fallback. */
+    val availableColorways: List<SakuColorway>
+        get() = colorways.ifEmpty { listOf(SakuColorway.Fallback) }
+
     fun selectMode(mode: SakuThemeMode) {
         this.mode = mode
     }
 
     fun selectColorway(colorway: SakuColorway) {
-        this.colorway = colorway
+        colorwayId = colorway.id
     }
 
     /** System → Light → Dark → System. */
@@ -90,7 +102,8 @@ class SakuAppearanceState internal constructor(
 }
 
 /**
- * Creates the appearance state and keeps it in sync with the platform setting.
+ * Creates the appearance state and keeps it in sync with the platform setting and the loaded
+ * colorway catalog.
  *
  * The state survives platform changes: only [SakuAppearanceState.systemDark] is updated, so an
  * explicit Light/Dark choice keeps winning.
@@ -98,11 +111,15 @@ class SakuAppearanceState internal constructor(
 @Composable
 fun rememberSakuAppearanceState(
     initialMode: SakuThemeMode = SakuThemeMode.System,
-    initialColorway: SakuColorway = SakuColorway.Indigo,
+    initialColorwayId: String = SakuColorway.DefaultId,
+    colorways: List<SakuColorway> = emptyList(),
 ): SakuAppearanceState {
     val systemDark = isSystemInDarkTheme()
-    val state = remember { SakuAppearanceState(initialMode, systemDark, initialColorway) }
-    SideEffect { state.systemDark = systemDark }
+    val state = remember { SakuAppearanceState(initialMode, systemDark, initialColorwayId) }
+    SideEffect {
+        state.systemDark = systemDark
+        state.colorways = colorways
+    }
     return state
 }
 
