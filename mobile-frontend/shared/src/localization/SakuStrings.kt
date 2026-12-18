@@ -30,6 +30,7 @@ data class SakuStrings(
     val record: RecordStrings,
     val welcome: WelcomeStrings,
     val onboarding: OnboardingStrings,
+    val currency: CurrencyStrings,
  ) {
     companion object {
         val current: SakuStrings
@@ -573,11 +574,25 @@ data class BudgetsStrings(
     val overCapTemplate: String,
     val percentOfCapTemplate: String,
     val monthlyCap: String,
-    val editMinus25: String,
-    val editPlus25: String,
+    val editMinus: String,
+    val editPlus: String,
     val deltaVsAvgTemplate: String,
     val vsAvg: String,
     val vsQ3: String,
+)
+
+/** Currency names, example figures and cap hints for the base-currency choice. */
+@Immutable
+data class CurrencyStrings(
+    val usd: String,
+    val idr: String,
+    val eur: String,
+    val usdExample: String,
+    val idrExample: String,
+    val eurExample: String,
+    val usdCapHint: String,
+    val idrCapHint: String,
+    val eurCapHint: String,
 )
 
 @Immutable

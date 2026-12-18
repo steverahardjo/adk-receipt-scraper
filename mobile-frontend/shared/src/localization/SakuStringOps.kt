@@ -125,6 +125,27 @@ fun LabelStrings.rateSourceCadence(value: FxRateSource): String = when (value) {
     FxRateSource.OpenExchangeRates -> rateSourceOxrCadence
 }
 
+/** The currency's own name in the active language: `US Dollar`, `Rupiah Indonesia`, `Euro`. */
+fun CurrencyStrings.name(currency: SakuCurrency): String = when (currency) {
+    SakuCurrency.Usd -> usd
+    SakuCurrency.Idr -> idr
+    SakuCurrency.Eur -> eur
+}
+
+/** One formatted figure in the currency, so its grouping and decimals are visible before picking it. */
+fun CurrencyStrings.example(currency: SakuCurrency): String = when (currency) {
+    SakuCurrency.Usd -> usdExample
+    SakuCurrency.Idr -> idrExample
+    SakuCurrency.Eur -> eurExample
+}
+
+/** A realistic placeholder for the monthly cap field in the currency. */
+fun CurrencyStrings.capHint(currency: SakuCurrency): String = when (currency) {
+    SakuCurrency.Usd -> usdCapHint
+    SakuCurrency.Idr -> idrCapHint
+    SakuCurrency.Eur -> eurCapHint
+}
+
 /** Maps the fixture's pocket keys to the vocabulary the reader sees; unknown pockets pass through. */
 fun LabelStrings.pocket(name: String): String = when (name.trim().lowercase()) {
     "dining" -> pocketDining

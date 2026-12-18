@@ -257,8 +257,8 @@
     <string name="budgets_over_cap">%1$s melebihi batas</string>
     <string name="budgets_percent_of_cap">%1$d%% dari batas bulanan</string>
     <string name="budgets_monthly_cap">Batas bulanan</string>
-    <string name="budgets_edit_amount_minus25">-$25</string>
-    <string name="budgets_edit_amount_plus25">+$25</string>
+    <string name="budgets_edit_amount_minus">-%1$s</string>
+    <string name="budgets_edit_amount_plus">+%1$s</string>
     <string name="label_goal_funding">%1$s dari %2$s</string>
     <string name="label_percent_window_week">7h</string>
     <string name="label_percent_window_since_start">sejak awal</string>
@@ -548,4 +548,13 @@
     <string name="app_colorway_vampire_vibe">Neon malam</string>
     <string name="settings_money_budgets">Uang &amp; anggaran</string>
     <string name="settings_colorway_heading">Warna &amp; suasana</string>
+    <string name="currency_usd">Dolar AS</string>
+    <string name="currency_idr">Rupiah Indonesia</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_usd_example">$1,250.00</string>
+    <string name="currency_idr_example">Rp 1,250</string>
+    <string name="currency_eur_example">€1,250.00</string>
+    <string name="currency_usd_cap_hint">mis. $3,000</string>
+    <string name="currency_idr_cap_hint">mis. Rp 5,000,000</string>
+    <string name="currency_eur_cap_hint">mis. €2,500</string>
 </resources>

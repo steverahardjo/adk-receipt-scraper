@@ -515,11 +515,11 @@ private fun PocketBudgetCard(
                     )
                     Spacer(Modifier.weight(1f))
                     SakuChip(
-                        text = copy.editMinus25,
+                        text = copy.editMinus.fill(formatMoney(CapStepCents, currency, compact = true)),
                         onClick = { onCapChange(-CapStepCents) },
                     )
                     SakuChip(
-                        text = copy.editPlus25,
+                        text = copy.editPlus.fill(formatMoney(CapStepCents, currency, compact = true)),
                         onClick = { onCapChange(CapStepCents) },
                     )
                 }

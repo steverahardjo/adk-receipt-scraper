@@ -561,8 +561,8 @@ object SakuStringsFactory {
             overCapTemplate = stringResource(Res.string.budgets_over_cap),
             percentOfCapTemplate = stringResource(Res.string.budgets_percent_of_cap),
             monthlyCap = stringResource(Res.string.budgets_monthly_cap),
-            editMinus25 = stringResource(Res.string.budgets_edit_amount_minus25),
-            editPlus25 = stringResource(Res.string.budgets_edit_amount_plus25),
+            editMinus = stringResource(Res.string.budgets_edit_amount_minus),
+            editPlus = stringResource(Res.string.budgets_edit_amount_plus),
             deltaVsAvgTemplate = stringResource(Res.string.budgets_delta_vs_avg),
             vsAvg = stringResource(Res.string.budgets_vs_avg),
             vsQ3 = stringResource(Res.string.budgets_vs_q3),
@@ -633,6 +633,17 @@ object SakuStringsFactory {
             normalDesc = stringResource(Res.string.onboarding_normal_desc),
             continueAi = stringResource(Res.string.onboarding_continue_ai),
             goWorkspace = stringResource(Res.string.onboarding_go_workspace),
+        ),
+        currency = CurrencyStrings(
+            usd = stringResource(Res.string.currency_usd),
+            idr = stringResource(Res.string.currency_idr),
+            eur = stringResource(Res.string.currency_eur),
+            usdExample = stringResource(Res.string.currency_usd_example),
+            idrExample = stringResource(Res.string.currency_idr_example),
+            eurExample = stringResource(Res.string.currency_eur_example),
+            usdCapHint = stringResource(Res.string.currency_usd_cap_hint),
+            idrCapHint = stringResource(Res.string.currency_idr_cap_hint),
+            eurCapHint = stringResource(Res.string.currency_eur_cap_hint),
         ),
     )
 }

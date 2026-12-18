@@ -257,8 +257,8 @@
     <string name="budgets_over_cap">%1$s over cap</string>
     <string name="budgets_percent_of_cap">%1$d%% of monthly cap</string>
     <string name="budgets_monthly_cap">Monthly cap</string>
-    <string name="budgets_edit_amount_minus25">-$25</string>
-    <string name="budgets_edit_amount_plus25">+$25</string>
+    <string name="budgets_edit_amount_minus">-%1$s</string>
+    <string name="budgets_edit_amount_plus">+%1$s</string>
     <string name="label_goal_funding">%1$s of %2$s</string>
     <string name="label_percent_window_week">7d</string>
     <string name="label_percent_window_since_start">since start</string>
@@ -548,4 +548,13 @@
     <string name="app_colorway_vampire_vibe">Nocturnal neon</string>
     <string name="settings_money_budgets">Money &amp; budgets</string>
     <string name="settings_colorway_heading">Colorway &amp; vibe</string>
+    <string name="currency_usd">US Dollar</string>
+    <string name="currency_idr">Indonesian Rupiah</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_usd_example">$1,250.00</string>
+    <string name="currency_idr_example">Rp 1,250</string>
+    <string name="currency_eur_example">€1,250.00</string>
+    <string name="currency_usd_cap_hint">e.g. $3,000</string>
+    <string name="currency_idr_cap_hint">e.g. Rp 5,000,000</string>
+    <string name="currency_eur_cap_hint">e.g. €2,500</string>
 </resources>

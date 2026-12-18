@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.SakuCardVariant
@@ -86,7 +87,7 @@ private fun ForeignExchangeCard(preferences: SakuPreferences) {
     SakuListCard {
         SakuListRow(
             title = copy.baseCurrency,
-            subtitle = "USD \u00B7 $",
+            subtitle = "${strings.currency.name(LocalSakuCurrency.current)} \u00B7 ${LocalSakuCurrency.current.symbol}",
             icon = SakuIcons.Payments,
         )
         SakuListRow(
