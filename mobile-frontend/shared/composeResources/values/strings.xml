@@ -528,10 +528,6 @@
     <string name="budgets_vs_q3">vs Q3</string>
     <string name="component_card_holder">CARD HOLDER</string>
     <string name="component_valid_thru">VALID THRU</string>
-    <string name="app_colorway_indigo">Indigo</string>
-    <string name="app_colorway_vampire">Vampire</string>
-    <string name="app_colorway_indigo_vibe">Obsidian calm</string>
-    <string name="app_colorway_vampire_vibe">Nocturnal neon</string>
     <string name="settings_money_budgets">Money &amp; budgets</string>
     <string name="settings_colorway_heading">Colorway &amp; vibe</string>
     <string name="currency_usd">US Dollar</string>

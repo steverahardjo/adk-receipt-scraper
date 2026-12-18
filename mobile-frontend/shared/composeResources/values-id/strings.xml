@@ -528,10 +528,6 @@
     <string name="budgets_vs_q3">vs K3</string>
     <string name="component_card_holder">PEMEGANG KARTU</string>
     <string name="component_valid_thru">BERLAKU HINGGA</string>
-    <string name="app_colorway_indigo">Indigo</string>
-    <string name="app_colorway_vampire">Vampire</string>
-    <string name="app_colorway_indigo_vibe">Obsidian tenang</string>
-    <string name="app_colorway_vampire_vibe">Neon malam</string>
     <string name="settings_money_budgets">Uang &amp; anggaran</string>
     <string name="settings_colorway_heading">Warna &amp; suasana</string>
     <string name="currency_usd">Dolar AS</string>

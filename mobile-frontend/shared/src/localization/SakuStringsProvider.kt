@@ -80,10 +80,6 @@ object SakuStringsFactory {
             attachImage = stringResource(Res.string.attach_image),
             attachFile = stringResource(Res.string.attach_file),
             sendPrompt = stringResource(Res.string.send_prompt),
-            colorwayIndigo = stringResource(Res.string.app_colorway_indigo),
-            colorwayVampire = stringResource(Res.string.app_colorway_vampire),
-            colorwayIndigoVibe = stringResource(Res.string.app_colorway_indigo_vibe),
-            colorwayVampireVibe = stringResource(Res.string.app_colorway_vampire_vibe),
         ),
         create = CreateStrings(
             addSomething = stringResource(Res.string.add_something),

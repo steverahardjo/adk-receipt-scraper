@@ -33,7 +33,6 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuBrandIcons
-import sjrah.saku.designsystem.SakuPalette
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.designsystem.components.LabelLevel
@@ -92,7 +91,10 @@ fun AiPlannerScreen(
     var nextAttachmentId by remember { mutableStateOf(1L) }
     val listState = rememberLazyListState()
     SakuChromeScrollDriver(listState)
-    val thumbnail = remember { receiptThumbnail() }
+    val semantic = SakuTheme.semantic
+    val thumbnail = remember(colors.primaryContainer, colors.primary, semantic.success) {
+        receiptThumbnail(listOf(colors.primaryContainer, colors.primary, semantic.success))
+    }
 
     val send: (String) -> Unit = { prompt ->
         val text = prompt.ifBlank { copy.receiptPrompt }
@@ -337,12 +339,12 @@ private fun BrandBadge(size: androidx.compose.ui.unit.Dp = 36.dp) {
 }
 
 /** Placeholder thumbnail so the image candidate reads as a photo instead of an icon. */
-private fun receiptThumbnail(): ImageBitmap {
+private fun receiptThumbnail(colors: List<Color>): ImageBitmap {
     val width = 96
     val height = 96
     val bitmap = ImageBitmap(width, height)
     val brush = Brush.linearGradient(
-        colors = listOf(SakuPalette.Indigo, Color(0xFFBDC2FF), SakuPalette.Success),
+        colors = colors,
         start = Offset.Zero,
         end = Offset(width.toFloat(), height.toFloat()),
     )
