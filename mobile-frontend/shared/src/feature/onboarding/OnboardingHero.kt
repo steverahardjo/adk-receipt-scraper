@@ -1,4 +1,4 @@
-package sjrah.saku.feature.welcome
+package sjrah.saku.feature.onboarding
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -37,162 +36,27 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
-import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuLogoMark
-import sjrah.saku.designsystem.SakuPalette
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.BodyLevel
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuBody
-import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuDisplay
-import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuLogo
-import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 
-import sjrah.saku.localization.SakuStrings
-
 /**
- * Welcome / sign-in (design: `design/screens/onboarding_welcome_mode_choice`), step 1 of 2.
- *
- * The whole page is built rather than pasted from a background image, so it re-themes, re-flows and
- * animates: a bar-chart gradient backdrop breathes behind an oversized Saku watermark, the hero is
- * right-justified in `display-lg`, and the two provider buttons are the only taps.
+ * The page backdrop reused by step 1: seven bar-chart columns rising from the bottom edge behind
+ * the content. Each column is a vertical indigo→emerald→transparent gradient breathing on a slow
+ * wave with staggered phases, so the page never looks frozen.
  */
 @Composable
-fun WelcomeScreen(
-    onSignIn: () -> Unit,
-    onReplayIntro: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val colors = SakuTheme.colors
-    val spacing = SakuTheme.spacing
-    val strings = SakuStrings.current
-    val copy = strings.welcome
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(colors.surfaceContainerLowest),
-    ) {
-        WelcomeBackdrop(modifier = Modifier.matchParentSize())
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.xl),
-            // Shared by header, hero and the sign-in stack: the mockup's gap-section rhythm.
-            verticalArrangement = Arrangement.spacedBy(spacing.section),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.lg),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    GradientLogoBadge()
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        SakuTitle(text = strings.app.name, level = TitleLevel.Medium, maxLines = 1)
-                        SakuLabel(
-                            text = copy.step,
-                            level = LabelLevel.Small,
-                            color = colors.onSurfaceVariant,
-                        )
-                    }
-                }
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    SakuThemeToggle()
-                    SakuChip(
-                        text = copy.replay,
-                        onClick = onReplayIntro,
-                        leadingIcon = SakuIcons.Replay,
-                        contentColor = colors.onSurface,
-                        containerColor = colors.surfaceContainerLow,
-                    )
-                }
-            }
-
-            Spacer(Modifier.weight(1f))
-
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
-            ) {
-                SakuLabel(
-                    text = copy.getStarted,
-                    level = LabelLevel.Medium,
-                    color = colors.primary,
-                )
-                SakuDisplay(
-                    text = copy.heading,
-                    mobile = false,
-                    numeric = false,
-                    textAlign = TextAlign.End,
-                )
-                SakuDisplay(
-                    text = copy.placeholder,
-                    mobile = false,
-                    numeric = false,
-                    color = colors.primary,
-                    textAlign = TextAlign.End,
-                )
-                SakuBody(
-                    text = copy.pickAccount,
-                    level = BodyLevel.Large,
-                    color = colors.onSurfaceVariant,
-                    textAlign = TextAlign.End,
-                )
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(spacing.md),
-            ) {
-                ProviderButton(
-                    label = copy.continueGithub,
-                    icon = SakuBrandIcons.GitHub,
-                    iconTint = colors.onSurface,
-                    onClick = onSignIn,
-                )
-                ProviderButton(
-                    label = copy.continueGoogle,
-                    icon = SakuBrandIcons.Google,
-                    iconTint = Color.Unspecified,
-                    onClick = onSignIn,
-                )
-            }
-        }
-    }
-}
-
-/**
- * The page backdrop: seven bar-chart columns rising from the bottom edge behind the content.
- *
- * Each column is a vertical indigo→emerald→transparent gradient; the columns breathe on a slow wave
- * (the mockup's `barWave` keyframes) with staggered phases so the page never looks frozen.
- */
-@Composable
-private fun WelcomeBackdrop(modifier: Modifier = Modifier) {
+internal fun OnboardingBackdrop(modifier: Modifier = Modifier) {
     val darkSurface = SakuTheme.colors.surface.luminance() <= 0.5f
-    val transition = rememberInfiniteTransition(label = "welcome-bars")
+    val transition = rememberInfiniteTransition(label = "onboarding-bars")
     val phase by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -256,7 +120,7 @@ private val BarHeights = listOf(0.66f, 0.80f, 0.50f, 0.83f, 0.75f, 0.66f, 0.80f)
 
 /** The brand badge: the Saku mark inside a conic indigo→emerald ring, with a soft aura. */
 @Composable
-private fun GradientLogoBadge(size: Dp = 48.dp) {
+internal fun GradientLogoBadge(size: Dp = 48.dp) {
     val ringColors = listOf(
         SakuTheme.colors.primaryContainer,
         SakuTheme.colors.primary,
@@ -301,7 +165,7 @@ private fun GradientLogoBadge(size: Dp = 48.dp) {
  * @param iconTint pass [Color.Unspecified] for multi-colour marks so their brand fills survive.
  */
 @Composable
-private fun ProviderButton(
+internal fun ProviderButton(
     label: String,
     icon: ImageVector,
     onClick: () -> Unit,

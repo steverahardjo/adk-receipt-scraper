@@ -22,13 +22,10 @@ enum class SakuTab(val label: String, val icon: ImageVector) {
 
 /** Everything the app can show. Tabs are siblings on one back-stack level. */
 sealed interface SakuRoute {
-    /** Animated starter page: the Saku mark rolls in and hands over to [Welcome]. */
+    /** Animated starter page: the Saku mark rolls in and hands over to [Onboarding]. */
     data object Splash : SakuRoute
 
-    /** Sign-in (design: `onboarding_welcome_mode_choice`). */
-    data object Welcome : SakuRoute
-
-    /** Setup-mode choice (design: `onboarding_step_2_mode_choice`). */
+    /** First-run wizard: identity, language, currency, cap, first account, first goal and bill. */
     data object Onboarding : SakuRoute
 
     /** One of the four tabbed workspaces. */

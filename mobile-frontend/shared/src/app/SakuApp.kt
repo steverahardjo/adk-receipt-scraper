@@ -71,6 +71,8 @@ import sjrah.saku.domain.SakuLanguage
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.newInbox
 import sjrah.saku.domain.sampleToday
+import sjrah.saku.feature.onboarding.OnboardingDraft
+import sjrah.saku.feature.onboarding.OnboardingStep
 import sjrah.saku.feature.onboarding.OnboardingScreen
 import sjrah.saku.feature.settings.AiSettingsScreen
 import sjrah.saku.feature.settings.DaemonAppsScreen
@@ -79,7 +81,6 @@ import sjrah.saku.feature.settings.LanguageSettingsScreen
 import sjrah.saku.feature.settings.RatesSettingsScreen
 import sjrah.saku.feature.settings.SettingsScreen
 import sjrah.saku.feature.splash.SplashScreen
-import sjrah.saku.feature.welcome.WelcomeScreen
 import sjrah.saku.navigation.SakuNavigator
 import sjrah.saku.navigation.SakuRoute
 import sjrah.saku.navigation.SakuTab
@@ -158,6 +159,8 @@ data class SakuPreviewOptions(
     val openExpensesCommitmentId: String? = null,
     val language: SakuLanguage = SakuLanguage.English,
     val colorway: SakuColorway = SakuColorway.Indigo,
+    val onboardingStep: OnboardingStep = OnboardingStep.SignIn,
+    val onboardingDraft: OnboardingDraft = OnboardingDraft(),
 )
 
 @Composable
@@ -171,6 +174,9 @@ private fun SakuDestination(
     val preferences = remember {
         SakuPreferences(inbox = newInbox().copy(storedCount = 3), language = preview.language)
     }
+    // The wizard's answers live in the shell so the provider below can preview language and currency
+    // while the wizard is still open, and finishing can apply the whole draft in one go.
+    var onboardingDraft by remember { mutableStateOf(preview.onboardingDraft) }
     // The vault too: a holding added on the add-holding route has to be in Funds and on Home the
     // moment the route closes, and the only honest way to get that is one copy in one place.
     var portfolio by remember { mutableStateOf(samplePortfolio) }
@@ -193,8 +199,13 @@ private fun SakuDestination(
     val enter = tween<Float>(motion.surfaceEnterDurationMillis, easing = motion.surfaceEnterEasing)
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
-    SakuStringsProvider(preferences.language) {
-        CompositionLocalProvider(LocalSakuCurrency provides preferences.currency) {
+    // While the wizard is open its draft is the preview: picking a language or currency re-renders
+    // the remaining steps before anything is applied to preferences on finish.
+    val onOnboarding = navigator.current == SakuRoute.Onboarding
+    val activeLanguage = if (onOnboarding) onboardingDraft.language else preferences.language
+    val activeCurrency = if (onOnboarding) onboardingDraft.currency else preferences.currency
+    SakuStringsProvider(activeLanguage) {
+        CompositionLocalProvider(LocalSakuCurrency provides activeCurrency) {
         val strings = SakuStrings.current
         val currency = LocalSakuCurrency.current
         val viewLabel = strings.app.view
@@ -214,21 +225,17 @@ private fun SakuDestination(
         ) { route ->
             when (route) {
                 SakuRoute.Splash -> SplashScreen(
-                    onFinished = { navigator.resetTo(SakuRoute.Welcome) },
-                )
-
-                SakuRoute.Welcome -> WelcomeScreen(
-                    onSignIn = { navigator.navigateTo(SakuRoute.Onboarding) },
-                    onReplayIntro = { navigator.resetTo(SakuRoute.Splash) },
+                    onFinished = { navigator.resetTo(SakuRoute.Onboarding) },
                 )
 
                 SakuRoute.Onboarding -> OnboardingScreen(
-                    onBack = { navigator.back() },
-                    onFinish = { agentic ->
-                        navigator.resetTo(
-                            SakuRoute.Tab(if (agentic) SakuTab.AiPlanner else SakuTab.Home),
-                        )
+                    draft = onboardingDraft,
+                    onDraftChange = { onboardingDraft = it },
+                    onFinish = { draft ->
+                        onboardingDraft = draft
+                        navigator.resetTo(SakuRoute.Tab(SakuTab.Home))
                     },
+                    initialStep = preview.onboardingStep,
                 )
 
                 is SakuRoute.Tab -> TabbedDestination(
@@ -366,7 +373,7 @@ private fun SakuDestination(
                     onOpenRates = { navigator.navigateTo(SakuRoute.SettingsRates) },
                     onOpenLanguage = { navigator.navigateTo(SakuRoute.SettingsLanguage) },
                     onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },
-                    onSignOut = { navigator.resetTo(SakuRoute.Welcome) },
+                    onSignOut = { navigator.resetTo(SakuRoute.Onboarding) },
                 )
 
                 SakuRoute.SettingsInbox -> InboxSettingsScreen(

@@ -91,8 +91,6 @@ fun renderScreenshots(
             route = SakuRoute.AddCommitment(CommitmentKind.Booking),
             height = 1500,
         ),
-        Capture("welcome-dark", SakuThemeMode.Dark, SakuRoute.Welcome),
-        Capture("welcome-light", SakuThemeMode.Light, SakuRoute.Welcome),
         Capture("onboarding-dark", SakuThemeMode.Dark, SakuRoute.Onboarding),
         Capture("onboarding-light", SakuThemeMode.Light, SakuRoute.Onboarding),
         Capture("ai-planner-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.AiPlanner), height = 1500),

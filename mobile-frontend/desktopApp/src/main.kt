@@ -66,7 +66,6 @@ private fun Array<String>.valueFor(flag: String): String? {
 
 private fun parseRoute(value: String): SakuRoute = when (value.lowercase()) {
     "splash" -> SakuRoute.Splash
-    "welcome" -> SakuRoute.Welcome
     "onboarding" -> SakuRoute.Onboarding
     "home" -> SakuRoute.Tab(SakuTab.Home)
     "funds" -> SakuRoute.Tab(SakuTab.Funds)
@@ -81,7 +80,7 @@ private fun parseRoute(value: String): SakuRoute = when (value.lowercase()) {
     "settings-rates" -> SakuRoute.SettingsRates
     "settings-language" -> SakuRoute.SettingsLanguage
     "daemon-apps" -> SakuRoute.DaemonApps
-    else -> error("Unknown route \"$value\". Try one of: home, funds, expenses, ai, add, goal, budgets, settings, settings-inbox, settings-ai, settings-rates, settings-language, daemon-apps.")
+    else -> error("Unknown route \"$value\". Try one of: splash, onboarding, home, funds, expenses, ai, add, goal, budgets, settings, settings-inbox, settings-ai, settings-rates, settings-language, daemon-apps.")
 }
 
 private fun parseAppearance(value: String): SakuThemeMode = when (value.lowercase()) {
