@@ -5,13 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuCard
-import sjrah.saku.designsystem.components.SakuCardVariant
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuTitle
-import sjrah.saku.designsystem.components.TitleLevel
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
 
 @Composable
 internal fun CashflowCard(

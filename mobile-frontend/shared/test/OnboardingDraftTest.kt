@@ -6,18 +6,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import sjrah.saku.domain.AssetKind
-import sjrah.saku.domain.CalendarDay
-import sjrah.saku.domain.CalendarMonth
-import sjrah.saku.domain.CommitmentKind
-import sjrah.saku.domain.GoalCadence
-import sjrah.saku.domain.GoalRelease
-import sjrah.saku.domain.Repeat
-import sjrah.saku.domain.SakuCurrency
-import sjrah.saku.domain.SakuLanguage
-import sjrah.saku.domain.plus
-import sjrah.saku.domain.sampleCommitments
-import sjrah.saku.domain.samplePortfolio
+import sjrah.saku.domain.*
 
 class OnboardingDraftTest {
 

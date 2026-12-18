@@ -31,7 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
 

@@ -24,7 +24,7 @@ import com.patrykandpatrick.vico.compose.pie.PieSize
 import com.patrykandpatrick.vico.compose.pie.data.PieChartModelProducer
 import com.patrykandpatrick.vico.compose.pie.data.pieModel
 import com.patrykandpatrick.vico.compose.pie.rememberPieChart
-import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
 

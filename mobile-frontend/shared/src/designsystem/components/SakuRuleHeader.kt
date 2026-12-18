@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.*
 
 /**
  * The uppercase mono rule that opens a read-only section: the title, a hairline filling the line,

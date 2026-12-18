@@ -32,9 +32,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuShapes
-import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 
 /** ISO/IEC 7810 ID-1 — a payment card is 85.6 × 53.98mm. */

@@ -30,33 +30,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
-import sjrah.saku.designsystem.LocalSakuCurrency
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuShapes
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.BodyLevel
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.MonoLevel
-import sjrah.saku.designsystem.components.SakuBody
-import sjrah.saku.designsystem.components.SakuButton
-import sjrah.saku.designsystem.components.SakuChromeScaffold
-import sjrah.saku.designsystem.components.SakuChromeScrollDriver
-import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuChipPicker
-import sjrah.saku.designsystem.components.SakuChipVariant
-import sjrah.saku.designsystem.components.SakuFloatingHeader
-import sjrah.saku.designsystem.components.SakuHeaderAction
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuMono
-import sjrah.saku.designsystem.components.SakuSegment
-import sjrah.saku.designsystem.components.SakuSegmentedControl
-import sjrah.saku.designsystem.components.SakuTitle
-import sjrah.saku.designsystem.components.TitleLevel
-import sjrah.saku.designsystem.components.SakuTextField
-import sjrah.saku.designsystem.components.SakuText
-import sjrah.saku.designsystem.components.rememberSakuChromeState
-import sjrah.saku.domain.TransactionKind
-import sjrah.saku.domain.sanitizeMoneyInput
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
+import sjrah.saku.domain.*
 import sjrah.saku.localization.*
 
 /**

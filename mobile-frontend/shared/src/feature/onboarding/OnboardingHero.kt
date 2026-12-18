@@ -40,13 +40,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuLogoMark
-import sjrah.saku.designsystem.SakuShapes
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.SakuLogo
-import sjrah.saku.designsystem.components.SakuTitle
-import sjrah.saku.designsystem.components.TitleLevel
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
 
 /**
  * The page backdrop reused by step 1: seven bar-chart columns rising from the bottom edge behind

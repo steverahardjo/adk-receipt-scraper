@@ -2,10 +2,8 @@ package sjrah.saku.feature.expenses
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import sjrah.saku.designsystem.components.SakuCalendarIntensity
-import sjrah.saku.domain.DaySpend
-import sjrah.saku.domain.Transaction
-import sjrah.saku.domain.TransactionKind
+import sjrah.saku.designsystem.components.*
+import sjrah.saku.domain.*
 import sjrah.saku.localization.ExpensesStrings
 
 /** Four buckets is as much shape as a 34dp cell can carry. */

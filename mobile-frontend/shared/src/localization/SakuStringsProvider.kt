@@ -16,8 +16,8 @@ import org.jetbrains.compose.resources.ResourceEnvironment
 import org.jetbrains.compose.resources.ScriptQualifier
 import org.jetbrains.compose.resources.ThemeQualifier
 import org.jetbrains.compose.resources.stringResource
-import sjrah.saku.designsystem.LocalSakuAppearance
-import sjrah.saku.domain.SakuLanguage
+import sjrah.saku.designsystem.*
+import sjrah.saku.domain.*
 import sjrah.saku.resources.*
 
 /**

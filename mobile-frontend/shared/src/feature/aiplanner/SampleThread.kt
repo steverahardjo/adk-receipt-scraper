@@ -2,17 +2,8 @@ package sjrah.saku.feature.aiplanner
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import sjrah.saku.designsystem.SakuBrandIcons
-import sjrah.saku.domain.ChartPoint
-import sjrah.saku.domain.ChatAction
-import sjrah.saku.domain.ChatAnswer
-import sjrah.saku.domain.ChatBlock
-import sjrah.saku.domain.ChatChartKind
-import sjrah.saku.domain.ChatFileKind
-import sjrah.saku.domain.ChatFigure
-import sjrah.saku.domain.ChatOption
-import sjrah.saku.domain.ChatSource
-import sjrah.saku.domain.ChatSourceKind
+import sjrah.saku.designsystem.*
+import sjrah.saku.domain.*
 
 /** One entry in the thread: a user turn, or an answer in the shape the planner returns. */
 internal sealed interface ChatMessage {

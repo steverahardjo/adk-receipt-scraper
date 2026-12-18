@@ -6,7 +6,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import sjrah.saku.designsystem.SakuColorway
+import sjrah.saku.designsystem.*
 
 class ColorwayCatalogTest {
 

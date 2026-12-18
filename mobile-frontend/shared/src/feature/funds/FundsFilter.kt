@@ -1,7 +1,6 @@
 package sjrah.saku.feature.funds
 
-import sjrah.saku.domain.AssetKind
-import sjrah.saku.domain.Liquidity
+import sjrah.saku.domain.*
 
 /**
  * What another screen asks Funds to open on: a lane, and optionally the kind that started the ask.

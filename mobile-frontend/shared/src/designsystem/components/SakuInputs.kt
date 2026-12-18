@@ -46,14 +46,9 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.LocalSakuAppearance
-import sjrah.saku.designsystem.SakuShapes
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.SakuThemeMode
-import sjrah.saku.designsystem.icon
+import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.appearanceToggle
-import sjrah.saku.designsystem.localizedLabel
 
 /**
  * Input field from the sticker sheet (`input-field-text`, `input-field-icon`).

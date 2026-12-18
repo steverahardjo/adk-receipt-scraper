@@ -10,23 +10,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.SakuButton
-import sjrah.saku.designsystem.components.SakuButtonVariant
-import sjrah.saku.designsystem.icon
-import sjrah.saku.designsystem.components.SakuChromeScaffold
-import sjrah.saku.designsystem.components.SakuChromeScrollDriver
-import sjrah.saku.designsystem.components.SakuFloatingHeader
-import sjrah.saku.designsystem.components.SakuNotificationsAction
-import sjrah.saku.designsystem.components.rememberSakuChromeState
-import sjrah.saku.domain.SakuPreferences
-import sjrah.saku.domain.SakuUser
-import sjrah.saku.domain.SampleUser
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
+import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
-import sjrah.saku.domain.BudgetPeriod
-import sjrah.saku.domain.BudgetSnapshot
-import sjrah.saku.domain.sampleBudget
 
 /**
  * Profile & settings (design: `design/screens/settings_profile`).

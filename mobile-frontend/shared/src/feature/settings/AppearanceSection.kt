@@ -4,21 +4,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
-import sjrah.saku.designsystem.LocalSakuAppearance
-import sjrah.saku.designsystem.SakuColorway
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuCard
-import sjrah.saku.designsystem.components.SakuCardVariant
-import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuChipVariant
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuListCard
-import sjrah.saku.designsystem.components.SakuListRow
-import sjrah.saku.designsystem.components.SakuSectionHeader
-import sjrah.saku.designsystem.components.SakuText
-import sjrah.saku.domain.SakuPreferences
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
+import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
 
 /**

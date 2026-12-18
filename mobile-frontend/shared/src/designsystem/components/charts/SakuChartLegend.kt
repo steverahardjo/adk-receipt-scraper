@@ -15,11 +15,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.MonoLevel
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuMono
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
 
 /**
  * The legend rows that sit beside a [SakuDonutChart]: a colour dot, the category name and a

@@ -6,10 +6,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
-import sjrah.saku.designsystem.SakuBrandIcons
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.domain.CommitmentKind
-import sjrah.saku.domain.Liquidity
+import sjrah.saku.designsystem.*
+import sjrah.saku.domain.*
 
 /** The four primary destinations of the bottom navigation bar. */
 @Immutable

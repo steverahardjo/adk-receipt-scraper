@@ -36,24 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import sjrah.saku.designsystem.SakuShapes
-import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
 import sjrah.saku.localization.SakuStrings
-import sjrah.saku.designsystem.components.BodyLevel
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.MonoLevel
-import sjrah.saku.designsystem.components.SakuBody
-import sjrah.saku.designsystem.components.SakuButton
-import sjrah.saku.designsystem.components.SakuButtonVariant
-import sjrah.saku.designsystem.components.SakuDisplay
-import sjrah.saku.designsystem.components.SakuIconButton
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuMono
-import sjrah.saku.designsystem.components.SakuProgressBar
-import sjrah.saku.designsystem.components.SakuTag
-import sjrah.saku.designsystem.components.SakuTitle
-import sjrah.saku.designsystem.components.TitleLevel
-import sjrah.saku.designsystem.SakuIcons
 
 /**
  * The long-press detail card for a pocket: balance, cap usage, this month's figures, the last two

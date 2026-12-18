@@ -10,13 +10,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.SakuShapes
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.domain.DaemonStatus
-import sjrah.saku.domain.sampleWatchedApps
-import sjrah.saku.domain.watchSummary
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
+import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
 import sjrah.saku.localization.watchSummary

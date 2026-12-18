@@ -1,23 +1,6 @@
 package sjrah.saku.feature.onboarding
 
-import sjrah.saku.domain.Asset
-import sjrah.saku.domain.AssetKind
-import sjrah.saku.domain.CalendarDay
-import sjrah.saku.domain.CalendarMonth
-import sjrah.saku.domain.Commitment
-import sjrah.saku.domain.CommitmentKind
-import sjrah.saku.domain.CommitmentLedger
-import sjrah.saku.domain.Goal
-import sjrah.saku.domain.GoalCadence
-import sjrah.saku.domain.GoalRelease
-import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.Repeat
-import sjrah.saku.domain.SakuCurrency
-import sjrah.saku.domain.SakuLanguage
-import sjrah.saku.domain.SakuUser
-import sjrah.saku.domain.parseMoneyToCents
-import sjrah.saku.domain.sampleMonth
-import sjrah.saku.domain.sampleToday
+import sjrah.saku.domain.*
 
 /** The seven setup questions, in the order the wizard asks them. */
 enum class OnboardingStep(val number: Int) {

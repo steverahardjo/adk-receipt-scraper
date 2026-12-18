@@ -4,8 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
-import sjrah.saku.designsystem.SakuColorwayPalette
-import sjrah.saku.designsystem.SakuSemanticColors
+import sjrah.saku.designsystem.*
 
 /**
  * Turns colorway JSON into the full palette `SakuTheme` consumes.

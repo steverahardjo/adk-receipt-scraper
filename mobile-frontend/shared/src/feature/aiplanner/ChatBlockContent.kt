@@ -1,17 +1,8 @@
 package sjrah.saku.feature.aiplanner
 
 import androidx.compose.runtime.Composable
-import sjrah.saku.designsystem.components.SakuChatChart
-import sjrah.saku.designsystem.components.SakuChatChartKind
-import sjrah.saku.designsystem.components.SakuChatChoices
-import sjrah.saku.designsystem.components.SakuChatFile
-import sjrah.saku.designsystem.components.SakuChatFileKind
-import sjrah.saku.designsystem.components.SakuChatOption
-import sjrah.saku.designsystem.components.SakuChatSourceKind
-import sjrah.saku.domain.ChatBlock
-import sjrah.saku.domain.ChatChartKind
-import sjrah.saku.domain.ChatFileKind
-import sjrah.saku.domain.ChatSourceKind
+import sjrah.saku.designsystem.components.*
+import sjrah.saku.domain.*
 
 /**
  * Draws one rich block.

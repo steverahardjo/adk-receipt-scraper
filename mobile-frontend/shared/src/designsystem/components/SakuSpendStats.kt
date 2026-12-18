@@ -9,13 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.charts.SakuBarChart
-import sjrah.saku.designsystem.components.charts.SakuChartLegend
-import sjrah.saku.designsystem.components.charts.SakuChartLegendItem
-import sjrah.saku.designsystem.components.charts.SakuChartSlice
-import sjrah.saku.designsystem.components.charts.SakuDonutChart
-import sjrah.saku.domain.ChartPoint
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.charts.*
+import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
 

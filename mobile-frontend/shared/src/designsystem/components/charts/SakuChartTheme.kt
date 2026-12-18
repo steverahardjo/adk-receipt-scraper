@@ -6,8 +6,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.common.VicoTheme
-import sjrah.saku.domain.ChartPoint
-import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.*
+import sjrah.saku.domain.*
 
 /** One segment of a [SakuDonutChart]. */
 @Immutable

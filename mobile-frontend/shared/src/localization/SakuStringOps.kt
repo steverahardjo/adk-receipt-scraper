@@ -2,27 +2,7 @@ package sjrah.saku.localization
 
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import sjrah.saku.domain.AssetKind
-import sjrah.saku.domain.BudgetPeriod
-import sjrah.saku.domain.CalendarDay
-import sjrah.saku.domain.CalendarMonth
-import sjrah.saku.domain.Commitment
-import sjrah.saku.domain.CommitmentKind
-import sjrah.saku.domain.CommitmentState
-import sjrah.saku.domain.FxRateSource
-import sjrah.saku.domain.Goal
-import sjrah.saku.domain.GoalCadence
-import sjrah.saku.domain.GoalRelease
-import sjrah.saku.domain.Liquidity
-import sjrah.saku.domain.NetWorthRange
-import sjrah.saku.domain.NetWorthTrend
-import sjrah.saku.domain.PeriodSelection
-import sjrah.saku.domain.Proof
-import sjrah.saku.domain.ProofKind
-import sjrah.saku.domain.Repeat
-import sjrah.saku.domain.SakuCurrency
-import sjrah.saku.domain.TransactionKind
-import sjrah.saku.domain.formatMoney
+import sjrah.saku.domain.*
 
 /** Fills positional `%1$s` / `%1$d` placeholders in a resource template. */
 fun String.fill(vararg args: Any): String {

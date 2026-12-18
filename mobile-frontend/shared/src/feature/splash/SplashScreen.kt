@@ -25,11 +25,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuLogo
-import sjrah.saku.designsystem.components.SakuTitle
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
 import sjrah.saku.localization.SakuStrings
 
 /** Entrance: the mark settles in. */

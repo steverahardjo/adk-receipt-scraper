@@ -24,23 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.LocalSakuAppearance
-import sjrah.saku.designsystem.LocalSakuCurrency
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.SakuThemeMode
-import sjrah.saku.designsystem.SakuColorway
-import sjrah.saku.designsystem.colorway.rememberColorwayCatalog
-import sjrah.saku.designsystem.components.LocalSakuChrome
-import sjrah.saku.designsystem.components.SakuDock
-import sjrah.saku.designsystem.components.SakuDockItem
-import sjrah.saku.designsystem.components.SakuToastData
-import sjrah.saku.designsystem.components.SakuToastDuration
-import sjrah.saku.designsystem.components.SakuToastHost
-import sjrah.saku.designsystem.components.SakuToastProvider
-import sjrah.saku.designsystem.components.SakuToastState
-import sjrah.saku.designsystem.components.SakuToastTone
-import sjrah.saku.designsystem.components.rememberSakuToastState
-import sjrah.saku.designsystem.components.rememberSakuChromeState
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.colorway.*
+import sjrah.saku.designsystem.components.*
+import sjrah.saku.domain.*
 import sjrah.saku.feature.addrecord.AddRecordScreen
 import sjrah.saku.feature.commitment.AddCommitmentScreen
 import sjrah.saku.feature.aiplanner.AiPlannerScreen
@@ -53,29 +40,10 @@ import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.expenses.ExpensesSegment
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
-import sjrah.saku.domain.BudgetPeriod
-import sjrah.saku.domain.CalendarDay
 import sjrah.saku.feature.funds.AddAssetScreen
 import sjrah.saku.feature.funds.AddGoalScreen
 import sjrah.saku.feature.funds.FundsFilter
-import sjrah.saku.domain.Liquidity
-import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatMoney
-import sjrah.saku.domain.Commitment
-import sjrah.saku.domain.CommitmentKind
-import sjrah.saku.domain.CommitmentLedger
-import sjrah.saku.domain.sampleBudget
-import sjrah.saku.domain.sampleCommitments
-import sjrah.saku.domain.samplePortfolio
-import sjrah.saku.domain.plus
 import sjrah.saku.feature.funds.AddAssetMode
-import sjrah.saku.domain.PeriodSelection
-import sjrah.saku.domain.SakuLanguage
-import sjrah.saku.domain.SakuUser
-import sjrah.saku.domain.SampleUser
-import sjrah.saku.domain.SakuPreferences
-import sjrah.saku.domain.newInbox
-import sjrah.saku.domain.sampleToday
 import sjrah.saku.feature.onboarding.OnboardingDraft
 import sjrah.saku.feature.onboarding.OnboardingStep
 import sjrah.saku.feature.onboarding.OnboardingScreen
@@ -92,7 +60,6 @@ import sjrah.saku.navigation.SakuTab
 import sjrah.saku.navigation.rememberSakuNavigator
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.SakuStringsProvider
-import sjrah.saku.designsystem.rememberSakuAppearanceState
 
 /**
  * The app shell: a phone-width column on desktop, the current destination, and the floating tab bar.

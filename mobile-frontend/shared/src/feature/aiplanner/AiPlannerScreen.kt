@@ -31,35 +31,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.LocalSakuCurrency
-import sjrah.saku.designsystem.SakuBrandIcons
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.BodyLevel
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.MonoLevel
-import sjrah.saku.designsystem.components.SakuBody
-import sjrah.saku.designsystem.components.SakuChatAttachment
-import sjrah.saku.designsystem.components.SakuChatBubble
-import sjrah.saku.designsystem.components.SakuChatSource
-import sjrah.saku.designsystem.components.SakuChatSources
-import sjrah.saku.designsystem.components.SakuChatComposer
-import sjrah.saku.designsystem.components.SakuChatReasoning
-import sjrah.saku.designsystem.components.SakuChatRole
-import sjrah.saku.designsystem.components.SakuChatStat
-import sjrah.saku.designsystem.components.SakuChatStatGrid
-import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuChromeScaffold
-import sjrah.saku.designsystem.components.SakuChromeScrollDriver
-import sjrah.saku.designsystem.components.SakuFloatingHeader
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuMono
-import sjrah.saku.designsystem.components.SakuNotificationsAction
-import sjrah.saku.designsystem.components.SakuText
-import sjrah.saku.designsystem.components.rememberSakuChrome
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
+import sjrah.saku.domain.*
 import sjrah.saku.localization.*
-import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatMoney
-import sjrah.saku.domain.samplePortfolio
 
 /**
  * Saku AI (design: `design/screens/ai_financial_planner_chat`).

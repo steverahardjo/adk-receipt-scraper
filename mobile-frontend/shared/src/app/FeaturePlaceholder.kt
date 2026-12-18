@@ -10,17 +10,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.BodyLevel
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuBody
-import sjrah.saku.designsystem.components.SakuCard
-import sjrah.saku.designsystem.components.SakuIconButton
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuMono
-import sjrah.saku.designsystem.components.SakuThemeToggle
-import sjrah.saku.designsystem.components.SakuTopBar
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
 
 /**
  * A scaffold for destinations that only exist as design references so far.

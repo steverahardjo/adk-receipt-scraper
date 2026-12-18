@@ -35,9 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuShapes
-import sjrah.saku.designsystem.SakuTheme
+import sjrah.saku.designsystem.*
 
 /**
  * One figure in a grid of four: a micro-label, a number, and an optional caption.

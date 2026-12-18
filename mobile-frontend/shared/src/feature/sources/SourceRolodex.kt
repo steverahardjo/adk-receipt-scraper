@@ -38,22 +38,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.SakuIcons
-import sjrah.saku.designsystem.SakuShapes
-import sjrah.saku.designsystem.SakuTheme
-import sjrah.saku.designsystem.components.LabelLevel
-import sjrah.saku.designsystem.components.SakuHeadline
-import sjrah.saku.designsystem.components.SakuLabel
-import sjrah.saku.designsystem.components.SakuCardFace
-import sjrah.saku.designsystem.components.SakuCardFaces
-import sjrah.saku.designsystem.components.SakuCardNetwork
-import sjrah.saku.designsystem.components.MonoLevel
-import sjrah.saku.designsystem.components.SakuMono
-import sjrah.saku.designsystem.components.SakuPaymentCard
-import sjrah.saku.designsystem.components.SakuTag
-import sjrah.saku.designsystem.components.SakuTitle
-import sjrah.saku.designsystem.components.TitleLevel
-import sjrah.saku.designsystem.components.HeadlineLevel
+import sjrah.saku.designsystem.*
+import sjrah.saku.designsystem.components.*
 
 /** How far one card behind the active one peeks above it. */
 private val DeckPeek = 8.dp
