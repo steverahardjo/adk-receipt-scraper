@@ -4,25 +4,49 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
- * Grouped `$2,210.00` formatting; cents in, presentation out.
+ * The currencies the app can hold its figures in.
+ *
+ * Amounts stay whole hundredths of the active currency whichever it is, so sums and comparisons never
+ * take a floating-point detour; [decimals] only decides how many of those hundredths the user sees and
+ * can type.
+ */
+enum class SakuCurrency(val code: String, val symbol: String, val decimals: Int) {
+    Usd("USD", "$", 2),
+    Idr("IDR", "Rp", 0),
+    Eur("EUR", "€", 2),
+    ;
+
+    /** `$` and `€` sit against the figure; `Rp` stands apart from it: `Rp 1,250`. */
+    val prefix: String get() = if (symbol.all { it.isLetter() }) "$symbol " else symbol
+}
+
+/**
+ * Grouped `$2,210.00` / `Rp 2,210` / `€2,210.00` formatting; cents in, presentation out.
  *
  * Amounts live as whole cents everywhere in the app so the figures the screens show can be summed
- * and compared without a floating-point detour.
+ * and compared without a floating-point detour. A zero-decimal currency ([SakuCurrency.Idr]) shows
+ * whole units, rounded to the nearest one on the way out; storage stays in hundredths.
  *
- * @param compact drops a zero cent part, so caps and `spent / cap` pairs stay on one line:
+ * @param compact drops a zero fraction, so caps and `spent / cap` pairs stay on one line:
  *   `$412 / $500` instead of `$412.00 / $500.00`.
  */
-fun formatUsd(cents: Int, compact: Boolean = false): String {
+fun formatMoney(cents: Int, currency: SakuCurrency, compact: Boolean = false): String {
     val sign = if (cents < 0) "-" else ""
-    val absolute = abs(cents)
-    val dollars = (absolute / 100).toString()
+    val absolute = abs(cents.toLong())
+    val whole = when (currency.decimals) {
+        0 -> (absolute + 50) / 100
+        else -> absolute / 100
+    }
+    val grouped = whole.toString()
         .reversed()
         .chunked(3)
         .joinToString(",")
         .reversed()
-    val remainder = absolute % 100
-    if (compact && remainder == 0) return "$sign\$$dollars"
-    return "$sign\$$dollars.${remainder.toString().padStart(2, '0')}"
+
+    if (currency.decimals == 0) return "$sign${currency.prefix}$grouped"
+    val remainder = (absolute % 100).toInt()
+    if (compact && remainder == 0) return "$sign${currency.prefix}$grouped"
+    return "$sign${currency.prefix}$grouped.${remainder.toString().padStart(2, '0')}"
 }
 
 /**
@@ -30,22 +54,23 @@ fun formatUsd(cents: Int, compact: Boolean = false): String {
  *
  * Typing is not accounting: the same field has to survive a currency mark, a grouped thousands
  * separator and a missing cent part, and it must not invent a 0 out of an empty string — `null` means
- * "not known", which is a different answer from "nothing".
+ * "not known", which is a different answer from "nothing". A zero-decimal currency ignores any
+ * fraction typed after the point and stores whole units as hundredths (`Rp 1,250` → `125_000`).
  */
-fun parseUsdToCents(input: String): Int? {
+fun parseMoneyToCents(input: String, currency: SakuCurrency): Int? {
     val digits = input.filter { it.isDigit() || it == '.' }
     if (digits.none { it.isDigit() }) return null
 
     val firstDot = digits.indexOf('.')
     val wholePart = (if (firstDot < 0) digits else digits.substring(0, firstDot)).take(MAX_WHOLE_DIGITS)
-    val centPart = if (firstDot < 0) {
+    val whole = wholePart.ifEmpty { "0" }.toLongOrNull() ?: return null
+
+    val fraction = if (currency.decimals == 0 || firstDot < 0) {
         ""
     } else {
-        digits.substring(firstDot + 1).filter { it.isDigit() }.take(2)
+        digits.substring(firstDot + 1).filter { it.isDigit() }.take(currency.decimals)
     }
-
-    val whole = wholePart.ifEmpty { "0" }.toLongOrNull() ?: return null
-    val cents = whole * 100 + centPart.padEnd(2, '0').toInt()
+    val cents = whole * 100 + fraction.padEnd(2, '0').toInt()
     return cents.takeIf { it <= Int.MAX_VALUE }?.toInt()
 }
 
@@ -53,20 +78,36 @@ fun parseUsdToCents(input: String): Int? {
 private const val MAX_WHOLE_DIGITS = 9
 
 /**
- * Keeps a money field to `digits[.digits]` with at most two decimals and nine whole digits.
+ * Keeps a money field to `digits[.digits]` with at most [SakuCurrency.decimals] decimals and nine
+ * whole digits.
  *
  * Runs on every keystroke, so it only removes what the field cannot hold — it never reformats the
  * rest, because rewriting a figure under someone's caret is how a form loses the number they typed.
+ * A zero-decimal currency refuses the point outright.
  */
-fun sanitizeUsdInput(input: String): String {
+fun sanitizeMoneyInput(input: String, currency: SakuCurrency): String {
     val filtered = input.filter { it.isDigit() || it == '.' }
     val firstDot = filtered.indexOf('.')
+    if (currency.decimals == 0) {
+        val whole = if (firstDot < 0) filtered else filtered.substring(0, firstDot)
+        return whole.take(MAX_WHOLE_DIGITS)
+    }
     if (firstDot < 0) return filtered.take(MAX_WHOLE_DIGITS)
 
     val whole = filtered.substring(0, firstDot).take(MAX_WHOLE_DIGITS)
-    val decimals = filtered.substring(firstDot + 1).filter { it.isDigit() }.take(2)
+    val decimals = filtered.substring(firstDot + 1).filter { it.isDigit() }.take(currency.decimals)
     return "$whole.$decimals"
 }
+
+/** USD shorthand kept while call sites move to [formatMoney]. */
+fun formatUsd(cents: Int, compact: Boolean = false): String =
+    formatMoney(cents, SakuCurrency.Usd, compact)
+
+/** USD shorthand kept while call sites move to [parseMoneyToCents]. */
+fun parseUsdToCents(input: String): Int? = parseMoneyToCents(input, SakuCurrency.Usd)
+
+/** USD shorthand kept while call sites move to [sanitizeMoneyInput]. */
+fun sanitizeUsdInput(input: String): String = sanitizeMoneyInput(input, SakuCurrency.Usd)
 
 /** `221000` → `2.2`: one decimal below 10k, whole thousands above, for chart centres. */
 fun formatThousandsCompact(cents: Int): String {
