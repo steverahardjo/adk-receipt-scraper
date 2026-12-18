@@ -2,7 +2,7 @@ package sjrah.saku.feature.expenses
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import sjrah.saku.designsystem.components.*
+import sjrah.saku.designsystem.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.ExpensesStrings
 

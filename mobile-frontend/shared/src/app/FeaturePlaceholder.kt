@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 
 /**
  * A scaffold for destinations that only exist as design references so far.
@@ -73,7 +72,7 @@ fun FeaturePlaceholder(
                 )
                 SakuMono(
                     text = designReference,
-                    level = sjrah.saku.designsystem.components.MonoLevel.Small,
+                    level = sjrah.saku.designsystem.MonoLevel.Small,
                     color = colors.outline,
                 )
             }

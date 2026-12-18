@@ -27,8 +27,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
-import sjrah.saku.designsystem.components.charts.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill

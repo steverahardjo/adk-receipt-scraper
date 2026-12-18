@@ -4,7 +4,7 @@
  * Merged from `SakuVault.kt` and `SakuGoalCard.kt`:
  * one package, one register, and the seams between them are private helpers nobody imports.
  */
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
 

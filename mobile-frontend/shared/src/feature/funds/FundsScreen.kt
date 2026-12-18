@@ -23,7 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.feature.sources.SourceDetailOverlay
 import sjrah.saku.feature.sources.liquidSources
@@ -105,6 +104,8 @@ fun FundsScreen(
 
     SakuChromeScaffold(
         modifier = modifier.fillMaxSize(),
+        chrome = chrome,
+        scrimColor = colors.background,
         header = {
             SakuTopBar(
                 title = SakuStrings.current.funds.title,

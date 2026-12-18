@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.*
 
@@ -77,6 +76,7 @@ fun AddRecordScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
+        chrome = chrome,
         header = {
             SakuFloatingHeader(
                 title = copy.title,

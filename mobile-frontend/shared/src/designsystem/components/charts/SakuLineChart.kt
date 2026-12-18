@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.components.charts
+package sjrah.saku.designsystem
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -40,7 +40,6 @@ import com.patrykandpatrick.vico.compose.common.Insets
 import com.patrykandpatrick.vico.compose.common.component.rememberShapeComponent
 import com.patrykandpatrick.vico.compose.common.data.ExtraStore
 import kotlin.math.roundToInt
-import sjrah.saku.designsystem.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill

@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,8 +11,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.*
-
 /**
  * The uppercase mono rule that opens a read-only section: the title, a hairline filling the line,
  * and an optional trailing count or caveat.

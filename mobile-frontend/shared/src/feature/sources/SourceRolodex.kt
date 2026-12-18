@@ -39,7 +39,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 
 /** How far one card behind the active one peeks above it. */
 private val DeckPeek = 8.dp
@@ -371,7 +370,7 @@ private fun SourceGridCard(
             )
             SakuMono(
                 text = source.account.takeLast(4),
-                level = sjrah.saku.designsystem.components.MonoLevel.Small,
+                level = sjrah.saku.designsystem.MonoLevel.Small,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
             )

@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.colorway
+package sjrah.saku.designsystem
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.colorway
+package sjrah.saku.designsystem
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -6,8 +6,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import sjrah.saku.designsystem.*
-
 class ColorwayCatalogTest {
 
     private class FakeSource(private val files: List<ColorwayFile>) : ColorwaySource {

@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.PI
 import kotlin.math.sin
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 
 /**
  * The page backdrop reused by step 1: seven bar-chart columns rising from the bottom edge behind

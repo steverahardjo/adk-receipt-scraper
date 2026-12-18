@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -57,7 +57,6 @@ import kotlin.math.abs
 import kotlin.math.min
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 
 /** Semantic weight of a toast; picks the icon tile colour and the default icon. */

@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
 
@@ -36,6 +35,7 @@ fun LanguageSettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
+        chrome = chrome,
         header = {
             SakuFloatingHeader(
                 title = strings.app.name,

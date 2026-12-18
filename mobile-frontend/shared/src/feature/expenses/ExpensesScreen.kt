@@ -20,8 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
-import sjrah.saku.designsystem.components.charts.*
 import sjrah.saku.domain.*
 import sjrah.saku.saveExport
 import sjrah.saku.localization.*
@@ -211,6 +209,8 @@ fun ExpensesScreen(
 
     SakuChromeScaffold(
         modifier = modifier.fillMaxSize(),
+        chrome = chrome,
+        scrimColor = colors.background,
         header = {
             SakuTopBar(
                 title = SakuStrings.current.expenses.title,

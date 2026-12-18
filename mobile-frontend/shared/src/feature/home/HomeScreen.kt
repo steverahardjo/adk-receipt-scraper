@@ -30,7 +30,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.feature.expenses.CommitmentDetailHost
 import sjrah.saku.feature.expenses.rememberCommitmentDetailState
@@ -130,6 +129,8 @@ fun HomeScreen(
     ) {
         SakuChromeScaffold(
             modifier = Modifier.fillMaxSize(),
+            chrome = chrome,
+            scrimColor = colors.surfaceContainerLowest,
             header = {
                 // The header sits over the page: content scrolls under it and its pill fades out.
                 SakuTopBar(

@@ -21,7 +21,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.*
 import sjrah.saku.resources.Res

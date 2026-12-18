@@ -7,7 +7,7 @@
  * The navigation bar that used to live here became [SakuDock], which is a different object with a
  * different job — it carries the app's one create action — and no longer rides the collapse below.
  */
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,6 +46,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -57,7 +60,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 
 /**
@@ -73,7 +75,8 @@ import sjrah.saku.localization.SakuStrings
  *
  * Sits in the overlay layer above scrolling content (see [SakuChromeScaffold]) so the content can
  * scroll beneath it. Its pill surface is solid while the page rests at the top and fades to
- * transparent as the content slides under it; the bar itself never moves or hides.
+ * transparent as the content slides under it; the bar itself never moves or hides. The scaffold
+ * draws a page-coloured scrim behind it so the fading header never sits directly on scrolling text.
  */
 @Composable
 fun SakuTopBar(
@@ -400,12 +403,19 @@ private fun headerFade(chrome: SakuChromeState?): Float {
  *
  * [content] is measured at full size and receives the header's height as [topInset], so a page can
  * keep the same resting top spacing it had when the header sat above it. As the page scrolls, its
- * content travels beneath the header, whose pill surface fades via [SakuChromeState].
+ * content travels beneath the header, whose pill surface fades via [SakuChromeState]. A
+ * [scrimColor]-coloured fade is drawn behind the header while it is faded so scrolling content is
+ * masked under the title and actions instead of colliding with them.
+ *
+ * @param chrome drives the scrim's fade; pass the same state the header uses on pushed routes.
+ * @param scrimColor the page's own background colour, so the scrim blends into the page.
  */
 @Composable
 fun SakuChromeScaffold(
     modifier: Modifier = Modifier,
     header: @Composable () -> Unit,
+    chrome: SakuChromeState? = LocalSakuChrome.current,
+    scrimColor: Color = SakuTheme.colors.surface,
     content: @Composable (topInset: Dp) -> Unit,
 ) {
     SubcomposeLayout(modifier) { constraints ->
@@ -425,15 +435,55 @@ fun SakuChromeScaffold(
             headerPlaceables.maxOfOrNull { it.height } ?: 0,
             contentPlaceables.maxOfOrNull { it.height } ?: 0,
         )
+        val scrimHeight = headerHeight + ChromeScrimFalloff.roundToPx()
+        val scrimHold = if (scrimHeight > 0) headerHeight.toFloat() / scrimHeight else 0f
+        val scrimPlaceables = if (chrome != null && scrimHeight > 0 && width > 0) {
+            subcompose(ScrimSlot) {
+                SakuChromeScrim(chrome = chrome, color = scrimColor, holdFraction = scrimHold)
+            }.map { it.measure(Constraints.fixed(width, scrimHeight)) }
+        } else {
+            emptyList()
+        }
         layout(width, height) {
             contentPlaceables.forEach { it.placeRelative(0, 0) }
+            scrimPlaceables.forEach { it.placeRelative(0, 0) }
             headerPlaceables.forEach { it.placeRelative(0, 0) }
         }
     }
 }
 
+/** How far below the header the page-coloured scrim fades back out into the content. */
+private val ChromeScrimFalloff = 24.dp
+
+/**
+ * The page-coloured mask behind a faded header: opaque over the header's own height, then fading to
+ * transparent over [ChromeScrimFalloff] so scrolling content dissolves under the chrome.
+ */
+@Composable
+private fun SakuChromeScrim(
+    chrome: SakuChromeState,
+    color: Color,
+    holdFraction: Float,
+) {
+    val fade = headerFade(chrome)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0f to color.copy(alpha = fade),
+                        holdFraction to color.copy(alpha = fade),
+                        1f to color.copy(alpha = 0f),
+                    ),
+                ),
+            ),
+    )
+}
+
 private const val HeaderSlot = "sakuChromeHeader"
 private const val ContentSlot = "sakuChromeContent"
+private const val ScrimSlot = "sakuChromeScrim"
 
 /**
  * The profile avatar that opens settings: a monogram in the same 40dp circle as the header's icon

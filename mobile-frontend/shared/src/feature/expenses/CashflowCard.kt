@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 
 @Composable
 internal fun CashflowCard(

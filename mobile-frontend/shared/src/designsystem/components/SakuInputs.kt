@@ -4,7 +4,7 @@
  * Merged from `SakuTextField.kt`, `SakuSwitch.kt` and `SakuThemeToggle.kt`:
  * one package, one register, and the seams between them are private helpers nobody imports.
  */
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -46,7 +46,6 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.appearanceToggle
 

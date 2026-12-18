@@ -24,7 +24,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.*
 
@@ -110,6 +109,7 @@ fun AddGoalScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
+        chrome = chrome,
         header = {
             SakuFloatingHeader(
                 title = copy.newGoal,

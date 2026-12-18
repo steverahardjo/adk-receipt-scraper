@@ -1,6 +1,6 @@
 package sjrah.saku.feature.expenses
 
-import sjrah.saku.designsystem.components.*
+import sjrah.saku.designsystem.*
 import sjrah.saku.localization.ExpensesStrings
 import sjrah.saku.localization.fill
 

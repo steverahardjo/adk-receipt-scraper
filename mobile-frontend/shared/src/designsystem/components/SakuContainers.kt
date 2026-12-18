@@ -4,7 +4,7 @@
  * Merged from `SakuCard.kt`, `SakuListCard.kt`, `SakuSheet.kt` and `SakuDropdown.kt`:
  * one package, one register, and the seams between them are private helpers nobody imports.
  */
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.EaseOutCubic
@@ -60,7 +60,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 
 /**

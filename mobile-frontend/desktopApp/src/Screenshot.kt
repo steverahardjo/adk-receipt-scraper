@@ -1,12 +1,13 @@
 package sjrah.saku
 
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import org.jetbrains.skia.EncodedImageFormat
 import sjrah.saku.app.SakuPreviewApp
 import sjrah.saku.app.SakuPreviewOptions
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.feature.onboarding.OnboardingDraft
 import sjrah.saku.feature.onboarding.OnboardingStep
@@ -390,6 +391,30 @@ fun renderScreenshots(
                 duration = SakuToastDuration.Indefinite,
             ),
         ),
+        // The header stays pinned over scrolled content and fades its pill; these show the state
+        // that only appears once a page has moved under it.
+        *listOf(
+            "home" to SakuRoute.Tab(SakuTab.Home),
+            "funds" to SakuRoute.Tab(SakuTab.Funds),
+            "expenses" to SakuRoute.Tab(SakuTab.Expenses),
+            "ai-planner" to SakuRoute.Tab(SakuTab.AiPlanner),
+            "settings" to SakuRoute.Settings,
+        ).flatMap { (name, route) ->
+            listOf(
+                Capture(
+                    name = "scrolled-$name-dark",
+                    mode = SakuThemeMode.Dark,
+                    route = route,
+                    scroll = 320f,
+                ),
+                Capture(
+                    name = "scrolled-$name-light",
+                    mode = SakuThemeMode.Light,
+                    route = route,
+                    scroll = 320f,
+                ),
+            )
+        }.toTypedArray(),
     )
 
     val wanted = captures.filter { selected(it.name) }
@@ -407,6 +432,7 @@ fun renderScreenshots(
                     colorway = colorway ?: capture.preview.colorway,
                 ),
                 height = capture.height,
+                scroll = capture.scroll,
             ),
         )
         println("wrote ${file.path} (${file.length()} bytes)")
@@ -414,7 +440,7 @@ fun renderScreenshots(
     println("rendered ${wanted.size} of ${captures.size} captures")
 }
 
-/** One screenshot: a route, a theme, an optional toast, and an optional open pocket overlay. */
+/** One screenshot: a route, a theme, an optional toast, an open pocket overlay, and a scroll offset. */
 private data class Capture(
     val name: String,
     val mode: SakuThemeMode,
@@ -422,6 +448,7 @@ private data class Capture(
     val toast: SakuToastData? = null,
     val preview: SakuPreviewOptions = SakuPreviewOptions(),
     val height: Int = 884,
+    val scroll: Float = 0f,
 )
 
 private fun renderRoute(
@@ -430,6 +457,7 @@ private fun renderRoute(
     toast: SakuToastData? = null,
     preview: SakuPreviewOptions = SakuPreviewOptions(),
     height: Int = 884,
+    scroll: Float = 0f,
 ): ByteArray {
     val scene = ImageComposeScene(width = 390, height = height, density = Density(1f)) {
         SakuPreviewApp(
@@ -449,7 +477,22 @@ private fun renderRoute(
             Thread.sleep(50)
             scene.render(16_000_000L)
         }
-        scene.render(500_000_000L)
+        if (scroll != 0f) {
+            // A wheel event at the middle of the page drives the same scroll state a finger would.
+            scene.sendPointerEvent(
+                eventType = PointerEventType.Scroll,
+                position = Offset(195f, height / 2f),
+                scrollDelta = Offset(0f, scroll),
+            )
+            // Let the scroll state settle, then advance past the header fade/settle animations.
+            scene.render(16_000_000L)
+            repeat(4) {
+                Thread.sleep(50)
+                scene.render(100_000_000L)
+            }
+            scene.render(500_000_000L)
+            scene.render(1_000_000_000L)
+        }
         val image = scene.render(2_000_000_000L)
         return image.encodeToData(EncodedImageFormat.PNG)?.bytes
             ?: error("failed to encode screenshot")

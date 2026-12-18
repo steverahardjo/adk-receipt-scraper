@@ -24,7 +24,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
@@ -51,6 +50,7 @@ fun AiSettingsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
+        chrome = chrome,
         header = {
             SakuFloatingHeader(
                 title = strings.app.name,

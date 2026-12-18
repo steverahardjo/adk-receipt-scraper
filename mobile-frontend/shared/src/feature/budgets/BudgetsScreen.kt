@@ -22,8 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
-import sjrah.saku.designsystem.components.charts.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.*
 import kotlin.math.roundToInt
@@ -128,6 +126,7 @@ fun BudgetsScreen(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
+        chrome = chrome,
         header = {
             SakuFloatingHeader(
                 title = strings.app.name,

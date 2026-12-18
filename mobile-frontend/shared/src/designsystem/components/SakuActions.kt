@@ -4,7 +4,7 @@
  * Merged from `SakuButton.kt`, `SakuChip.kt` and `SakuSegmentedControl.kt`:
  * one package, one register, and the seams between them are private helpers nobody imports.
  */
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -43,8 +43,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.*
-
 /** Variants from the sticker sheet: `button-primary`, `button-with-icon` and the quiet `ghost`. */
 enum class SakuButtonVariant {
     /** Indigo-violet fill — one per screen, the primary commitment. */

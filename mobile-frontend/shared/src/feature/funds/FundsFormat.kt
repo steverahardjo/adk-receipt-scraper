@@ -2,7 +2,6 @@ package sjrah.saku.feature.funds
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.FundsStrings
 import sjrah.saku.localization.LabelStrings

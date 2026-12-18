@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -8,8 +8,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import sjrah.saku.designsystem.*
-
 /**
  * Typography components from the Saku sticker sheet: `typography-display`, `typography-body` and
  * `typography-label`.

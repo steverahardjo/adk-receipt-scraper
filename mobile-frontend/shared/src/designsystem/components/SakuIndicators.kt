@@ -4,7 +4,7 @@
  * Merged from `SakuStatTile.kt`, `SakuProgressBar.kt`, `SakuStratifiedBar.kt` and `SakuDuePill.kt`:
  * one package, one register, and the seams between them are private helpers nobody imports.
  */
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -35,8 +35,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
-import sjrah.saku.designsystem.*
-
 /**
  * One figure in a grid of four: a micro-label, a number, and an optional caption.
  *

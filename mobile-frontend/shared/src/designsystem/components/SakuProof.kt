@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.components
+package sjrah.saku.designsystem
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,7 +23,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import sjrah.saku.designsystem.*
 import sjrah.saku.localization.SakuStrings
 
 /** What a proof row draws: one photo, or one page of a document. */

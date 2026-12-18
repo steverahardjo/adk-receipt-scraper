@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.components.charts
+package sjrah.saku.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,9 +15,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
-
 /**
  * The legend rows that sit beside a [SakuDonutChart]: a colour dot, the category name and a
  * right-aligned tabular value.

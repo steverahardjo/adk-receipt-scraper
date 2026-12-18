@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.components.charts
+package sjrah.saku.designsystem
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -6,7 +6,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.patrykandpatrick.vico.compose.common.ProvideVicoTheme
 import com.patrykandpatrick.vico.compose.common.VicoTheme
-import sjrah.saku.designsystem.*
 import sjrah.saku.domain.*
 
 /** One segment of a [SakuDonutChart]. */

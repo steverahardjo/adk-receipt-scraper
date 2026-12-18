@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.colorway
+package sjrah.saku.designsystem
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color

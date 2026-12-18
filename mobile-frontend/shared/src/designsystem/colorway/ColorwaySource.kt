@@ -1,4 +1,4 @@
-package sjrah.saku.designsystem.colorway
+package sjrah.saku.designsystem
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -9,7 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlin.coroutines.cancellation.CancellationException
-import sjrah.saku.designsystem.*
 import sjrah.saku.resources.Res
 
 /** One colorway document as the source found it, before parsing. */

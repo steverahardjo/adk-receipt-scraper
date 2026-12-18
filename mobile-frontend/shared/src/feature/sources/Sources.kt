@@ -1,11 +1,11 @@
 package sjrah.saku.feature.sources
 
-import sjrah.saku.designsystem.components.*
+import sjrah.saku.designsystem.*
 import sjrah.saku.domain.*
 import sjrah.saku.localization.SakuStrings
+import sjrah.saku.localization.SourcesStrings
 import sjrah.saku.localization.assetKind
 import sjrah.saku.localization.fill
-import sjrah.saku.localization.SourcesStrings
 import kotlin.math.roundToInt
 
 /**

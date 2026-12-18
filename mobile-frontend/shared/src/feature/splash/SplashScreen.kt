@@ -26,7 +26,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import sjrah.saku.designsystem.*
-import sjrah.saku.designsystem.components.*
 import sjrah.saku.localization.SakuStrings
 
 /** Entrance: the mark settles in. */
@@ -148,7 +147,7 @@ fun SplashScreen(
                     translationY = wordmarkOffset.value
                 },
             ) {
-                SakuTitle(text = "Saku", level = sjrah.saku.designsystem.components.TitleLevel.Large)
+                SakuTitle(text = "Saku", level = sjrah.saku.designsystem.TitleLevel.Large)
                 SakuLabel(
                     text = SakuStrings.current.splash.subtitle,
                     level = LabelLevel.Medium,
