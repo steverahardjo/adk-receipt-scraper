@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.LocalSakuAppearance
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.designsystem.SakuColorway
@@ -193,6 +194,7 @@ private fun SakuDestination(
     val exit = tween<Float>(motion.surfaceExitDurationMillis, easing = motion.surfaceExitEasing)
 
     SakuStringsProvider(preferences.language) {
+        CompositionLocalProvider(LocalSakuCurrency provides preferences.currency) {
         val strings = SakuStrings.current
         val viewLabel = strings.app.view
         val savedTitle = strings.app.toastSaved
@@ -392,7 +394,7 @@ private fun SakuDestination(
                 )
             }
         }
-
+        }
     }
 }
 

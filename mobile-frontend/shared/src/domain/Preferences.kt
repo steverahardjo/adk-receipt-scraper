@@ -41,6 +41,7 @@ class SakuPreferences(
     watchedApps: Set<String> = defaultWatchedAppIds,
     // Preferences
     language: SakuLanguage = SakuLanguage.English,
+    currency: SakuCurrency = SakuCurrency.Usd,
     obfuscateNumbers: Boolean = false,
     rolloverUnusedCap: Boolean = false,
     // Notifications
@@ -99,6 +100,9 @@ class SakuPreferences(
     // Preferences
 
     var language by mutableStateOf(language)
+
+    /** The currency every amount is shown and typed in; amounts stay stored in its hundredths. */
+    var currency by mutableStateOf(currency)
 
     /** Masks balances behind dots until the figure is tapped — for over-the-shoulder moments. */
     var obfuscateNumbers by mutableStateOf(obfuscateNumbers)

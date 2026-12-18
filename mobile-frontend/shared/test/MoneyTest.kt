@@ -40,8 +40,18 @@ class MoneyTest {
         assertEquals("-84.20", decimalCents(-8_420))
         assertEquals("4700", amountInputText(470_000))
         assertEquals("4700.5", amountInputText(470_050))
+        assertEquals("4700", amountInputText(470_000, SakuCurrency.Idr))
+        assertEquals("470050", amountInputText(47_005_000, SakuCurrency.Idr))
         assertEquals("512", formatOneDecimal(512.0f))
         assertEquals("1.2", formatOneDecimal(1.2f))
+    }
+
+    @Test
+    fun `plain decimal figures follow the currency's decimals`() {
+        assertEquals("-84.20", decimalMoney(-8_420, SakuCurrency.Usd))
+        assertEquals("-84", decimalMoney(-8_420, SakuCurrency.Idr))
+        assertEquals("1250", decimalMoney(125_000, SakuCurrency.Idr))
+        assertEquals("1250", decimalMoney(124_950, SakuCurrency.Idr))
     }
 
     @Test

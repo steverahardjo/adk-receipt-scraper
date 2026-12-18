@@ -122,8 +122,24 @@ internal fun decimalCents(cents: Int): String {
     return "$sign${absolute / 100}.${(absolute % 100).toString().padStart(2, '0')}"
 }
 
+/**
+ * A bare figure for a spreadsheet or an amount field: two decimals for a two-decimal currency, whole
+ * units for a zero-decimal one (`84.20` / `-84.20` / `8420`).
+ */
+internal fun decimalMoney(cents: Int, currency: SakuCurrency): String {
+    if (currency.decimals > 0) return decimalCents(cents)
+    val sign = if (cents < 0) "-" else ""
+    val absolute = abs(cents.toLong())
+    return "$sign${(absolute + 50) / 100}"
+}
+
 /** `470000` → `4700`, `470050` → `4700.5` — the bare figure an amount field is prefilled with. */
-internal fun amountInputText(cents: Int): String = decimalCents(cents).trimEnd('0').trimEnd('.')
+internal fun amountInputText(cents: Int, currency: SakuCurrency = SakuCurrency.Usd): String =
+    if (currency.decimals == 0) {
+        decimalMoney(cents, currency)
+    } else {
+        decimalCents(cents).trimEnd('0').trimEnd('.')
+    }
 
 /** `512.0` → `512`, `1.2` → `1.2` — one decimal, dropped when it is zero. */
 internal fun formatOneDecimal(value: Float): String {
