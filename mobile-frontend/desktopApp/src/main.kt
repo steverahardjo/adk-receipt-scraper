@@ -10,6 +10,7 @@ import sjrah.saku.app.SakuPreviewOptions
 import sjrah.saku.designsystem.SakuColorway
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.domain.SakuLanguage
+import sjrah.saku.feature.onboarding.OnboardingStep
 import sjrah.saku.navigation.SakuRoute
 import sjrah.saku.navigation.SakuTab
 
@@ -35,7 +36,12 @@ fun main(args: Array<String>) {
     }
 
     // Direct-route preview mode: `./kotlin run -m desktopApp -- --route expenses --appearance dark`.
-    val start = args.valueFor("--route")?.let(::parseRoute)
+    // The wizard opens at a chosen step with `--route onboarding --step 3` (or `onboarding-3`).
+    val routeArg = args.valueFor("--route")
+    val start = routeArg?.let(::parseRoute)
+    val stepArg = args.valueFor("--step")
+        ?: routeArg?.takeIf { it.lowercase().startsWith("onboarding-") }?.substringAfter('-')
+    val onboardingStep = stepArg?.let(::parseOnboardingStep) ?: OnboardingStep.SignIn
     val appearance = args.valueFor("--appearance")?.let(::parseAppearance) ?: SakuThemeMode.System
     val language = args.valueFor("--language")?.let(::parseLanguage) ?: SakuLanguage.English
     val colorway = args.valueFor("--colorway")?.let(::parseColorway) ?: SakuColorway.Indigo
@@ -52,7 +58,11 @@ fun main(args: Array<String>) {
                 SakuPreviewApp(
                     start = start,
                     appearance = appearance,
-                    preview = SakuPreviewOptions(language = language, colorway = colorway),
+                    preview = SakuPreviewOptions(
+                        language = language,
+                        colorway = colorway,
+                        onboardingStep = onboardingStep,
+                    ),
                 )
             }
         }
@@ -80,8 +90,16 @@ private fun parseRoute(value: String): SakuRoute = when (value.lowercase()) {
     "settings-rates" -> SakuRoute.SettingsRates
     "settings-language" -> SakuRoute.SettingsLanguage
     "daemon-apps" -> SakuRoute.DaemonApps
-    else -> error("Unknown route \"$value\". Try one of: splash, onboarding, home, funds, expenses, ai, add, goal, budgets, settings, settings-inbox, settings-ai, settings-rates, settings-language, daemon-apps.")
+    else -> if (value.lowercase().matches(Regex("onboarding-[1-7]"))) {
+        SakuRoute.Onboarding
+    } else {
+        error("Unknown route \"$value\". Try one of: splash, onboarding, onboarding-1..7, home, funds, expenses, ai, add, goal, budgets, settings, settings-inbox, settings-ai, settings-rates, settings-language, daemon-apps.")
+    }
 }
+
+private fun parseOnboardingStep(value: String): OnboardingStep =
+    value.toIntOrNull()?.let { OnboardingStep.entries.getOrNull(it - 1) }
+        ?: error("Unknown onboarding step \"$value\". Try 1..7.")
 
 private fun parseAppearance(value: String): SakuThemeMode = when (value.lowercase()) {
     "dark" -> SakuThemeMode.Dark

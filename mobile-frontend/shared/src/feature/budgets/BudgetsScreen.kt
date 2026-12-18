@@ -83,6 +83,8 @@ fun BudgetsScreen(
     modifier: Modifier = Modifier,
     /** The schedule the shell owns; only what is still owed is counted on top of `spent`. */
     commitments: CommitmentLedger = sampleCommitments,
+    /** The cap chosen during onboarding, if any; overrides December's starting cap. */
+    initialCapCents: Int? = null,
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
@@ -99,7 +101,12 @@ fun BudgetsScreen(
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState, chrome)
     // Cap edits are kept per period, so flipping back to November shows November's caps again.
-    val capOverrides = remember { mutableStateMapOf<String, Int>() }
+    // A cap chosen during onboarding starts the current period with that figure.
+    val capOverrides = remember(initialCapCents) {
+        mutableStateMapOf<String, Int>().apply {
+            initialCapCents?.let { put(capKey(BudgetPeriod.December, OverallCapKey), it) }
+        }
+    }
 
     val snapshot = remember(period) { sampleBudget(period) }
     // Settle first, then roll: a subscription the ledger already paid is in `spent` and must not

@@ -12,7 +12,10 @@ import sjrah.saku.designsystem.SakuColorway
 import sjrah.saku.designsystem.SakuThemeMode
 import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.Liquidity
+import sjrah.saku.domain.SakuCurrency
 import sjrah.saku.domain.SakuLanguage
+import sjrah.saku.feature.onboarding.OnboardingDraft
+import sjrah.saku.feature.onboarding.OnboardingStep
 import sjrah.saku.feature.funds.AddAssetMode
 import sjrah.saku.nfc.DEMO_HOLDING_PAYLOAD
 import sjrah.saku.navigation.SakuRoute
@@ -91,8 +94,36 @@ fun renderScreenshots(
             route = SakuRoute.AddCommitment(CommitmentKind.Booking),
             height = 1500,
         ),
-        Capture("onboarding-dark", SakuThemeMode.Dark, SakuRoute.Onboarding),
-        Capture("onboarding-light", SakuThemeMode.Light, SakuRoute.Onboarding),
+        // Every wizard step in both themes, plus one showing an Indonesian/IDR choice rendering the
+        // remaining steps before the draft is applied.
+        *OnboardingStep.entries.flatMap { step ->
+            listOf(
+                Capture(
+                    name = "onboarding-${step.number}-dark",
+                    mode = SakuThemeMode.Dark,
+                    route = SakuRoute.Onboarding,
+                    preview = SakuPreviewOptions(onboardingStep = step),
+                ),
+                Capture(
+                    name = "onboarding-${step.number}-light",
+                    mode = SakuThemeMode.Light,
+                    route = SakuRoute.Onboarding,
+                    preview = SakuPreviewOptions(onboardingStep = step),
+                ),
+            )
+        }.toTypedArray(),
+        Capture(
+            name = "onboarding-3-id-idr-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Onboarding,
+            preview = SakuPreviewOptions(
+                onboardingStep = OnboardingStep.Currency,
+                onboardingDraft = OnboardingDraft(
+                    language = SakuLanguage.Indonesian,
+                    currency = SakuCurrency.Idr,
+                ),
+            ),
+        ),
         Capture("ai-planner-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.AiPlanner), height = 1500),
         Capture("ai-planner-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.AiPlanner), height = 1500),
         Capture(

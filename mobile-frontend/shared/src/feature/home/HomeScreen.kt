@@ -70,6 +70,7 @@ import sjrah.saku.domain.sampleMonth
 import sjrah.saku.feature.expenses.ExpenseRows
 import sjrah.saku.feature.expenses.TransactionDetailHost
 import sjrah.saku.feature.expenses.rememberTransactionDetailState
+import sjrah.saku.domain.SakuUser
 import sjrah.saku.domain.SampleUser
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
@@ -106,6 +107,8 @@ fun HomeScreen(
     budget: BudgetSnapshot = sampleBudget(BudgetPeriod.December),
     /** The schedule; settled and rolled here, because the fixture is written as it was entered. */
     commitments: CommitmentLedger = sampleCommitments,
+    /** The signed-in profile; the shell owns it so onboarding's name lands on the avatar. */
+    user: SakuUser = SampleUser,
     /** Writes a settled or cancelled commitment back, so the ledger the shell owns stays the truth. */
     onCommitmentsChange: (CommitmentLedger) -> Unit = {},
     /** Hero page to start on, as an index into [HeroPage]; the screenshot harness opens the charts. */
@@ -213,7 +216,7 @@ fun HomeScreen(
                     // The face belongs with the person, not with the system: settings stays one tap
                     // from the top of the app without sitting in a bar every tab shares.
                     SakuProfileButton(
-                        initials = SampleUser.initials,
+                        initials = user.initials,
                         onClick = onOpenSettings,
                     )
                 }

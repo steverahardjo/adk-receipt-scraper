@@ -52,6 +52,7 @@ import sjrah.saku.feature.expenses.ExpensesScreen
 import sjrah.saku.feature.expenses.ExpensesSegment
 import sjrah.saku.feature.funds.FundsScreen
 import sjrah.saku.feature.home.HomeScreen
+import sjrah.saku.domain.BudgetPeriod
 import sjrah.saku.domain.CalendarDay
 import sjrah.saku.feature.funds.AddAssetScreen
 import sjrah.saku.feature.funds.AddGoalScreen
@@ -62,12 +63,15 @@ import sjrah.saku.domain.formatMoney
 import sjrah.saku.domain.Commitment
 import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.CommitmentLedger
+import sjrah.saku.domain.sampleBudget
 import sjrah.saku.domain.sampleCommitments
 import sjrah.saku.domain.samplePortfolio
 import sjrah.saku.domain.plus
 import sjrah.saku.feature.funds.AddAssetMode
 import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.SakuLanguage
+import sjrah.saku.domain.SakuUser
+import sjrah.saku.domain.SampleUser
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.newInbox
 import sjrah.saku.domain.sampleToday
@@ -177,6 +181,9 @@ private fun SakuDestination(
     // The wizard's answers live in the shell so the provider below can preview language and currency
     // while the wizard is still open, and finishing can apply the whole draft in one go.
     var onboardingDraft by remember { mutableStateOf(preview.onboardingDraft) }
+    // The signed-in profile and the cap the wizard can set; both start at the sample values.
+    var user by remember { mutableStateOf(SampleUser) }
+    var monthlyCapCents by remember { mutableStateOf<Int?>(null) }
     // The vault too: a holding added on the add-holding route has to be in Funds and on Home the
     // moment the route closes, and the only honest way to get that is one copy in one place.
     var portfolio by remember { mutableStateOf(samplePortfolio) }
@@ -233,6 +240,25 @@ private fun SakuDestination(
                     onDraftChange = { onboardingDraft = it },
                     onFinish = { draft ->
                         onboardingDraft = draft
+                        user = draft.toUser()
+                        preferences.language = draft.language
+                        preferences.currency = draft.currency
+                        draft.capCents()?.takeIf { it > 0 }?.let { monthlyCapCents = it }
+                        var updated = portfolio
+                        draft.account
+                            ?.toAsset(updated, draft.currency, owedLabel = strings.funds.owed)
+                            ?.let { updated = updated + it }
+                        draft.goal
+                            ?.toGoal(updated, draft.currency)
+                            ?.let { updated = updated + it }
+                        portfolio = updated
+                        draft.bill
+                            ?.toCommitment(commitments, draft.currency)
+                            ?.let { commitments = commitments + it }
+                        draft.reminders?.let {
+                            preferences.billDateAlerts = it.billDateAlerts
+                            preferences.budgetAlerts = it.budgetAlerts
+                        }
                         navigator.resetTo(SakuRoute.Tab(SakuTab.Home))
                     },
                     initialStep = preview.onboardingStep,
@@ -247,6 +273,8 @@ private fun SakuDestination(
                     portfolio = portfolio,
                     commitments = commitments,
                     onCommitmentsChange = { commitments = it },
+                    user = user,
+                    monthlyCapCents = monthlyCapCents,
                     fundsLane = fundsLane,
                     onFundsLaneChange = { fundsLane = it },
                     preview = preview,
@@ -282,6 +310,7 @@ private fun SakuDestination(
                 SakuRoute.Budgets -> BudgetsScreen(
                     onBack = { navigator.back() },
                     commitments = commitments,
+                    initialCapCents = monthlyCapCents,
                 )
 
                 is SakuRoute.AddCommitment -> AddCommitmentScreen(
@@ -366,6 +395,7 @@ private fun SakuDestination(
 
                 SakuRoute.Settings -> SettingsScreen(
                     preferences = preferences,
+                    user = user,
                     onBack = { navigator.back() },
                     onOpenBudgets = { navigator.navigateTo(SakuRoute.Budgets) },
                     onOpenInbox = { navigator.navigateTo(SakuRoute.SettingsInbox) },
@@ -373,7 +403,10 @@ private fun SakuDestination(
                     onOpenRates = { navigator.navigateTo(SakuRoute.SettingsRates) },
                     onOpenLanguage = { navigator.navigateTo(SakuRoute.SettingsLanguage) },
                     onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },
-                    onSignOut = { navigator.resetTo(SakuRoute.Onboarding) },
+                    onSignOut = {
+                        onboardingDraft = OnboardingDraft()
+                        navigator.resetTo(SakuRoute.Onboarding)
+                    },
                 )
 
                 SakuRoute.SettingsInbox -> InboxSettingsScreen(
@@ -441,6 +474,8 @@ private fun TabbedDestination(
     portfolio: PortfolioSnapshot = samplePortfolio,
     commitments: CommitmentLedger = sampleCommitments,
     onCommitmentsChange: (CommitmentLedger) -> Unit = {},
+    user: SakuUser = SampleUser,
+    monthlyCapCents: Int? = null,
     fundsLane: Liquidity = Liquidity.Liquid,
     onFundsLaneChange: (Liquidity) -> Unit = {},
     preview: SakuPreviewOptions = SakuPreviewOptions(),
@@ -467,6 +502,10 @@ private fun TabbedDestination(
                     portfolio = portfolio,
                     commitments = commitments,
                     onCommitmentsChange = onCommitmentsChange,
+                    user = user,
+                    budget = sampleBudget(BudgetPeriod.December).let {
+                        if (monthlyCapCents != null) it.copy(capCents = monthlyCapCents) else it
+                    },
                     onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
                     onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
                     onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
