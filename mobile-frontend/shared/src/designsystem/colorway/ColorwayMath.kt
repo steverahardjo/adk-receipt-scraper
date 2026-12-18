@@ -82,4 +82,19 @@ internal object ColorwayMath {
         } else {
             Ink
         }
+
+    /**
+     * Nudges [color] toward white or black, whichever [background] calls for, until it reaches
+     * [minContrast] against it. Used by the derived-mode rules so a generated palette stays readable.
+     */
+    fun readable(color: Color, background: Color, minContrast: Float = 4.5f): Color {
+        if (contrastRatio(color, background) >= minContrast) return color
+        val toward = if (relativeLuminance(background) < 0.5) Color.White else Color.Black
+        var current = color
+        repeat(100) {
+            current = mix(current, toward, 0.02f)
+            if (contrastRatio(current, background) >= minContrast) return current
+        }
+        return current
+    }
 }

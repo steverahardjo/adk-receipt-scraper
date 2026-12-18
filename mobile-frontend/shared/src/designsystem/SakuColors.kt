@@ -54,6 +54,8 @@ data class SakuSemanticColors(
     val positive: Color,
     /** Coral used for overspending, losses and outflows. */
     val negative: Color,
+    /** Amber used for scheduled or unsettled figures still waiting on a date. */
+    val pending: Color,
 )
 
 internal val SakuLightSemanticColors = SakuSemanticColors(
@@ -67,6 +69,7 @@ internal val SakuLightSemanticColors = SakuSemanticColors(
     onWarningContainer = Color(0xFF78350F),
     positive = SakuPalette.PositiveLight,
     negative = Color(0xFFBA1A1A),
+    pending = Color(0xFFF59E0B),
 )
 
 internal val SakuDarkSemanticColors = SakuSemanticColors(
@@ -80,6 +83,7 @@ internal val SakuDarkSemanticColors = SakuSemanticColors(
     onWarningContainer = Color(0xFFFFDCC0),
     positive = SakuPalette.PositiveDark,
     negative = Color(0xFFFFB4AB),
+    pending = Color(0xFFFFB867),
 )
 
 internal val LocalSakuSemanticColors = staticCompositionLocalOf { SakuDarkSemanticColors }

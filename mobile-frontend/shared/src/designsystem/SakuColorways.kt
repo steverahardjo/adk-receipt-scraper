@@ -157,6 +157,7 @@ internal val VampireColorwayPalette = SakuColorwayPalette(
         onWarningContainer = Color(0xFF78350F),
         positive = Color(0xFF059669),
         negative = Color(0xFFBA1A1A),
+        pending = Color(0xFFF59E0B),
     ),
     darkSemantic = SakuSemanticColors(
         success = Color(0xFF50FA7B),
@@ -169,5 +170,6 @@ internal val VampireColorwayPalette = SakuColorwayPalette(
         onWarningContainer = Color(0xFFFFE0B2),
         positive = Color(0xFF50FA7B),
         negative = Color(0xFFFF5555),
+        pending = Color(0xFFFFCB6B),
     ),
 )
