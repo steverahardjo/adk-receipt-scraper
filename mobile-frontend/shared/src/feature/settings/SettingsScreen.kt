@@ -15,12 +15,11 @@ import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
 import sjrah.saku.designsystem.icon
-import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScaffold
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuNotificationsAction
 import sjrah.saku.designsystem.components.rememberSakuChromeState
-import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.domain.SakuUser
 import sjrah.saku.domain.SampleUser
@@ -66,27 +65,27 @@ fun SettingsScreen(
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState, chrome)
 
-    Column(
+    SakuChromeScaffold(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
-    ) {
-        SakuFloatingHeader(
-            title = SakuStrings.current.settings.title,
-            subtitle = SakuStrings.current.settings.subtitle,
-            onBack = onBack,
-            modifier = Modifier
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
-                .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = { SakuNotificationsAction() },
-        )
-
+        header = {
+            SakuFloatingHeader(
+                title = SakuStrings.current.settings.title,
+                subtitle = SakuStrings.current.settings.subtitle,
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+                chrome = chrome,
+                actions = { SakuNotificationsAction() },
+            )
+        },
+    ) { topInset ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
-                .padding(top = spacing.lg, bottom = spacing.xl),
+                .padding(top = topInset + spacing.lg, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.section),
         ) {
             ProfileCard(user)

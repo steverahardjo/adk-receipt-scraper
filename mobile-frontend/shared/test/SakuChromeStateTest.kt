@@ -1,57 +1,48 @@
 package sjrah.saku.designsystem.components
 
 import kotlin.test.Test
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 class SakuChromeStateTest {
 
-    private val trigger = 72f
+    private val fade = 48f
 
     @Test
-    fun `starts expanded`() {
-        assertFalse(SakuChromeState(trigger).collapsed)
+    fun `starts solid at the top`() {
+        assertEquals(0f, SakuChromeState(fade).scrollFraction)
     }
 
     @Test
-    fun `collapses once the finger travels past the trigger`() {
-        val state = SakuChromeState(trigger)
-        state.onScroll(40f)
-        assertFalse(state.collapsed, "halfway there should not collapse")
-        state.onScroll(40f)
-        assertTrue(state.collapsed)
+    fun `tracks scroll distance proportionally to the fade distance`() {
+        val state = SakuChromeState(fade)
+        state.onScroll(fade / 2f)
+        assertEquals(0.5f, state.scrollFraction, 0.0001f)
+        state.onScroll(fade)
+        assertEquals(1f, state.scrollFraction)
     }
 
     @Test
-    fun `jitter under the trigger leaves the chrome alone`() {
-        val state = SakuChromeState(trigger)
-        repeat(10) { state.onScroll(5f) }
-        assertFalse(state.collapsed)
+    fun `clamps overscroll and long scrolls`() {
+        val state = SakuChromeState(fade)
+        state.onScroll(-20f)
+        assertEquals(0f, state.scrollFraction)
+        state.onScroll(10_000f)
+        assertEquals(1f, state.scrollFraction)
     }
 
     @Test
-    fun `expands again on an up scroll`() {
-        val state = SakuChromeState(trigger).apply { onScroll(trigger) }
-        assertTrue(state.collapsed)
-        state.onScroll(-trigger)
-        assertFalse(state.collapsed)
+    fun `returning to the top makes the header solid again`() {
+        val state = SakuChromeState(fade).apply { onScroll(fade) }
+        state.onScroll(0f)
+        assertEquals(0f, state.scrollFraction)
     }
 
     @Test
-    fun `a direction change discards the progress made the other way`() {
-        val state = SakuChromeState(trigger)
-        // 50 down then 50 up: an overscroll and rebound, not a collapse.
-        state.onScroll(50f)
-        state.onScroll(-30f)
-        state.onScroll(30f)
-        assertFalse(state.collapsed)
-    }
-
-    @Test
-    fun `expand is idempotent`() {
-        val state = SakuChromeState(trigger)
-        state.expand()
-        state.expand()
-        assertFalse(state.collapsed)
+    fun `reset clears the scroll progress`() {
+        val state = SakuChromeState(fade).apply { onScroll(fade / 2f) }
+        state.reset()
+        assertEquals(0f, state.scrollFraction)
+        state.reset()
+        assertEquals(0f, state.scrollFraction)
     }
 }

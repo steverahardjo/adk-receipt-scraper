@@ -39,6 +39,8 @@ import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuBody
 import sjrah.saku.designsystem.components.SakuButton
+import sjrah.saku.designsystem.components.SakuChromeScaffold
+import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipPicker
 import sjrah.saku.designsystem.components.SakuChipVariant
@@ -52,6 +54,7 @@ import sjrah.saku.designsystem.components.SakuTitle
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.SakuTextField
 import sjrah.saku.designsystem.components.SakuText
+import sjrah.saku.designsystem.components.rememberSakuChromeState
 import sjrah.saku.domain.TransactionKind
 import sjrah.saku.domain.sanitizeMoneyInput
 import sjrah.saku.localization.*
@@ -90,32 +93,38 @@ fun AddRecordScreen(
     var source by remember { mutableStateOf(SourceAccounts.first()) }
     var category by remember { mutableStateOf(categories.first()) }
 
-    Column(
+    val chrome = rememberSakuChromeState()
+    val scrollState = rememberScrollState()
+    SakuChromeScrollDriver(scrollState, chrome)
+
+    SakuChromeScaffold(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
-    ) {
-        SakuFloatingHeader(
-            title = copy.title,
-            subtitle = copy.subtitle,
-            onBack = onBack,
-            modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
-            actions = {
-                SakuHeaderAction(
-                    icon = SakuIcons.DocumentScanner,
-                    contentDescription = copy.scanAction,
-                    onClick = { mode = EntryMode.Ocr },
-                    highlighted = true,
-                )
-            },
-        )
-
+        header = {
+            SakuFloatingHeader(
+                title = copy.title,
+                subtitle = copy.subtitle,
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+                chrome = chrome,
+                actions = {
+                    SakuHeaderAction(
+                        icon = SakuIcons.DocumentScanner,
+                        contentDescription = copy.scanAction,
+                        onClick = { mode = EntryMode.Ocr },
+                        highlighted = true,
+                    )
+                },
+            )
+        },
+    ) { topInset ->
         Column(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .fillMaxSize()
+                .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
-                .padding(top = spacing.lg, bottom = spacing.xl),
+                .padding(top = topInset + spacing.lg, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.section),
         ) {
             SakuSegmentedControl(

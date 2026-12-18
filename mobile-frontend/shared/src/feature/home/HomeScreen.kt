@@ -36,7 +36,6 @@ import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
-import sjrah.saku.designsystem.components.SakuChromeEdge
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuDeltaBadge
 import sjrah.saku.designsystem.components.SakuDisplay
@@ -44,10 +43,10 @@ import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuProfileButton
 import sjrah.saku.designsystem.components.SakuSectionHeader
 import sjrah.saku.designsystem.components.SakuStatTile
+import sjrah.saku.designsystem.components.SakuChromeScaffold
 import sjrah.saku.designsystem.components.SakuTopBar
 import sjrah.saku.designsystem.components.SakuTopBarActions
 import sjrah.saku.designsystem.components.rememberSakuChrome
-import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.PortfolioSnapshot
@@ -163,31 +162,30 @@ fun HomeScreen(
             .fillMaxSize()
             .background(colors.surfaceContainerLowest),
     ) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize(),
-    ) {
-        // Floating header rides the shell's chrome state: it slides away as the page scrolls down
-        // and comes back on the way up, rather than covering the pockets it is summarising.
-        SakuTopBar(
-            title = SakuStrings.current.home.title,
-            modifier = Modifier
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
-                .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = { SakuTopBarActions() },
-        )
-
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState),
-        ) {
+        SakuChromeScaffold(
+            modifier = Modifier.fillMaxSize(),
+            header = {
+                // The header sits over the page: content scrolls under it and its pill fades out.
+                SakuTopBar(
+                    title = SakuStrings.current.home.title,
+                    modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+                    chrome = chrome,
+                    actions = { SakuTopBarActions() },
+                )
+            },
+        ) { topInset ->
             Column(
-                modifier = Modifier.padding(
-                    start = spacing.pageMargin,
-                    end = spacing.pageMargin,
-                    bottom = spacing.lg,
-                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState),
+            ) {
+                Column(
+                    modifier = Modifier.padding(
+                        start = spacing.pageMargin,
+                        end = spacing.pageMargin,
+                        top = topInset,
+                        bottom = spacing.lg,
+                    ),
                 verticalArrangement = Arrangement.spacedBy(spacing.lg),
             ) {
                 Row(

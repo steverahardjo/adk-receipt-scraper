@@ -26,7 +26,7 @@ import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LocalSakuToast
 import sjrah.saku.designsystem.components.MonoLevel
-import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScaffold
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuDeltaBadge
 import sjrah.saku.designsystem.components.SakuDisplay
@@ -37,7 +37,6 @@ import sjrah.saku.designsystem.components.SakuTopBarActions
 import sjrah.saku.designsystem.components.SakuToastData
 import sjrah.saku.designsystem.components.SakuToastTone
 import sjrah.saku.designsystem.components.rememberSakuChrome
-import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.AssetKind
 import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.Liquidity
@@ -125,21 +124,23 @@ fun FundsScreen(
         onLaneChange(next)
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        SakuTopBar(
-            title = SakuStrings.current.funds.title,
-            modifier = Modifier
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
-                .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = { SakuTopBarActions() },
-        )
-
+    SakuChromeScaffold(
+        modifier = modifier.fillMaxSize(),
+        header = {
+            SakuTopBar(
+                title = SakuStrings.current.funds.title,
+                modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+                chrome = chrome,
+                actions = { SakuTopBarActions() },
+            )
+        },
+    ) { topInset ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
-                .padding(top = spacing.lg, bottom = 88.dp),
+                .padding(top = topInset + spacing.lg, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
             // The vault sheet: everything the page is about sits on the lowest surface, so the

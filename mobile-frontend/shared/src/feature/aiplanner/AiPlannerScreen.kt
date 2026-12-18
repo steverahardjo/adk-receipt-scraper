@@ -48,7 +48,7 @@ import sjrah.saku.designsystem.components.SakuChatRole
 import sjrah.saku.designsystem.components.SakuChatStat
 import sjrah.saku.designsystem.components.SakuChatStatGrid
 import sjrah.saku.designsystem.components.SakuChip
-import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScaffold
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuLabel
@@ -56,7 +56,6 @@ import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuNotificationsAction
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.rememberSakuChrome
-import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.localization.*
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatMoney
@@ -105,69 +104,72 @@ fun AiPlannerScreen(
     }
 
     LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+        // Item 0 is the context row, so the last message sits at index `messages.size`.
+        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.size)
     }
 
-    Column(
+    SakuChromeScaffold(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
-    ) {
-        SakuFloatingHeader(
-            title = copy.title,
-            subtitle = copy.subtitle,
-            modifier = Modifier
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
-                .sakuChrome(chrome, SakuChromeEdge.Top),
-            leading = { BrandBadge() },
-            actions = { SakuNotificationsAction() },
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = spacing.pageMargin + spacing.xs)
-                .padding(top = spacing.md),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = SakuBrandIcons.Gemini,
-                    contentDescription = null,
-                    tint = colors.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-                SakuLabel(
-                    text = copy.contextTemplate.fill(portfolio.assets.size, formatMoney(portfolio.netWorthCents, currency, compact = true)),
-                    level = LabelLevel.Medium,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            SakuMono(
-                text = copy.synced,
-                level = MonoLevel.Small,
-                color = SakuTheme.semantic.success,
+        header = {
+            SakuFloatingHeader(
+                title = copy.title,
+                subtitle = copy.subtitle,
+                modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+                chrome = chrome,
+                leading = { BrandBadge() },
+                actions = { SakuNotificationsAction() },
             )
-        }
+        },
+    ) { topInset ->
+        Column(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = spacing.pageMargin,
+                    end = spacing.pageMargin,
+                    top = topInset + spacing.md,
+                    bottom = spacing.md,
+                ),
+                verticalArrangement = Arrangement.spacedBy(spacing.md),
+            ) {
+                item(key = "context") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = spacing.xs),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = SakuBrandIcons.Gemini,
+                                contentDescription = null,
+                                tint = colors.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            SakuLabel(
+                                text = copy.contextTemplate.fill(portfolio.assets.size, formatMoney(portfolio.netWorthCents, currency, compact = true)),
+                                level = LabelLevel.Medium,
+                                color = colors.onSurfaceVariant,
+                            )
+                        }
+                        SakuMono(
+                            text = copy.synced,
+                            level = MonoLevel.Small,
+                            color = SakuTheme.semantic.success,
+                        )
+                    }
+                }
 
-        LazyColumn(
-            state = listState,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                start = spacing.pageMargin,
-                end = spacing.pageMargin,
-                top = spacing.lg,
-                bottom = spacing.md,
-            ),
-            verticalArrangement = Arrangement.spacedBy(spacing.md),
-        ) {
-            items(messages, key = { it.key }) { message ->
+                items(messages, key = { it.key }) { message ->
                 when (message) {
                     is ChatMessage.User -> SakuChatBubble(role = SakuChatRole.User) {
                         SakuBody(text = message.text, level = BodyLevel.Medium)
@@ -315,6 +317,7 @@ fun AiPlannerScreen(
                     )
                 },
             )
+        }
         }
     }
 }

@@ -29,7 +29,7 @@ import sjrah.saku.designsystem.components.SakuButton
 import sjrah.saku.designsystem.components.SakuButtonVariant
 import sjrah.saku.designsystem.components.SakuCard
 import sjrah.saku.designsystem.components.SakuCardVariant
-import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScaffold
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuFloatingHeader
 import sjrah.saku.designsystem.components.SakuIconButton
@@ -38,7 +38,6 @@ import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.designsystem.components.SakuThemeToggle
 import sjrah.saku.designsystem.components.rememberSakuChromeState
-import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.designsystem.icon
 import sjrah.saku.domain.SakuPreferences
 import sjrah.saku.localization.SakuStrings
@@ -63,27 +62,27 @@ fun InboxSettingsScreen(
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState, chrome)
 
-    Column(
+    SakuChromeScaffold(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
-    ) {
-        SakuFloatingHeader(
-            title = strings.app.name,
-            subtitle = copy.statementParser,
-            onBack = onBack,
-            modifier = Modifier
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
-                .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = { SakuThemeToggle() },
-        )
-
+        header = {
+            SakuFloatingHeader(
+                title = strings.app.name,
+                subtitle = copy.statementParser,
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+                chrome = chrome,
+                actions = { SakuThemeToggle() },
+            )
+        },
+    ) { topInset ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
-                .padding(top = spacing.lg, bottom = spacing.xl),
+                .padding(top = topInset + spacing.lg, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
             StatementParserCard(preferences)

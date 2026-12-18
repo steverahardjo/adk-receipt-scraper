@@ -29,7 +29,7 @@ import sjrah.saku.designsystem.components.SakuCalendarIntensity
 import sjrah.saku.designsystem.components.SakuCalendarMarker
 import sjrah.saku.designsystem.components.SakuCard
 import sjrah.saku.designsystem.components.SakuCardVariant
-import sjrah.saku.designsystem.components.SakuChromeEdge
+import sjrah.saku.designsystem.components.SakuChromeScaffold
 import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipVariant
@@ -47,7 +47,6 @@ import sjrah.saku.designsystem.components.SakuTopBarActions
 import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.designsystem.components.rememberSakuChrome
-import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.saveExport
 import sjrah.saku.domain.CalendarDay
 import sjrah.saku.domain.CalendarMonth
@@ -246,21 +245,23 @@ fun ExpensesScreen(
         }
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        SakuTopBar(
-            title = SakuStrings.current.expenses.title,
-            modifier = Modifier
-                .padding(horizontal = spacing.pageMargin, vertical = spacing.sm)
-                .sakuChrome(chrome, SakuChromeEdge.Top),
-            actions = { SakuTopBarActions() },
-        )
-
+    SakuChromeScaffold(
+        modifier = modifier.fillMaxSize(),
+        header = {
+            SakuTopBar(
+                title = SakuStrings.current.expenses.title,
+                modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+                chrome = chrome,
+                actions = { SakuTopBarActions() },
+            )
+        },
+    ) { topInset ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
-                .padding(top = spacing.lg, bottom = 88.dp),
+                .padding(top = topInset + spacing.lg, bottom = 88.dp),
             verticalArrangement = Arrangement.spacedBy(spacing.section),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {

@@ -45,15 +45,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
@@ -73,8 +74,9 @@ import sjrah.saku.localization.SakuStrings
  * [subtitle] is still there for a flow that has something to add under its title, but a tab root does
  * not: a single line is what makes the pill 44dp instead of 50dp.
  *
- * Sits above scrolling content, so callers usually pin it with `Modifier.padding(pageMargin)` at the
- * top of a screen column.
+ * Sits in the overlay layer above scrolling content (see [SakuChromeScaffold]) so the content can
+ * scroll beneath it. Its pill surface is solid while the page rests at the top and fades to
+ * transparent as the content slides under it; the bar itself never moves or hides.
  */
 @Composable
 fun SakuTopBar(
@@ -82,17 +84,19 @@ fun SakuTopBar(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     leading: (@Composable () -> Unit)? = null,
+    chrome: SakuChromeState? = LocalSakuChrome.current,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = SakuTheme.colors
+    val fade = headerFade(chrome)
     // A 12dp halo reads as depth on obsidian; on porcelain it turns into a grey smudge.
-    val elevation = if (colors.surface.luminance() > 0.5f) 4.dp else 12.dp
+    val solidElevation = if (colors.surface.luminance() > 0.5f) 4.dp else 12.dp
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = elevation, shape = SakuShapes.pill, clip = false)
+            .shadow(elevation = solidElevation * (1f - fade), shape = SakuShapes.pill, clip = false)
             .clip(SakuShapes.pill)
-            .background(colors.surfaceContainerHigh)
+            .background(colors.surfaceContainerHigh.copy(alpha = 1f - fade))
             .padding(horizontal = SakuTheme.spacing.lg, vertical = SakuTheme.spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(SakuTheme.spacing.md),
         verticalAlignment = Alignment.CenterVertically,
@@ -168,9 +172,10 @@ fun SakuLogo(
  * title and up to a few round actions.
  *
  * Unlike [SakuTopBar] (which belongs to a tab root), this header travels with a sub-flow such as
- * *Add record* and stays pinned while the form scrolls underneath.
+ * *Add record* and stays pinned in the overlay layer while the form scrolls underneath.
  *
  * @param leading replaces the back button; use it for a brand mark or avatar (see Saku AI).
+ * @param chrome drives the pill's fade as content scrolls under the header.
  * @param actions trailing round actions, usually one or two [SakuHeaderAction]s.
  */
 @Composable
@@ -180,17 +185,19 @@ fun SakuFloatingHeader(
     subtitle: String? = null,
     onBack: (() -> Unit)? = null,
     leading: (@Composable RowScope.() -> Unit)? = null,
+    chrome: SakuChromeState? = LocalSakuChrome.current,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val fade = headerFade(chrome)
 
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .shadow(elevation = 12.dp, shape = SakuShapes.pill, clip = false)
+            .shadow(elevation = 12.dp * (1f - fade), shape = SakuShapes.pill, clip = false)
             .clip(SakuShapes.pill)
-            .background(colors.surfaceContainerHigh)
+            .background(colors.surfaceContainerHigh.copy(alpha = 1f - fade))
             .padding(horizontal = spacing.md, vertical = spacing.sm),
         horizontalArrangement = Arrangement.spacedBy(spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
@@ -281,17 +288,12 @@ fun SakuTopBarActions(modifier: Modifier = Modifier) {
     }
 }
 
-/** Which window edge a piece of floating chrome slides out of. */
-enum class SakuChromeEdge { Top, Bottom }
-
 /**
- * Direction-aware collapse state for the floating chrome — the header pill.
+ * How far the content has scrolled under the header: `0` at the top, `1` once it is fully under.
  *
- * Scrolling down (content moving up, positive deltas) collapses the chrome once the finger has
- * travelled [triggerPx]; scrolling back up expands it. The threshold, rather than a one-pixel
- * trigger, is what keeps a lingering finger or a fling's rubber-banding from flickering the header
- * in and out. A direction change discards the progress made the other way, so an overscroll and
- * rebound never counts as a deliberate gesture.
+ * The header never retracts or hides. It sits in a fixed overlay above the page (see
+ * [SakuChromeScaffold]) and fades its own pill surface away as content slides beneath it, the way
+ * Gemini's top bar stays over its feed instead of sliding out of the viewport.
  *
  * Deliberately Compose-runtime only (no layout or drawing): the tab shell owns one of these and
  * hands it to every screen through [LocalSakuChrome], so the header a screen draws and the state it
@@ -300,56 +302,42 @@ enum class SakuChromeEdge { Top, Bottom }
  * The dock does not take one: a primary action that hides is a primary action that is not there.
  */
 @Stable
-class SakuChromeState(private val triggerPx: Float = DefaultTriggerPx) {
+class SakuChromeState(private val fadeDistancePx: Float = DefaultFadePx) {
 
-    /** True while the chrome is slid out of the way. */
-    var collapsed by mutableStateOf(false)
+    /** 0 at rest; 1 once the content has scrolled fully under the header. */
+    var scrollFraction: Float by mutableStateOf(0f)
         private set
 
-    /** Signed distance travelled since the last state change; positive is scrolling down. */
-    private var travelled = 0f
-
-    /** Feeds one scroll delta in pixels; positive means the content moved up under the finger. */
-    fun onScroll(deltaPx: Float) {
-        if (deltaPx == 0f) return
-        if (travelled != 0f && (deltaPx > 0f) != (travelled > 0f)) travelled = 0f
-        travelled += deltaPx
-        when {
-            !collapsed && travelled >= triggerPx -> collapse()
-            collapsed && travelled <= -triggerPx -> expand()
-        }
+    /**
+     * Feeds the current scroll offset in pixels; positive means the content moved up, so the header
+     * surface is fading out. Clamped to `0..1` so overscroll and long scrolls are handled alike.
+     */
+    fun onScroll(offsetPx: Float) {
+        scrollFraction = (offsetPx / fadeDistancePx).coerceIn(0f, 1f)
     }
 
-    fun collapse() {
-        collapsed = true
-        travelled = 0f
-    }
-
-    fun expand() {
-        collapsed = false
-        travelled = 0f
+    /** Back to rest — used when a tab switch mounts a fresh screen. */
+    fun reset() {
+        scrollFraction = 0f
     }
 }
 
-/** About a thumb's worth of travel: small enough to feel immediate, large enough to ignore jitter. */
-private const val DefaultTriggerPx = 72f
+/** Fallback fade distance for a state built without density: about 24dp at 2x. */
+private const val DefaultFadePx = 48f
 
-/** How far the content position must move back up before the chrome returns. */
-private val ChromeTrigger = 24.dp
-
-/** Travel of the collapse animation, comfortably more than the height of a floating pill. */
-private val ChromeTravel = 96.dp
+/** How far the content travels under the header before its pill is fully transparent. */
+private val ChromeFadeDistance = 24.dp
 
 /**
  * The shell's chrome state, or `null` when the screen owns its own (a pushed route with no tab bar).
  */
 val LocalSakuChrome = staticCompositionLocalOf<SakuChromeState?> { null }
 
-/** A fresh chrome state sized to [trigger] on the current density. */
+/** A fresh chrome state whose fade completes after [fade] of scroll on the current density. */
 @Composable
-fun rememberSakuChromeState(trigger: Dp = ChromeTrigger): SakuChromeState {
-    val triggerPx = with(LocalDensity.current) { trigger.toPx() }
-    return remember(triggerPx) { SakuChromeState(triggerPx) }
+fun rememberSakuChromeState(fade: Dp = ChromeFadeDistance): SakuChromeState {
+    val fadePx = with(LocalDensity.current) { fade.toPx() }
+    return remember(fadePx) { SakuChromeState(fadePx) }
 }
 
 /** The ambient chrome state, or a screen-local one when nothing provides it. */
@@ -362,43 +350,30 @@ fun rememberSakuChrome(): SakuChromeState {
 
 /**
  * Drives [chrome] from a scrolling container. Place it anywhere in the composition that also
- * contains the scroll modifier — it only reads the position.
+ * contains the scroll modifier — it only reads the scroll offset.
  */
 @Composable
 fun SakuChromeScrollDriver(scrollState: ScrollState, chrome: SakuChromeState = rememberSakuChrome()) {
     LaunchedEffect(scrollState, chrome) {
-        var last = scrollState.value
         snapshotFlow { scrollState.value }.collect { value ->
-            if (value == 0) {
-                // Back at the top there is nothing to gain from a hidden header.
-                chrome.expand()
-            } else {
-                chrome.onScroll((value - last).toFloat())
-            }
-            last = value
+            chrome.onScroll(value.toFloat())
         }
     }
 }
 
-/** [SakuChromeScrollDriver] for a lazy feed; only deltas matter, so the position can be synthetic. */
+/** [SakuChromeScrollDriver] for a lazy feed; only the distance from the top matters. */
 @Composable
 fun SakuChromeScrollDriver(listState: LazyListState, chrome: SakuChromeState = rememberSakuChrome()) {
     LaunchedEffect(listState, chrome) {
-        var last = listState.position()
         snapshotFlow { listState.position() }.collect { position ->
-            if (position == 0f) {
-                chrome.expand()
-            } else {
-                chrome.onScroll(position - last)
-            }
-            last = position
+            chrome.onScroll(position)
         }
     }
 }
 
 /**
- * The body of the position function matters only through its deltas: the first item's index
- * dominates, and the intra-item offset refines it.
+ * The body of the position function only needs to approximate the scrolled distance from the top:
+ * the first item's index dominates, and the intra-item offset refines it.
  */
 private fun LazyListState.position(): Float =
     firstVisibleItemIndex * ItemWeight + firstVisibleItemScrollOffset
@@ -406,37 +381,62 @@ private fun LazyListState.position(): Float =
 private const val ItemWeight = 10_000f
 
 /**
- * Slides and fades this piece of chrome out of [edge] while [state] is collapsed.
+ * The animated transparency of a header pill driven by [chrome].
  *
- * The chrome keeps its layout slot — the header sits above the scroll container, so removing it
- * would jump the page. Translated fully outside the window it is neither visible nor hittable.
+ * Returns `0` when there is no chrome in scope (isolated previews, static headers) so the pill stays
+ * solid; otherwise `0..1` where `1` is fully transparent.
  */
 @Composable
-fun Modifier.sakuChrome(
-    state: SakuChromeState,
-    edge: SakuChromeEdge,
-    travel: Dp = ChromeTravel,
-): Modifier {
+private fun headerFade(chrome: SakuChromeState?): Float {
     val motion = SakuTheme.motion
-    val visible by animateFloatAsState(
-        targetValue = if (state.collapsed) 0f else 1f,
-        animationSpec = tween(
-            durationMillis = if (state.collapsed) {
-                motion.surfaceExitDurationMillis
-            } else {
-                motion.surfaceEnterDurationMillis
-            },
-            easing = if (state.collapsed) motion.surfaceExitEasing else motion.surfaceEnterEasing,
-        ),
-        label = "sakuChrome",
+    val fade by animateFloatAsState(
+        targetValue = chrome?.scrollFraction ?: 0f,
+        animationSpec = tween(motion.stateChangeDurationMillis, easing = motion.stateChangeEasing),
+        label = "sakuHeaderFade",
     )
-    val travelPx = with(LocalDensity.current) { travel.toPx() }
-    val direction = if (edge == SakuChromeEdge.Top) -1f else 1f
-    return graphicsLayer {
-        translationY = (1f - visible) * travelPx * direction
-        alpha = visible
+    return fade
+}
+
+/**
+ * The Gemini-style chrome frame: [header] floats as a fixed overlay above [content] instead of
+ * occupying a layout slot above it.
+ *
+ * [content] is measured at full size and receives the header's height as [topInset], so a page can
+ * keep the same resting top spacing it had when the header sat above it. As the page scrolls, its
+ * content travels beneath the header, whose pill surface fades via [SakuChromeState].
+ */
+@Composable
+fun SakuChromeScaffold(
+    modifier: Modifier = Modifier,
+    header: @Composable () -> Unit,
+    content: @Composable (topInset: Dp) -> Unit,
+) {
+    SubcomposeLayout(modifier) { constraints ->
+        val headerPlaceables = subcompose(HeaderSlot, header)
+            .map { it.measure(Constraints(maxWidth = constraints.maxWidth)) }
+        val headerHeight = headerPlaceables.maxOfOrNull { it.height } ?: 0
+        val topInset = headerHeight.toDp()
+        val contentPlaceables = subcompose(ContentSlot) { content(topInset) }
+            .map { it.measure(constraints) }
+        val width = maxOf(
+            constraints.minWidth,
+            headerPlaceables.maxOfOrNull { it.width } ?: 0,
+            contentPlaceables.maxOfOrNull { it.width } ?: 0,
+        )
+        val height = maxOf(
+            constraints.minHeight,
+            headerPlaceables.maxOfOrNull { it.height } ?: 0,
+            contentPlaceables.maxOfOrNull { it.height } ?: 0,
+        )
+        layout(width, height) {
+            contentPlaceables.forEach { it.placeRelative(0, 0) }
+            headerPlaceables.forEach { it.placeRelative(0, 0) }
+        }
     }
 }
+
+private const val HeaderSlot = "sakuChromeHeader"
+private const val ContentSlot = "sakuChromeContent"
 
 /**
  * The profile avatar that opens settings: a monogram in the same 40dp circle as the header's icon

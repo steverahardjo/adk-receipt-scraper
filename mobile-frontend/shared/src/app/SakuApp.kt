@@ -488,14 +488,14 @@ private fun TabbedDestination(
     onOpenExpensesScheduled: () -> Unit = {},
 ) {
     val spacing = SakuTheme.spacing
-    // The shell owns the chrome state so the nav bar it draws and the header each screen draws
-    // collapse together; screens reach it through LocalSakuChrome.
+    // The shell owns the chrome state so the headers each screen draws fade as content scrolls
+    // under them; screens reach it through LocalSakuChrome.
     val chrome = rememberSakuChromeState()
     // What Home last asked Funds to open on. Cleared as soon as Funds has read it, so coming back to
     // the tab later opens the page, not the lane somebody tapped a minute ago.
     var fundsFilter by remember { mutableStateOf<FundsFilter?>(null) }
-    // A tab switch is a fresh page: it should never open with the chrome already retracted.
-    LaunchedEffect(tab) { chrome.expand() }
+    // A tab switch is a fresh page at the top: its header should start solid again.
+    LaunchedEffect(tab) { chrome.reset() }
 
     CompositionLocalProvider(LocalSakuChrome provides chrome) {
         Box(modifier = Modifier.fillMaxSize()) {

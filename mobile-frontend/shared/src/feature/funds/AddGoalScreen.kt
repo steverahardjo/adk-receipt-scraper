@@ -29,6 +29,8 @@ import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuButton
+import sjrah.saku.designsystem.components.SakuChromeScaffold
+import sjrah.saku.designsystem.components.SakuChromeScrollDriver
 import sjrah.saku.designsystem.components.SakuChip
 import sjrah.saku.designsystem.components.SakuChipPicker
 import sjrah.saku.designsystem.components.SakuChipVariant
@@ -40,6 +42,7 @@ import sjrah.saku.designsystem.components.SakuIconButton
 import sjrah.saku.designsystem.components.SakuLabel
 import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.SakuTextField
+import sjrah.saku.designsystem.components.rememberSakuChromeState
 import sjrah.saku.domain.Asset
 import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.Goal
@@ -129,24 +132,30 @@ fun AddGoalScreen(
         )
     }
 
-    Column(
+    val chrome = rememberSakuChromeState()
+    val scrollState = rememberScrollState()
+    SakuChromeScrollDriver(scrollState, chrome)
+
+    SakuChromeScaffold(
         modifier = modifier
             .fillMaxSize()
             .background(colors.surface),
-    ) {
-        SakuFloatingHeader(
-            title = copy.newGoal,
-            subtitle = copy.goalSubtitle,
-            onBack = onBack,
-            modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
-        )
-
+        header = {
+            SakuFloatingHeader(
+                title = copy.newGoal,
+                subtitle = copy.goalSubtitle,
+                onBack = onBack,
+                modifier = Modifier.padding(horizontal = spacing.pageMargin, vertical = spacing.sm),
+                chrome = chrome,
+            )
+        },
+    ) { topInset ->
         Column(
             modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
+                .fillMaxSize()
+                .verticalScroll(scrollState)
                 .padding(horizontal = spacing.pageMargin)
-                .padding(top = spacing.lg, bottom = spacing.xl),
+                .padding(top = topInset + spacing.lg, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.lg),
         ) {
             Templates(onSelect = ::applyTemplate)
