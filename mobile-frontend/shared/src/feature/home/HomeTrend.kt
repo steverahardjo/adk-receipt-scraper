@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuMotion
 import sjrah.saku.designsystem.SakuShapes
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuDeltaBadge
@@ -38,7 +39,7 @@ import sjrah.saku.designsystem.components.charts.SakuLineChart
 import sjrah.saku.domain.ChartPoint
 import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.NetWorthTrend
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
 import sjrah.saku.localization.localizeDateText
@@ -74,6 +75,7 @@ internal fun NetWorthTrendPage(
     val spacing = SakuTheme.spacing
     val strings = SakuStrings.current
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
     val points = remember(trend, range) { trend.series(range) }
     val chartData = remember(points, labels) {
         points.map { ChartPoint(labels.localizeDateText(it.label), it.cents / 100f) }
@@ -95,7 +97,7 @@ internal fun NetWorthTrendPage(
                 maxLines = 1,
             )
             SakuDeltaBadge(
-                text = trend.changeLabel(range),
+                text = trend.changeLabel(range, currency),
                 positive = trend.changeCents(range) >= 0,
             )
         }
@@ -113,7 +115,7 @@ internal fun NetWorthTrendPage(
                     maxLines = 1,
                 )
                 SakuTitle(
-                    text = formatUsd(point.cents),
+                    text = formatMoney(point.cents, currency),
                     level = TitleLevel.Medium,
                     numeric = true,
                     maxLines = 1,
@@ -123,7 +125,7 @@ internal fun NetWorthTrendPage(
                 // The step into this reading: what the finger moved over, not the range total.
                 val step = point.cents - previous.cents
                 SakuMono(
-                    text = if (step > 0) "+${formatUsd(step)}" else formatUsd(step),
+                    text = if (step > 0) "+${formatMoney(step, currency)}" else formatMoney(step, currency),
                     level = MonoLevel.Small,
                     color = if (step >= 0) SakuTheme.semantic.positive else SakuTheme.semantic.negative,
                     maxLines = 1,
@@ -141,7 +143,7 @@ internal fun NetWorthTrendPage(
             tightRange = true,
             contentDescription = strings.home.netWorthContentDescription.fill(
                 strings.labels.netWorthRange(range).lowercase(),
-                trend.changeLabel(range),
+                trend.changeLabel(range, currency),
             ),
         )
     }

@@ -31,8 +31,9 @@ class NetWorthTest {
     fun `change is the move from the first reading to the last`() {
         assertEquals(41_000, sampleNetWorth.changeCents(NetWorthRange.Week))
         assertEquals(1_234_000, sampleNetWorth.changeCents(NetWorthRange.SinceStart))
-        assertEquals("+$410.00", sampleNetWorth.changeLabel(NetWorthRange.Week))
-        assertEquals("+$12,340.00", sampleNetWorth.changeLabel(NetWorthRange.SinceStart))
+        assertEquals("+$410.00", sampleNetWorth.changeLabel(NetWorthRange.Week, SakuCurrency.Usd))
+        assertEquals("+$12,340.00", sampleNetWorth.changeLabel(NetWorthRange.SinceStart, SakuCurrency.Usd))
+        assertEquals("+Rp 410", sampleNetWorth.changeLabel(NetWorthRange.Week, SakuCurrency.Idr))
     }
 
     @Test
@@ -70,7 +71,7 @@ class NetWorthTest {
         )
         assertEquals(0, flat.changeCents(NetWorthRange.Week))
         assertEquals(0f, flat.changePercent(NetWorthRange.Week))
-        assertEquals("$0.00", flat.changeLabel(NetWorthRange.Week))
+        assertEquals("$0.00", flat.changeLabel(NetWorthRange.Week, SakuCurrency.Usd))
     }
 
     @Test
@@ -83,7 +84,7 @@ class NetWorthTest {
             sinceStart = emptyList(),
         )
         assertEquals(-96_400, falling.changeCents(NetWorthRange.Week))
-        assertEquals("-$964.00", falling.changeLabel(NetWorthRange.Week))
+        assertEquals("-$964.00", falling.changeLabel(NetWorthRange.Week, SakuCurrency.Usd))
         assertTrue(falling.changePercent(NetWorthRange.Week) < 0f)
     }
 

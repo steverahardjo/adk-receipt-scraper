@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Icon
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
@@ -52,7 +53,7 @@ import sjrah.saku.designsystem.components.TitleLevel
 import sjrah.saku.designsystem.components.SakuTextField
 import sjrah.saku.designsystem.components.SakuText
 import sjrah.saku.domain.TransactionKind
-import sjrah.saku.domain.sanitizeUsdInput
+import sjrah.saku.domain.sanitizeMoneyInput
 import sjrah.saku.localization.*
 
 /**
@@ -74,6 +75,7 @@ fun AddRecordScreen(
     val strings = SakuStrings.current
     val copy = strings.record
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
     val recordTypes = TransactionKind.entries.map { labels.transactionKind(it) }
     val categories = listOf("Dining", "Groceries", "Transport", "Subscriptions").map { labels.pocket(it) }
     val entryModes = listOf(
@@ -137,7 +139,7 @@ fun AddRecordScreen(
 
                     AmountCard(
                         amount = amount,
-                        onAmountChange = { amount = sanitizeUsdInput(it) },
+                        onAmountChange = { amount = sanitizeMoneyInput(it, currency) },
                     )
 
                     SakuTextField(
@@ -292,11 +294,10 @@ private fun AmountCard(
     amount: String,
     onAmountChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    currency: String = "USD",
-    symbol: String = "$",
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
+    val currency = LocalSakuCurrency.current
     val figureStyle = SakuTheme.type.displayLargeMobile.copy(
         color = colors.onSurface,
         fontFeatureSettings = "tnum",
@@ -311,7 +312,7 @@ private fun AmountCard(
         verticalArrangement = Arrangement.spacedBy(spacing.xs),
     ) {
         SakuLabel(
-            text = SakuStrings.current.record.amountLabelTemplate.fill(currency),
+            text = SakuStrings.current.record.amountLabelTemplate.fill(currency.code),
             level = LabelLevel.Medium,
             color = colors.onSurfaceVariant,
         )
@@ -320,7 +321,7 @@ private fun AmountCard(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SakuText(
-                text = symbol,
+                text = currency.symbol,
                 style = SakuTheme.type.headlineLarge,
                 color = colors.onSurfaceVariant,
             )

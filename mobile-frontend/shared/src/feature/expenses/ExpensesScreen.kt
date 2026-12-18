@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.MonoLevel
@@ -55,7 +56,7 @@ import sjrah.saku.domain.CommitmentLedger
 import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.csvFileName
 import sjrah.saku.domain.transactionsToCsv
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.domain.expenseStats
 import sjrah.saku.domain.sampleCommitments
 import sjrah.saku.domain.sampleLedger
@@ -124,6 +125,7 @@ fun ExpensesScreen(
     val strings = SakuStrings.current
     val labels = strings.labels
     val copy = strings.expenses
+    val currency = LocalSakuCurrency.current
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState)
@@ -211,13 +213,13 @@ fun ExpensesScreen(
     }
     // The rail under each merchant is relative to the leader, so a quiet period still shows a
     // ranking instead of five near-empty bars.
-    val merchantRows = remember(stats) {
+    val merchantRows = remember(stats, currency) {
         val leader = stats.merchants.firstOrNull()?.cents ?: 0
         stats.merchants.take(MerchantRows).map { merchant ->
             SakuMerchantSpend(
                 name = merchant.merchant,
                 countLabel = "${merchant.count}\u00D7",
-                amountLabel = formatUsd(merchant.cents),
+                amountLabel = formatMoney(merchant.cents, currency),
                 share = if (leader > 0) merchant.cents.toFloat() / leader else 0f,
             )
         }
@@ -328,7 +330,7 @@ fun ExpensesScreen(
                         SakuMono(
                             text = copy.periodSummaryTemplate.fill(
                                 labels.periodLabel(selection),
-                                formatUsd(outflow),
+                                formatMoney(outflow, currency),
                                 rowCount,
                             ),
                             level = MonoLevel.Small,
@@ -368,13 +370,13 @@ fun ExpensesScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                     CashflowCard(
                         label = copy.inflowTemplate.fill(labels.periodLabel(selection)),
-                        amount = "+${formatUsd(income)}",
+                        amount = "+${formatMoney(income, currency)}",
                         amountColor = semantic.positive,
                         modifier = Modifier.weight(1f),
                     )
                     CashflowCard(
                         label = copy.outflowTemplate.fill(labels.periodLabel(selection)),
-                        amount = "-${formatUsd(outflow)}",
+                        amount = "-${formatMoney(outflow, currency)}",
                         amountColor = colors.onSurface,
                         modifier = Modifier.weight(1f),
                     )
@@ -400,7 +402,7 @@ fun ExpensesScreen(
                                 // one people regret.
                                 val name = csvFileName(selection)
                                 val visible = days.flatMap { it.transactions }
-                                exportMessage = if (saveExport(name, transactionsToCsv(visible))) {
+                                exportMessage = if (saveExport(name, transactionsToCsv(visible, currency))) {
                                     copy.exportSavedTemplate.fill(name)
                                 } else {
                                     copy.exportFailed
@@ -470,14 +472,14 @@ fun ExpensesScreen(
         SakuSheet(onDismiss = { statsOpen = false }) {
             SakuSpendStats(
                 periodLabel = selection.label,
-                totalLabel = formatUsd(stats.totalCents),
+                totalLabel = formatMoney(stats.totalCents, currency),
                 summaryLabel = if (stats.dayCount == 0) {
                     "no spending"
                 } else {
-                    "${stats.dayCount} days \u00B7 ${formatUsd(stats.averagePerDayCents)}/day"
+                    "${stats.dayCount} days \u00B7 ${formatMoney(stats.averagePerDayCents, currency)}/day"
                 },
                 biggestDayLabel = stats.biggestDay?.let { day ->
-                    "biggest \u00B7 ${day.day.label} \u00B7 ${formatUsd(day.spentCents)}"
+                    "biggest \u00B7 ${day.day.label} \u00B7 ${formatMoney(day.spentCents, currency)}"
                 }.orEmpty(),
                 merchants = merchantRows,
                 slices = categorySlices,

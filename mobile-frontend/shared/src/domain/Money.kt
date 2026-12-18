@@ -99,16 +99,6 @@ fun sanitizeMoneyInput(input: String, currency: SakuCurrency): String {
     return "$whole.$decimals"
 }
 
-/** USD shorthand kept while call sites move to [formatMoney]. */
-fun formatUsd(cents: Int, compact: Boolean = false): String =
-    formatMoney(cents, SakuCurrency.Usd, compact)
-
-/** USD shorthand kept while call sites move to [parseMoneyToCents]. */
-fun parseUsdToCents(input: String): Int? = parseMoneyToCents(input, SakuCurrency.Usd)
-
-/** USD shorthand kept while call sites move to [sanitizeMoneyInput]. */
-fun sanitizeUsdInput(input: String): String = sanitizeMoneyInput(input, SakuCurrency.Usd)
-
 /** `221000` → `2.2`: one decimal below 10k, whole thousands above, for chart centres. */
 fun formatThousandsCompact(cents: Int): String {
     val thousands = cents / 100_000f

@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import sjrah.saku.designsystem.SakuIcons
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuShapes
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.BodyLevel
@@ -56,8 +57,8 @@ import sjrah.saku.domain.HoldingTag
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
 import sjrah.saku.domain.formatMask
-import sjrah.saku.domain.parseUsdToCents
-import sjrah.saku.domain.sanitizeUsdInput
+import sjrah.saku.domain.parseMoneyToCents
+import sjrah.saku.domain.sanitizeMoneyInput
 import sjrah.saku.localization.*
 import sjrah.saku.nfc.NFC_SCAN_WINDOW_MILLIS
 import sjrah.saku.nfc.NfcScan
@@ -98,6 +99,7 @@ fun AddAssetScreen(
     val strings = SakuStrings.current
     val copy = strings.funds
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
     val toast = LocalSakuToast.current
     val scanner = rememberNfcScanner()
     val kinds = AssetKind.entries.filter { it.liquidity == liquidity }
@@ -136,11 +138,11 @@ fun AddAssetScreen(
         return TagHandling.Applied
     }
 
-    val cents = parseUsdToCents(amount)
+    val cents = parseMoneyToCents(amount, currency)
     val canSave = name.isNotBlank() && cents != null && cents > 0
 
     fun save() {
-        val magnitude = parseUsdToCents(amount) ?: return
+        val magnitude = parseMoneyToCents(amount, currency) ?: return
         val signed = if (kind == AssetKind.Credit && owed) -magnitude else magnitude
         onSave(
             Asset(
@@ -226,10 +228,10 @@ fun AddAssetScreen(
                         }
                         SakuTextField(
                             value = amount,
-                            onValueChange = { amount = sanitizeUsdInput(it) },
+                            onValueChange = { amount = sanitizeMoneyInput(it, currency) },
                             label = if (kind == AssetKind.Credit) copy.statementBalance else copy.currentValue,
-                            placeholder = "0.00",
-                            prefix = "$",
+                            placeholder = if (currency.decimals == 0) "0" else "0.00",
+                            prefix = currency.symbol,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         )
                         if (kind == AssetKind.Credit) {

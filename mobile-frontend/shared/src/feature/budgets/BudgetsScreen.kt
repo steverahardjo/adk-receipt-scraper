@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
@@ -56,7 +57,7 @@ import sjrah.saku.domain.BudgetSnapshot
 import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.CommitmentLedger
 import sjrah.saku.domain.PocketBudget
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.domain.sampleBudget
 import sjrah.saku.domain.sampleCommitments
 import sjrah.saku.domain.sampleLedger
@@ -89,6 +90,7 @@ fun BudgetsScreen(
     val strings = SakuStrings.current
     val copy = strings.budgets
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
 
     var period by remember { mutableStateOf(BudgetPeriod.December) }
     var editingCaps by remember { mutableStateOf(false) }
@@ -202,7 +204,7 @@ fun BudgetsScreen(
                                 level = LabelLevel.Medium,
                                 color = colors.onSurfaceVariant,
                             )
-                            SakuDisplay(text = formatUsd(snapshot.spentCents))
+                            SakuDisplay(text = formatMoney(snapshot.spentCents, currency))
                         }
                         SakuDeltaBadge(
                             text = copy.deltaLabel(snapshot.deltaLabel),
@@ -220,7 +222,7 @@ fun BudgetsScreen(
                             SakuLabel(
                                 text = copy.ofCapTemplate.fill(
                                     (overallProgress * 100).roundToInt(),
-                                    formatUsd(overallCap, compact = true),
+                                    formatMoney(overallCap, currency, compact = true),
                                 ),
                                 level = LabelLevel.Medium,
                                 numeric = true,
@@ -228,7 +230,7 @@ fun BudgetsScreen(
                                 modifier = Modifier.weight(1f),
                             )
                             SakuMono(
-                                text = copy.leftTemplate.fill(formatUsd(remaining)),
+                                text = copy.leftTemplate.fill(formatMoney(remaining, currency)),
                                 level = MonoLevel.Small,
                                 color = if (remaining < 0) semantic.negative else colors.onSurface,
                                 maxLines = 1,
@@ -242,9 +244,9 @@ fun BudgetsScreen(
                         )
                         SakuMono(
                             text = copy.spentCommittedCapTemplate.fill(
-                                formatUsd(snapshot.spentCents),
-                                formatUsd(overallCommitted),
-                                formatUsd(overallCap),
+                                formatMoney(snapshot.spentCents, currency),
+                                formatMoney(overallCommitted, currency),
+                                formatMoney(overallCap, currency),
                             ),
                             level = MonoLevel.Caption,
                             color = colors.onSurfaceVariant,
@@ -265,7 +267,7 @@ fun BudgetsScreen(
                                 color = colors.onSurfaceVariant,
                             )
                             SakuMono(
-                                text = copy.averagePerDayTemplate.fill(formatUsd(snapshot.averagePerDayCents, compact = true)),
+                                text = copy.averagePerDayTemplate.fill(formatMoney(snapshot.averagePerDayCents, currency, compact = true)),
                                 level = MonoLevel.Small,
                                 color = colors.onSurfaceVariant,
                             )
@@ -325,7 +327,7 @@ fun BudgetsScreen(
                             ringThickness = 16.dp,
                         ) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                SakuMono(text = snapshot.spentShort, level = MonoLevel.Medium)
+                                SakuMono(text = snapshot.spentShort(currency), level = MonoLevel.Medium)
                                 SakuLabel(
                                     text = copy.total,
                                     level = LabelLevel.Small,
@@ -394,7 +396,7 @@ fun BudgetsScreen(
                                         maxLines = 1,
                                     )
                                     SakuMono(
-                                        text = copy.committedTemplate.fill(formatUsd(cents)),
+                                        text = copy.committedTemplate.fill(formatMoney(cents, currency)),
                                         level = MonoLevel.Small,
                                         color = colors.onSurfaceVariant,
                                         maxLines = 1,
@@ -423,6 +425,7 @@ private fun PocketBudgetCard(
     val strings = SakuStrings.current
     val copy = strings.budgets
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
 
     // Spent + committed is the claim on the cap; the two segments stay distinct on the rail.
     val spentRatio = pocket.spentCents.toFloat() / cap
@@ -442,9 +445,9 @@ private fun PocketBudgetCard(
         else -> colors.primaryContainer
     }
     val status = when {
-        overCap -> copy.overCapTemplate.fill(formatUsd(claimed - cap))
+        overCap -> copy.overCapTemplate.fill(formatMoney(claimed - cap, currency))
         nearCap -> copy.percentOfCapTemplate.fill((ratio * 100).roundToInt())
-        else -> copy.leftTemplate.fill(formatUsd(cap - claimed))
+        else -> copy.leftTemplate.fill(formatMoney(cap - claimed, currency))
     }
 
     SakuCard(
@@ -482,9 +485,9 @@ private fun PocketBudgetCard(
 
             SakuMono(
                 text = copy.spentCommittedCapTemplate.fill(
-                    formatUsd(pocket.spentCents),
-                    formatUsd(committed),
-                    formatUsd(cap),
+                    formatMoney(pocket.spentCents, currency),
+                    formatMoney(committed, currency),
+                    formatMoney(cap, currency),
                 ),
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,

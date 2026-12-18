@@ -69,9 +69,10 @@ class CommitmentTest {
     fun `an unknown amount prints as unknown, not as zero`() {
         val flight = sampleCommitments.commitment("flight-sin")!!
         assertFalse(flight.hasAmount)
-        assertEquals("Amount TBD", flight.amountLabel)
+        assertEquals("Amount TBD", flight.amountLabel(SakuCurrency.Usd))
         assertNull(flight.amountCents)
-        assertEquals("\$180.00", sampleCommitments.commitment("electricity")!!.amountLabel)
+        assertEquals("\$180.00", sampleCommitments.commitment("electricity")!!.amountLabel(SakuCurrency.Usd))
+        assertEquals("Rp 180", sampleCommitments.commitment("electricity")!!.amountLabel(SakuCurrency.Idr))
     }
 
     @Test

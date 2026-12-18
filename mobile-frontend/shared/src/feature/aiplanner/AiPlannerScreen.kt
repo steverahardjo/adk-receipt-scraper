@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuBrandIcons
 import sjrah.saku.designsystem.SakuPalette
 import sjrah.saku.designsystem.SakuTheme
@@ -59,7 +60,7 @@ import sjrah.saku.designsystem.components.rememberSakuChrome
 import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.localization.*
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.domain.samplePortfolio
 
 /**
@@ -79,6 +80,7 @@ fun AiPlannerScreen(
     val spacing = SakuTheme.spacing
     val strings = SakuStrings.current
     val copy = strings.planner
+    val currency = LocalSakuCurrency.current
     val chrome = rememberSakuChrome()
 
     val messages = remember { mutableStateListOf<ChatMessage>().apply { addAll(SampleThread) } }
@@ -138,7 +140,7 @@ fun AiPlannerScreen(
                     modifier = Modifier.size(18.dp),
                 )
                 SakuLabel(
-                    text = copy.contextTemplate.fill(portfolio.assets.size, formatUsd(portfolio.netWorthCents, compact = true)),
+                    text = copy.contextTemplate.fill(portfolio.assets.size, formatMoney(portfolio.netWorthCents, currency, compact = true)),
                     level = LabelLevel.Medium,
                     color = colors.onSurfaceVariant,
                 )

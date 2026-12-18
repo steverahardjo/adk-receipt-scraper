@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.BodyLevel
@@ -77,6 +78,7 @@ internal fun TransactionDetailSheet(
     val strings = SakuStrings.current
     val copy = strings.expenses
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
 
     val proofs = row.proofs.map { it.toContent() }
     var openProof by remember(row, initialProofIndex) {
@@ -137,11 +139,11 @@ internal fun TransactionDetailSheet(
                 horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                SakuDisplay(text = row.amountLabel, color = amountColor, maxLines = 1)
-                // The currency sits beside the figure, not baked into it: a formatter that hardcodes
-                // a symbol cannot be told apart from a row that was actually charged in it.
+                SakuDisplay(text = row.amountLabel(currency), color = amountColor, maxLines = 1)
+                // The currency sits beside the figure, not baked into it: the figure is shown in the
+                // active base currency, so that is the code the caption names.
                 SakuMono(
-                    text = row.currency,
+                    text = currency.code,
                     level = MonoLevel.Medium,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,

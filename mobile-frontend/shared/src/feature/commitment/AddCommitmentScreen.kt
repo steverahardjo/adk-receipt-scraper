@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
@@ -41,9 +42,9 @@ import sjrah.saku.domain.Commitment
 import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.CommitmentLedger
 import sjrah.saku.domain.Repeat
-import sjrah.saku.domain.parseUsdToCents
+import sjrah.saku.domain.parseMoneyToCents
 import sjrah.saku.domain.sampleToday
-import sjrah.saku.domain.sanitizeUsdInput
+import sjrah.saku.domain.sanitizeMoneyInput
 import sjrah.saku.localization.*
 
 /**
@@ -79,6 +80,7 @@ fun AddCommitmentScreen(
     val strings = SakuStrings.current
     val copy = strings.commitment
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
 
     var title by remember { mutableStateOf("") }
     var dueDay by remember { mutableStateOf(today.plusDays(DefaultLeadDays)) }
@@ -113,7 +115,7 @@ fun AddCommitmentScreen(
                 dueDay = dueDay,
                 // An empty figure stores null, never 0: "not known" is not a price, and a total that
                 // counts it as nothing is a total that lies.
-                amountCents = if (amountTbd) null else parseUsdToCents(amount),
+                amountCents = if (amountTbd) null else parseMoneyToCents(amount, currency),
                 pocket = pocket,
                 repeat = repeat,
                 note = note.trim(),
@@ -177,10 +179,14 @@ fun AddCommitmentScreen(
 
             SakuTextField(
                 value = amount,
-                onValueChange = { amount = sanitizeUsdInput(it) },
+                onValueChange = { amount = sanitizeMoneyInput(it, currency) },
                 label = copy.howMuch,
-                placeholder = if (amountTbd) copy.amountPlaceholder else "0.00",
-                prefix = "$",
+                placeholder = if (amountTbd) {
+                    copy.amountPlaceholder
+                } else {
+                    if (currency.decimals == 0) "0" else "0.00"
+                },
+                prefix = currency.symbol,
                 enabled = !amountTbd,
                 trailingContent = {
                     SakuChip(

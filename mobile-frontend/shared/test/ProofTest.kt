@@ -50,7 +50,7 @@ class ProofTest {
     }
 
     @Test
-    fun `the csv prints each row's own currency`() {
+    fun `the csv prints the export currency and its decimals`() {
         val rows = listOf(
             Transaction(
                 id = "x1",
@@ -60,10 +60,11 @@ class ProofTest {
                 pocket = "Dining",
                 kind = TransactionKind.Expense,
                 amountCents = -8_420,
-                currency = "IDR",
             ),
         )
-        assertTrue(transactionsToCsv(rows).lines()[1].split(",")[6] == "IDR")
+        val cells = transactionsToCsv(rows, SakuCurrency.Idr).lines()[1].split(",")
+        assertEquals("IDR", cells[6])
+        assertEquals("-84", cells[5])
     }
 
     @Test

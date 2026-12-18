@@ -29,16 +29,23 @@ class CsvTest {
 
     @Test
     fun `the header names every column`() {
-        val header = transactionsToCsv(emptyList()).trim()
+        val header = transactionsToCsv(emptyList(), SakuCurrency.Usd).trim()
         assertEquals("date,time,merchant,pocket,type,amount,currency,note", header)
     }
 
     @Test
     fun `rows are written oldest first with ISO dates and signed decimals`() {
-        val lines = transactionsToCsv(rows).trim().split("\r\n")
+        val lines = transactionsToCsv(rows, SakuCurrency.Usd).trim().split("\r\n")
         assertEquals(3, lines.size)
         assertEquals("2026-12-06,09:00,Stripe Payroll,Income,income,5400.00,USD,", lines[1])
         assertEquals("2026-12-07,18:40,Whole Foods Market,Groceries,expense,-84.20,USD,", lines[2])
+    }
+
+    @Test
+    fun `a zero-decimal currency exports whole units and its own code`() {
+        val lines = transactionsToCsv(rows, SakuCurrency.Idr).trim().split("\r\n")
+        assertEquals("2026-12-06,09:00,Stripe Payroll,Income,income,5400,IDR,", lines[1])
+        assertEquals("2026-12-07,18:40,Whole Foods Market,Groceries,expense,-84,IDR,", lines[2])
     }
 
     @Test
@@ -47,14 +54,14 @@ class CsvTest {
             merchant = "Warung, \"Bu Tini\"",
             note = "line one\nline two",
         )
-        val csv = transactionsToCsv(listOf(awkward))
+        val csv = transactionsToCsv(listOf(awkward), SakuCurrency.Usd)
         assertTrue(csv.contains("\"Warung, \"\"Bu Tini\"\"\""), csv)
         assertTrue(csv.contains("\"line one\nline two\""), csv)
     }
 
     @Test
     fun `line endings are CRLF, including the last one`() {
-        val csv = transactionsToCsv(rows)
+        val csv = transactionsToCsv(rows, SakuCurrency.Usd)
         assertEquals(3, csv.count { it == '\n' })
         assertTrue(csv.endsWith("\r\n"), "a missing final newline makes some tools drop the last row")
         assertTrue(!csv.replace("\r\n", "").contains('\n'), "every newline must be CRLF")
@@ -62,7 +69,7 @@ class CsvTest {
 
     @Test
     fun `an export of nothing is still a valid file`() {
-        assertEquals(1, transactionsToCsv(emptyList()).trim().split("\r\n").size)
+        assertEquals(1, transactionsToCsv(emptyList(), SakuCurrency.Usd).trim().split("\r\n").size)
     }
 
     @Test
@@ -87,7 +94,7 @@ class CsvTest {
     fun `the fixture exports every row it is given, in order`() {
         val range = PeriodSelection.Range.of(CalendarDay(2026, 12, 7), CalendarDay(2026, 12, 12))
         val visible = sampleLedger.inPeriod(range)
-        val lines = transactionsToCsv(visible).trim().split("\r\n")
+        val lines = transactionsToCsv(visible, SakuCurrency.Usd).trim().split("\r\n")
         assertEquals(visible.size + 1, lines.size)
         assertTrue(lines.first().startsWith("date,time,merchant"))
     }

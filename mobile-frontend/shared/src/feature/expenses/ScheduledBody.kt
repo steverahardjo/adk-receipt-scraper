@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.MonoLevel
@@ -22,7 +23,7 @@ import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.BodyLevel
 import sjrah.saku.domain.CalendarDay
 import sjrah.saku.domain.Commitment
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.localization.ExpensesStrings
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
@@ -51,6 +52,7 @@ internal fun ScheduledBody(
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val copy = SakuStrings.current.expenses
+    val currency = LocalSakuCurrency.current
     val overdueCount = upcoming.count { it.dueDay < today }
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.section)) {
@@ -64,7 +66,7 @@ internal fun ScheduledBody(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 SakuMono(
-                    text = copy.scheduledSummaryTemplate.fill(ScheduleWindowDays, formatUsd(dueCents)),
+                    text = copy.scheduledSummaryTemplate.fill(ScheduleWindowDays, formatMoney(dueCents, currency)),
                     level = MonoLevel.Small,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,

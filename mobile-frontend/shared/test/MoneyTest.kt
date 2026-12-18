@@ -8,30 +8,30 @@ class MoneyTest {
 
     @Test
     fun `typing a figure survives the furniture of a figure`() {
-        assertEquals(124_050, parseUsdToCents("$1,240.50"))
-        assertEquals(124_050, parseUsdToCents("1240.50"))
-        assertEquals(124_000, parseUsdToCents("1,240"))
-        assertEquals(124_050, parseUsdToCents("1240.5"))
-        assertEquals(50, parseUsdToCents(".50"))
+        assertEquals(124_050, parseMoneyToCents("$1,240.50", SakuCurrency.Usd))
+        assertEquals(124_050, parseMoneyToCents("1240.50", SakuCurrency.Usd))
+        assertEquals(124_000, parseMoneyToCents("1,240", SakuCurrency.Usd))
+        assertEquals(124_050, parseMoneyToCents("1240.5", SakuCurrency.Usd))
+        assertEquals(50, parseMoneyToCents(".50", SakuCurrency.Usd))
     }
 
     @Test
     fun `nothing typed is not zero typed`() {
         // The difference is the whole point: 0 is a balance somebody claims, null is one nobody knows.
-        assertNull(parseUsdToCents(""))
-        assertNull(parseUsdToCents("   "))
-        assertNull(parseUsdToCents("."))
-        assertNull(parseUsdToCents("abc"))
+        assertNull(parseMoneyToCents("", SakuCurrency.Usd))
+        assertNull(parseMoneyToCents("   ", SakuCurrency.Usd))
+        assertNull(parseMoneyToCents(".", SakuCurrency.Usd))
+        assertNull(parseMoneyToCents("abc", SakuCurrency.Usd))
     }
 
     @Test
     fun `extra decimals are truncated, not rounded`() {
-        assertEquals(1_299, parseUsdToCents("12.999"))
+        assertEquals(1_299, parseMoneyToCents("12.999", SakuCurrency.Usd))
     }
 
     @Test
     fun `a figure too large for cents is refused`() {
-        assertNull(parseUsdToCents("9999999999"))
+        assertNull(parseMoneyToCents("9999999999", SakuCurrency.Usd))
     }
 
     @Test

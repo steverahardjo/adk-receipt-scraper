@@ -51,7 +51,8 @@ import sjrah.saku.designsystem.components.sakuChrome
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.designsystem.LocalSakuCurrency
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.domain.BudgetPeriod
 import sjrah.saku.domain.BudgetSnapshot
 import sjrah.saku.domain.CommitmentLedger
@@ -121,6 +122,7 @@ fun HomeScreen(
     val spacing = SakuTheme.spacing
     val motion = SakuTheme.motion
     val strings = SakuStrings.current
+    val currency = LocalSakuCurrency.current
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     SakuChromeScrollDriver(scrollState)
@@ -199,7 +201,7 @@ fun HomeScreen(
                             level = LabelLevel.Medium,
                             color = colors.onSurfaceVariant,
                         )
-                        SakuDisplay(text = formatUsd(portfolio.netWorthCents))
+                        SakuDisplay(text = formatMoney(portfolio.netWorthCents, currency))
                         // The week's move gets its own line: sharing the row with the profile
                         // button left the badge cramped against it.
                         SakuDeltaBadge(
@@ -419,6 +421,7 @@ private fun HeroStats(
     val strings = SakuStrings.current
     val labels = strings.labels
     val home = strings.home
+    val currency = LocalSakuCurrency.current
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
         // Three tiers, one row: liquid, illiquid, and what the week did. The goals tile moved to the
@@ -426,7 +429,7 @@ private fun HeroStats(
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
             SakuStatTile(
                 label = labels.liquidity(Liquidity.Liquid),
-                value = formatUsd(portfolio.liquidCents, compact = true),
+                value = formatMoney(portfolio.liquidCents, currency, compact = true),
                 caption = (if (portfolio.count(Liquidity.Liquid) == 1) home.accountCountOne else home.accountCountMany)
                     .fill(portfolio.count(Liquidity.Liquid)),
                 modifier = Modifier.weight(1f),
@@ -434,7 +437,7 @@ private fun HeroStats(
             )
             SakuStatTile(
                 label = labels.liquidity(Liquidity.Illiquid),
-                value = formatUsd(portfolio.illiquidCents, compact = true),
+                value = formatMoney(portfolio.illiquidCents, currency, compact = true),
                 caption = (if (portfolio.count(Liquidity.Illiquid) == 1) home.holdingCountOne else home.holdingCountMany)
                     .fill(portfolio.count(Liquidity.Illiquid)),
                 modifier = Modifier.weight(1f),
@@ -442,7 +445,7 @@ private fun HeroStats(
             )
             SakuStatTile(
                 label = home.sevenDayChange,
-                value = sampleNetWorth.changeLabel(NetWorthRange.Week),
+                value = sampleNetWorth.changeLabel(NetWorthRange.Week, currency),
                 caption = home.thisWeek,
                 valueColor = if (weekChange >= 0) semantic.positive else semantic.negative,
                 modifier = Modifier.weight(1f),

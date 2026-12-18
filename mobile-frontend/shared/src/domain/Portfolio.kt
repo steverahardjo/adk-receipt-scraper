@@ -48,7 +48,7 @@ data class Asset(
     val isOwed: Boolean get() = amountCents < 0
 
     /** What the vault row prints: signed, so an owed card never reads as an asset. */
-    val amountLabel: String get() = formatUsd(amountCents)
+    fun amountLabel(currency: SakuCurrency): String = formatMoney(amountCents, currency)
 
     /** `Everyday debit · ••••4821` — the holding's meta line, blank parts left out. */
     val metaLabel: String
@@ -119,8 +119,9 @@ data class Goal(
         get() = if (targetCents <= 0) 0f else (fundedCents.toFloat() / targetCents).coerceIn(0f, 1f)
 
     /** `$12,000.00 of $40,000.00` — the pair the goal card and the lane header print. */
-    val fundingLabel: String
-        get() = "${formatUsd(fundedCents, compact = true)} of ${formatUsd(targetCents, compact = true)}"
+    fun fundingLabel(currency: SakuCurrency): String =
+        "${formatMoney(fundedCents, currency, compact = true)} of " +
+            "${formatMoney(targetCents, currency, compact = true)}"
 
     /** `Jun 2027`, or `No date` for a goal that is about the amount rather than the deadline. */
     val dueLabel: String get() = due?.shortLabel ?: "No date"
@@ -183,11 +184,11 @@ data class Goal(
     }
 
     /** `$4,700/mo` — the plan in the card's own mono register; empty when there is no plan. */
-    val planLabel: String
-        get() = if (contributionCents <= 0) {
+    fun planLabel(currency: SakuCurrency): String =
+        if (contributionCents <= 0) {
             ""
         } else {
-            "${formatUsd(contributionCents, compact = true)}/${cadence.unit}"
+            "${formatMoney(contributionCents, currency, compact = true)}/${cadence.unit}"
         }
 }
 
@@ -272,9 +273,9 @@ data class PortfolioSnapshot(
         get() = if (goalsTargetCents == 0) 0f else goalsFundedCents.toFloat() / goalsTargetCents
 
     /** `$18,400 of $60,000` — the goals group header. */
-    val goalsLabel: String
-        get() = "${formatUsd(goalsFundedCents, compact = true)} of " +
-            "${formatUsd(goalsTargetCents, compact = true)} funded"
+    fun goalsLabel(currency: SakuCurrency): String =
+        "${formatMoney(goalsFundedCents, currency, compact = true)} of " +
+            "${formatMoney(goalsTargetCents, currency, compact = true)} funded"
 
     fun asset(id: String): Asset? = assets.firstOrNull { it.id == id }
 

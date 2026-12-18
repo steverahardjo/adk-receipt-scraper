@@ -32,8 +32,12 @@ data class Transaction(
     val isSpend: Boolean get() = kind == TransactionKind.Expense && amountCents < 0
 
     /** `-$6.75` / `+$540.00` — the figure the row, its detail and its proof all print. */
-    val amountLabel: String
-        get() = if (amountCents > 0) "+${formatUsd(amountCents)}" else "-${formatUsd(-amountCents)}"
+    fun amountLabel(currency: SakuCurrency): String =
+        if (amountCents > 0) {
+            "+${formatMoney(amountCents, currency)}"
+        } else {
+            "-${formatMoney(-amountCents, currency)}"
+        }
 }
 
 /**

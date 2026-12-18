@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
@@ -47,10 +48,11 @@ import sjrah.saku.domain.GoalCadence
 import sjrah.saku.domain.GoalFunding
 import sjrah.saku.domain.GoalRelease
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
-import sjrah.saku.domain.parseUsdToCents
+import sjrah.saku.domain.SakuCurrency
+import sjrah.saku.domain.formatMoney
+import sjrah.saku.domain.parseMoneyToCents
 import sjrah.saku.domain.sampleToday
-import sjrah.saku.domain.sanitizeUsdInput
+import sjrah.saku.domain.sanitizeMoneyInput
 import sjrah.saku.localization.*
 
 /**
@@ -83,10 +85,11 @@ fun AddGoalScreen(
     val strings = SakuStrings.current
     val copy = strings.funds
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
 
     var title by remember { mutableStateOf("") }
     var target by remember {
-        mutableStateOf(initialTargetCents?.let { amountInputText(it) }.orEmpty())
+        mutableStateOf(initialTargetCents?.let { amountInputText(it, currency) }.orEmpty())
     }
     var hasDue by remember { mutableStateOf(true) }
     var due by remember { mutableStateOf(today.plusMonths(12)) }
@@ -96,8 +99,8 @@ fun AddGoalScreen(
     var release by remember { mutableStateOf(GoalRelease.Keep) }
     var sourceId by remember { mutableStateOf<String?>(null) }
 
-    val targetCents = parseUsdToCents(target) ?: 0
-    val contributionCents = parseUsdToCents(contribution) ?: 0
+    val targetCents = parseMoneyToCents(target, currency) ?: 0
+    val contributionCents = parseMoneyToCents(contribution, currency) ?: 0
     val earmark = remember(sourceId, portfolio) { sourceId?.let(portfolio::asset) }
     val draft = Goal(
         id = "draft",
@@ -115,7 +118,7 @@ fun AddGoalScreen(
         // A template fills what is empty and nothing else: somebody halfway through typing their own
         // goal must not have it replaced by a chip they tapped to see what it said.
         if (title.isBlank()) title = template.title
-        if (target.isBlank()) target = amountInputText(template.targetCents)
+        if (target.isBlank()) target = amountInputText(template.targetCents, currency)
         if (!cadenceTouched) cadence = template.cadence
     }
 
@@ -157,10 +160,10 @@ fun AddGoalScreen(
 
             SakuTextField(
                 value = target,
-                onValueChange = { target = sanitizeUsdInput(it) },
+                onValueChange = { target = sanitizeMoneyInput(it, currency) },
                 label = copy.howMuch,
-                placeholder = "0.00",
-                prefix = "$",
+                placeholder = if (currency.decimals == 0) "0" else "0.00",
+                prefix = currency.symbol,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
 
@@ -182,13 +185,13 @@ fun AddGoalScreen(
 
             SakuTextField(
                 value = contribution,
-                onValueChange = { contribution = sanitizeUsdInput(it) },
+                onValueChange = { contribution = sanitizeMoneyInput(it, currency) },
                 label = copy.putAside,
                 placeholder = draft.requiredPerTickCents(today)
                     ?.takeIf { it > 0 }
-                    ?.let { amountInputText(it) }
+                    ?.let { amountInputText(it, currency) }
                     .orEmpty(),
-                prefix = "$",
+                prefix = currency.symbol,
                 trailingContent = {
                     SakuMono(
                         text = labels.goalCadenceUnit(cadence),
@@ -200,12 +203,13 @@ fun AddGoalScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             )
 
-            PaceReadout(goal = draft, today = today, hasTarget = targetCents > 0)
+            PaceReadout(goal = draft, today = today, hasTarget = targetCents > 0, currency = currency)
 
             FundingSource(
                 assets = portfolio.assets,
                 selectedId = sourceId,
                 onSelect = { sourceId = it },
+                currency = currency,
             )
 
             ReleasePicker(selected = release, onSelect = { release = it })
@@ -330,7 +334,12 @@ private fun DuePicker(
  * than hidden behind a disabled button.
  */
 @Composable
-private fun PaceReadout(goal: Goal, today: CalendarMonth, hasTarget: Boolean) {
+private fun PaceReadout(
+    goal: Goal,
+    today: CalendarMonth,
+    hasTarget: Boolean,
+    currency: SakuCurrency,
+) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
@@ -339,7 +348,7 @@ private fun PaceReadout(goal: Goal, today: CalendarMonth, hasTarget: Boolean) {
     val labels = strings.labels
 
     val required = goal.requiredPerTickCents(today)
-    val verdict = paceVerdict(goal, today, copy, labels)
+    val verdict = paceVerdict(goal, today, copy, labels, currency)
     val tone = when {
         !hasTarget -> colors.onSurfaceVariant
         goal.remainingCents == 0 -> semantic.positive
@@ -365,7 +374,7 @@ private fun PaceReadout(goal: Goal, today: CalendarMonth, hasTarget: Boolean) {
         SakuMono(
             text = if (hasTarget) {
                 copy.paceRemainingTemplate.fill(
-                    formatUsd(goal.remainingCents, compact = true),
+                    formatMoney(goal.remainingCents, currency, compact = true),
                     goal.due?.let { labels.monthShortLabel(it) } ?: copy.noDeadline,
                 )
             } else {
@@ -381,7 +390,7 @@ private fun PaceReadout(goal: Goal, today: CalendarMonth, hasTarget: Boolean) {
                     required == null -> copy.anyPace
                     required == 0 -> copy.nothingLeftTemplate.fill(labels.goalRelease(goal.release).lowercase())
                     else -> copy.perTickTemplate.fill(
-                        formatUsd(required, compact = true),
+                        formatMoney(required, currency, compact = true),
                         labels.goalCadenceUnit(goal.cadence),
                         goal.ticksLeft(today),
                         labels.goalCadenceUnit(goal.cadence),
@@ -411,6 +420,7 @@ private fun paceVerdict(
     today: CalendarMonth,
     copy: FundsStrings,
     labels: LabelStrings,
+    currency: SakuCurrency,
 ): PaceVerdict {
     if (goal.remainingCents == 0) {
         return PaceVerdict(copy.verdictCovered, PaceTone.OnPace)
@@ -420,7 +430,7 @@ private fun paceVerdict(
     }
     val projected = goal.projectedMonth(today)
         ?: return PaceVerdict(copy.verdictNoPlan, PaceTone.NoPlan)
-    val plan = labels.goalPlanLabel(goal)
+    val plan = labels.goalPlanLabel(goal, currency)
     val lands = copy.verdictLandsTemplate.fill(plan, labels.monthShortLabel(projected))
     val deadline = goal.due ?: return PaceVerdict(lands + copy.verdictNoDeadlineSuffix, PaceTone.NoPlan)
     val late = deadline.monthsUntil(projected)
@@ -444,18 +454,19 @@ private fun FundingSource(
     assets: List<Asset>,
     selectedId: String?,
     onSelect: (String?) -> Unit,
+    currency: SakuCurrency,
 ) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val strings = SakuStrings.current
     val copy = strings.funds
     val labels = strings.labels
-    val options = remember(assets, labels, copy) {
+    val options = remember(assets, labels, copy, currency) {
         listOf(SakuDropdownOption(title = copy.nothingYet, summary = copy.noEarmark)) +
             assets.map { asset ->
                 SakuDropdownOption(
                     title = asset.name,
-                    summary = "${labels.assetKind(asset.kind)} \u00B7 ${asset.amountLabel}",
+                    summary = "${labels.assetKind(asset.kind)} \u00B7 ${asset.amountLabel(currency)}",
                 )
             }
     }

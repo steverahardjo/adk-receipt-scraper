@@ -20,8 +20,9 @@ import sjrah.saku.domain.PeriodSelection
 import sjrah.saku.domain.Proof
 import sjrah.saku.domain.ProofKind
 import sjrah.saku.domain.Repeat
+import sjrah.saku.domain.SakuCurrency
 import sjrah.saku.domain.TransactionKind
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 
 /** Fills positional `%1$s` / `%1$d` placeholders in a resource template. */
 fun String.fill(vararg args: Any): String {
@@ -203,22 +204,22 @@ fun LabelStrings.commitmentDueSentence(commitment: Commitment, today: CalendarDa
 fun LabelStrings.commitmentMetaLabel(commitment: Commitment, today: CalendarDay): String =
     "${commitmentKind(commitment.kind)} \u00B7 ${commitmentDueLabel(commitment, today)}"
 
-fun LabelStrings.commitmentAmountLabel(commitment: Commitment): String =
-    commitment.amountCents?.let { formatUsd(it) } ?: commitmentAmountTbd
+fun LabelStrings.commitmentAmountLabel(commitment: Commitment, currency: SakuCurrency): String =
+    commitment.amountCents?.let { formatMoney(it, currency) } ?: commitmentAmountTbd
 
 fun LabelStrings.goalDueLabel(goal: Goal): String =
     goal.due?.let { monthShortLabel(it) } ?: goalNoDate
 
-fun LabelStrings.goalFundingLabel(goal: Goal): String = goalFundingTemplate.fill(
-    formatUsd(goal.fundedCents, compact = true),
-    formatUsd(goal.targetCents, compact = true),
+fun LabelStrings.goalFundingLabel(goal: Goal, currency: SakuCurrency): String = goalFundingTemplate.fill(
+    formatMoney(goal.fundedCents, currency, compact = true),
+    formatMoney(goal.targetCents, currency, compact = true),
 )
 
-fun LabelStrings.goalPlanLabel(goal: Goal): String =
+fun LabelStrings.goalPlanLabel(goal: Goal, currency: SakuCurrency): String =
     if (goal.contributionCents <= 0) {
         ""
     } else {
-        "${formatUsd(goal.contributionCents, compact = true)}/${goalCadenceUnit(goal.cadence)}"
+        "${formatMoney(goal.contributionCents, currency, compact = true)}/${goalCadenceUnit(goal.cadence)}"
     }
 
 fun LabelStrings.goalPaceLabel(goal: Goal, today: CalendarMonth): String {

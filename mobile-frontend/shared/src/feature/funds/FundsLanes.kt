@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.MonoLevel
@@ -27,7 +28,7 @@ import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.Goal
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.assetKind
 import sjrah.saku.localization.goalDueLabel
@@ -121,6 +122,7 @@ internal fun IlliquidLane(
     val strings = SakuStrings.current
     val copy = strings.funds
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
     Column(verticalArrangement = Arrangement.spacedBy(spacing.lg)) {
         portfolio.groups(Liquidity.Illiquid).ledBy(leadKind).forEach { group ->
             HoldingGroup(
@@ -145,14 +147,14 @@ internal fun IlliquidLane(
         Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
             // The header carries the funded figure rather than a bare total: what a goal list is
             // asked is "how much of it is already put aside", not "how much is there".
-            SakuGroupHeader(caption = copy.goals, total = portfolio.goalsLabel)
+            SakuGroupHeader(caption = copy.goals, total = portfolio.goalsLabel(currency))
             portfolio.goals.forEachIndexed { index, goal ->
                 if (index > 0) SakuHairline()
                 val matured = goal.isMatured(today)
                 SakuGoalCard(
                     title = goal.title,
-                    fundedLabel = formatUsd(goal.fundedCents, compact = true),
-                    targetLabel = formatUsd(goal.targetCents, compact = true),
+                    fundedLabel = formatMoney(goal.fundedCents, currency, compact = true),
+                    targetLabel = formatMoney(goal.targetCents, currency, compact = true),
                     progress = goal.progress,
                     // The pause is the point of the caption: the date, what the plan does about it,
                     // and — once the date is gone — where the money is meant to go next.
@@ -187,11 +189,12 @@ private fun HoldingGroup(
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val labels = SakuStrings.current.labels
+    val currency = LocalSakuCurrency.current
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
         SakuGroupHeader(
             caption = labels.assetKind(kind),
-            total = formatUsd(subtotalCents, compact = true),
+            total = formatMoney(subtotalCents, currency, compact = true),
             captionColor = if (highlighted) colors.primary else colors.onSurfaceVariant,
         )
         assets.forEachIndexed { index, asset ->
@@ -199,7 +202,7 @@ private fun HoldingGroup(
             SakuVaultRow(
                 name = asset.name,
                 meta = asset.metaLabel,
-                amount = asset.amountLabel,
+                amount = asset.amountLabel(currency),
                 badge = asset.kind.icon(),
                 badgeTint = if (asset.isOwed) semantic.negative else colors.onSurfaceVariant,
                 amountColor = if (asset.isOwed) semantic.negative else colors.onSurface,

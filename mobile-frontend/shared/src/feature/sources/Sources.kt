@@ -7,7 +7,8 @@ import sjrah.saku.domain.Asset
 import sjrah.saku.domain.AssetKind
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.SakuCurrency
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.assetKind
 import sjrah.saku.localization.fill
@@ -23,13 +24,17 @@ import kotlin.math.roundToInt
  * business modelling (the printed plastic: product line, expiry, network, face) come from the table
  * below.
  */
-fun PortfolioSnapshot.liquidSources(strings: SakuStrings): List<SakuSource> = assets
+fun PortfolioSnapshot.liquidSources(strings: SakuStrings, currency: SakuCurrency): List<SakuSource> = assets
     .filter { it.kind.liquidity == Liquidity.Liquid }
     .filterNot { it.isOwed }
-    .map { asset -> source(asset, strings) }
+    .map { asset -> source(asset, strings, currency) }
 
 /** One holding as a deck card. */
-private fun PortfolioSnapshot.source(asset: Asset, strings: SakuStrings): SakuSource {
+private fun PortfolioSnapshot.source(
+    asset: Asset,
+    strings: SakuStrings,
+    currency: SakuCurrency,
+): SakuSource {
     val copy = strings.sources
     val labels = strings.labels
     val spec = cardSpec(asset, copy) ?: fallbackSpec(asset, copy)
@@ -53,7 +58,7 @@ private fun PortfolioSnapshot.source(asset: Asset, strings: SakuStrings): SakuSo
         ),
         type = kindLabel,
         account = asset.metaLabel,
-        amount = asset.amountLabel,
+        amount = asset.amountLabel(currency),
         status = asset.deltaLabel,
         statusIsPositive = asset.deltaPositive,
         barLabel = copy.shareOfHoldings,
@@ -61,11 +66,11 @@ private fun PortfolioSnapshot.source(asset: Asset, strings: SakuStrings): SakuSo
         barFraction = share,
         barCaption = copy.barCaptionTemplate.fill(
             kindLabel,
-            formatUsd(subtotal, compact = true),
-            formatUsd(netWorthCents, compact = true),
+            formatMoney(subtotal, currency, compact = true),
+            formatMoney(netWorthCents, currency, compact = true),
         ),
         stats = listOf(
-            SourceStat(copy.value, asset.amountLabel),
+            SourceStat(copy.value, asset.amountLabel(currency)),
             SourceStat(copy.kind, kindLabel),
             SourceStat(copy.share, "${(share * 100).roundToInt()}%"),
             SourceStat(copy.thirtyDay, asset.deltaLabel.ifBlank { "—" }),

@@ -75,7 +75,8 @@ data class Commitment(
     val hasAmount: Boolean get() = amountCents != null
 
     /** `$180.00` / `Amount TBD` — the figure the row, the sheet and the totals all print. */
-    val amountLabel: String get() = amountCents?.let { formatUsd(it) } ?: "Amount TBD"
+    fun amountLabel(currency: SakuCurrency): String =
+        amountCents?.let { formatMoney(it, currency) } ?: "Amount TBD"
 
     /** Still owed: due, or late. A paid or cancelled item is neither. */
     val isOpen: Boolean get() = status == CommitmentStatus.Open

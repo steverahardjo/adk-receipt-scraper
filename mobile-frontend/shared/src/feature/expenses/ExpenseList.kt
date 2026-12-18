@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
@@ -19,7 +20,7 @@ import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.domain.DaySpend
 import sjrah.saku.domain.Transaction
 import sjrah.saku.domain.TransactionKind
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.dayLabel
 import sjrah.saku.localization.pocket
@@ -80,6 +81,7 @@ internal fun DaySection(day: DaySpend, onOpenRow: (Transaction) -> Unit) {
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val labels = SakuStrings.current.labels
+    val currency = LocalSakuCurrency.current
 
     Column(verticalArrangement = Arrangement.spacedBy(spacing.sm)) {
         Row(
@@ -93,7 +95,7 @@ internal fun DaySection(day: DaySpend, onOpenRow: (Transaction) -> Unit) {
                 color = colors.onSurfaceVariant,
             )
             SakuMono(
-                text = if (day.spentCents > 0) "-${formatUsd(day.spentCents)}" else "",
+                text = if (day.spentCents > 0) "-${formatMoney(day.spentCents, currency)}" else "",
                 level = MonoLevel.Small,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -121,6 +123,7 @@ internal fun TransactionRow(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val labels = SakuStrings.current.labels
+    val currency = LocalSakuCurrency.current
     val amountColor = when (row.kind) {
         TransactionKind.Expense -> colors.onSurface
         TransactionKind.Income -> semantic.positive
@@ -141,7 +144,7 @@ internal fun TransactionRow(
         onClick = onClick,
         trailing = {
             SakuMono(
-                text = row.amountLabel,
+                text = row.amountLabel(currency),
                 level = MonoLevel.Medium,
                 color = amountColor,
                 maxLines = 1,

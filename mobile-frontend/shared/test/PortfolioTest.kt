@@ -111,7 +111,8 @@ class PortfolioTest {
         assertEquals(1_200_000, samplePortfolio.goals.first().fundedCents)
         assertEquals(1_840_000, samplePortfolio.goalsFundedCents)
         assertEquals(6_000_000, samplePortfolio.goalsTargetCents)
-        assertEquals("$18,400 of $60,000 funded", samplePortfolio.goalsLabel)
+        assertEquals("$18,400 of $60,000 funded", samplePortfolio.goalsLabel(SakuCurrency.Usd))
+        assertEquals("Rp 18,400 of Rp 60,000 funded", samplePortfolio.goalsLabel(SakuCurrency.Idr))
     }
 
     @Test
@@ -159,7 +160,7 @@ class PortfolioTest {
         // Five taps of $200 from December: May 2027, two months after March.
         assertEquals(CalendarMonth(2027, 5), car.projectedMonth(sampleMonth))
         assertEquals("2 mo late", car.paceLabel(sampleMonth))
-        assertEquals("$200/mo", car.planLabel)
+        assertEquals("$200/mo", car.planLabel(SakuCurrency.Usd))
     }
 
     @Test
@@ -217,7 +218,7 @@ class PortfolioTest {
         val planless = Goal("g", "Planless", targetCents = 100_000, due = sampleMonth.plusMonths(6))
         assertNull(planless.projectedMonth(sampleMonth))
         assertEquals("no plan", planless.paceLabel(sampleMonth))
-        assertEquals("", planless.planLabel)
+        assertEquals("", planless.planLabel(SakuCurrency.Usd))
     }
 
     @Test
@@ -259,7 +260,8 @@ class PortfolioTest {
     fun `the card is owed, not held`() {
         val card = samplePortfolio.asset("visa")!!
         assertTrue(card.isOwed)
-        assertEquals("-$420.50", card.amountLabel)
+        assertEquals("-$420.50", card.amountLabel(SakuCurrency.Usd))
+        assertEquals("-Rp 421", card.amountLabel(SakuCurrency.Idr))
         assertFalse(samplePortfolio.asset("bca")!!.isOwed)
         assertNull(samplePortfolio.asset("nope"))
     }

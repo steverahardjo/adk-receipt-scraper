@@ -11,7 +11,7 @@ package sjrah.saku.domain
  * - `\r\n` line endings with a trailing one — Excel on Windows folds a `\n`-only file into a single
  *   row, which is the most common way an export is ruined.
  */
-fun transactionsToCsv(rows: List<Transaction>): String {
+fun transactionsToCsv(rows: List<Transaction>, currency: SakuCurrency): String {
     val header = listOf("date", "time", "merchant", "pocket", "type", "amount", "currency", "note")
     // Separators are written explicitly rather than by rewriting newlines afterwards: a note can
     // contain a line break of its own, and that break is data, not a row boundary.
@@ -25,8 +25,8 @@ fun transactionsToCsv(rows: List<Transaction>): String {
                 row.merchant,
                 row.pocket,
                 row.kind.name.lowercase(),
-                decimalCents(row.amountCents),
-                row.currency,
+                decimalMoney(row.amountCents, currency),
+                currency.code,
                 row.note,
             ).joinToString(",") { it.csvField() },
         ).append(RowSeparator)

@@ -58,7 +58,7 @@ import sjrah.saku.feature.funds.AddGoalScreen
 import sjrah.saku.feature.funds.FundsFilter
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.domain.Commitment
 import sjrah.saku.domain.CommitmentKind
 import sjrah.saku.domain.CommitmentLedger
@@ -196,6 +196,7 @@ private fun SakuDestination(
     SakuStringsProvider(preferences.language) {
         CompositionLocalProvider(LocalSakuCurrency provides preferences.currency) {
         val strings = SakuStrings.current
+        val currency = LocalSakuCurrency.current
         val viewLabel = strings.app.view
         val savedTitle = strings.app.toastSaved
         val expenseAddedMessage = strings.app.toastExpenseAdded
@@ -323,7 +324,7 @@ private fun SakuDestination(
                         toastState.show(
                             SakuToastData(
                                 title = addedTitle,
-                                message = "${asset.name} \u00B7 ${asset.kind.label} \u00B7 ${asset.amountLabel}",
+                                message = "${asset.name} \u00B7 ${asset.kind.label} \u00B7 ${asset.amountLabel(currency)}",
                                 tone = SakuToastTone.Success,
                                 duration = SakuToastDuration.Long,
                                 actionLabel = viewLabel,
@@ -345,7 +346,7 @@ private fun SakuDestination(
                         toastState.show(
                             SakuToastData(
                                 title = goalAddedTitle,
-                                message = "${goal.title} \u00B7 ${formatUsd(goal.targetCents, compact = true)} " +
+                                message = "${goal.title} \u00B7 ${formatMoney(goal.targetCents, currency, compact = true)} " +
                                     "by ${goal.dueLabel}",
                                 tone = SakuToastTone.Success,
                                 duration = SakuToastDuration.Long,

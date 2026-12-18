@@ -3,12 +3,13 @@ package sjrah.saku.feature.funds
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.SakuStratifiedBar
 import sjrah.saku.designsystem.components.SakuStratum
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.liquidity
 
@@ -28,11 +29,12 @@ fun LiquidityStrata(
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
     val labels = SakuStrings.current.labels
-    val strata = remember(portfolio, colors, semantic, labels) {
+    val currency = LocalSakuCurrency.current
+    val strata = remember(portfolio, colors, semantic, labels, currency) {
         Liquidity.entries.map { liquidity ->
             SakuStratum(
                 label = labels.liquidity(liquidity),
-                amountLabel = formatUsd(portfolio.total(liquidity), compact = true),
+                amountLabel = formatMoney(portfolio.total(liquidity), currency, compact = true),
                 fraction = portfolio.share(liquidity),
                 color = when (liquidity) {
                     Liquidity.Liquid -> colors.primaryContainer

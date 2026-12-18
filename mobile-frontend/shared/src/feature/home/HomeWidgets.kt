@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuShapes
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
 import sjrah.saku.designsystem.components.BodyLevel
@@ -31,7 +32,7 @@ import sjrah.saku.designsystem.components.SakuMono
 import sjrah.saku.designsystem.components.MonoLevel
 import sjrah.saku.designsystem.components.SakuProgressBar
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.domain.BudgetSnapshot
 import sjrah.saku.domain.CommitmentLedger
 import sjrah.saku.domain.Goal
@@ -127,6 +128,7 @@ internal fun ThisMonthWidget(
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val strings = SakuStrings.current.home
+    val currency = LocalSakuCurrency.current
     val remaining = budget.capCents - budget.spentCents
     val owed = schedule.owedIn(sampleMonth)
     val progress = if (budget.capCents <= 0) 0f else budget.spentCents.toFloat() / budget.capCents
@@ -134,8 +136,8 @@ internal fun ThisMonthWidget(
     HomeWidget(
         title = strings.thisMonth,
         figure = strings.ofCapTemplate.fill(
-            formatUsd(budget.spentCents, compact = true),
-            formatUsd(budget.capCents, compact = true),
+            formatMoney(budget.spentCents, currency, compact = true),
+            formatMoney(budget.capCents, currency, compact = true),
         ),
         onClick = onOpen,
         modifier = modifier,
@@ -154,9 +156,9 @@ internal fun ThisMonthWidget(
                 text = buildString {
                     append(
                         if (remaining < 0) {
-                            strings.overCapTemplate.fill(formatUsd(-remaining, compact = true))
+                            strings.overCapTemplate.fill(formatMoney(-remaining, currency, compact = true))
                         } else {
-                            strings.remainingTemplate.fill(formatUsd(remaining, compact = true))
+                            strings.remainingTemplate.fill(formatMoney(remaining, currency, compact = true))
                         },
                     )
                     append(" \u00B7 ")
@@ -193,6 +195,7 @@ internal fun ComingUpWidget(
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val strings = SakuStrings.current.home
+    val currency = LocalSakuCurrency.current
     val upcoming = schedule.upcoming(sampleToday, days = ComingUpDays).take(ComingUpCount)
 
     HomeWidget(
@@ -202,7 +205,7 @@ internal fun ComingUpWidget(
         figure = if (upcoming.isEmpty()) {
             strings.nothingDueValue
         } else {
-            strings.dueAmountTemplate.fill(formatUsd(schedule.dueCents(sampleToday, days = ComingUpDays)))
+            strings.dueAmountTemplate.fill(formatMoney(schedule.dueCents(sampleToday, days = ComingUpDays), currency))
         },
         onClick = onOpen,
         modifier = modifier,
@@ -279,6 +282,7 @@ private fun GoalRail(goal: Goal, onClick: () -> Unit) {
     val semantic = SakuTheme.semantic
     val spacing = SakuTheme.spacing
     val labels = SakuStrings.current.labels
+    val currency = LocalSakuCurrency.current
 
     Column(
         modifier = Modifier
@@ -317,7 +321,7 @@ private fun GoalRail(goal: Goal, onClick: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SakuMono(
-                text = labels.goalFundingLabel(goal),
+                text = labels.goalFundingLabel(goal, currency),
                 level = MonoLevel.Caption,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,

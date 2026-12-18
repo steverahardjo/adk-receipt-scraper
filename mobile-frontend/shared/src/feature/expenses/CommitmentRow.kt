@@ -2,6 +2,7 @@ package sjrah.saku.feature.expenses
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.components.SakuCommitmentRow
 import sjrah.saku.designsystem.components.SakuDueTone
 import sjrah.saku.domain.CalendarDay
@@ -40,12 +41,13 @@ fun CommitmentRow(
     onClick: (() -> Unit)? = null,
 ) {
     val labels = SakuStrings.current.labels
+    val currency = LocalSakuCurrency.current
     SakuCommitmentRow(
         day = commitment.dueDay.day.toString(),
         month = labels.dayMonthLabel(commitment.dueDay),
         title = commitment.title,
         meta = labels.commitmentMetaLabel(commitment, today),
-        amount = labels.commitmentAmountLabel(commitment),
+        amount = labels.commitmentAmountLabel(commitment, currency),
         tone = commitment.stateOn(today).dueTone(),
         modifier = modifier,
         showDivider = showDivider,

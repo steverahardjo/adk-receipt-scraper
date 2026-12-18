@@ -62,9 +62,13 @@ data class NetWorthTrend(
     fun highCents(range: NetWorthRange): Int = series(range).maxOfOrNull { it.cents } ?: 0
 
     /** `+$410.00` / `-$96.40` — the range's move, signed, ready for a mono label. */
-    fun changeLabel(range: NetWorthRange): String {
+    fun changeLabel(range: NetWorthRange, currency: SakuCurrency): String {
         val change = changeCents(range)
-        return if (change > 0) "+${formatUsd(change)}" else formatUsd(change)
+        return if (change > 0) {
+            "+${formatMoney(change, currency)}"
+        } else {
+            formatMoney(change, currency)
+        }
     }
 
     /** `+1.0% 7d` / `-19.3% 7d` — the range's move as a percentage, with its window spelled out. */

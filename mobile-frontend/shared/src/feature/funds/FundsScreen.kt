@@ -22,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LocalSakuToast
 import sjrah.saku.designsystem.components.MonoLevel
@@ -42,7 +43,7 @@ import sjrah.saku.domain.CalendarMonth
 import sjrah.saku.domain.Liquidity
 import sjrah.saku.domain.NetWorthRange
 import sjrah.saku.domain.PortfolioSnapshot
-import sjrah.saku.domain.formatUsd
+import sjrah.saku.domain.formatMoney
 import sjrah.saku.domain.sampleNetWorth
 import sjrah.saku.domain.samplePortfolio
 import sjrah.saku.domain.sampleToday
@@ -91,14 +92,15 @@ fun FundsScreen(
     val strings = SakuStrings.current
     val labels = strings.labels
     val copy = strings.funds
+    val currency = LocalSakuCurrency.current
     val chrome = rememberSakuChrome()
     val scrollState = rememberScrollState()
     val toast = LocalSakuToast.current
     SakuChromeScrollDriver(scrollState)
 
-    val sources = remember(portfolio, strings) { portfolio.liquidSources(strings) }
-    val laneOptions = remember(portfolio, labels, copy) {
-        Liquidity.entries.map { it.option(portfolio, labels, copy) }
+    val sources = remember(portfolio, strings, currency) { portfolio.liquidSources(strings, currency) }
+    val laneOptions = remember(portfolio, labels, copy, currency) {
+        Liquidity.entries.map { it.option(portfolio, labels, copy, currency) }
     }
     var lane by remember { mutableStateOf(initialLane) }
     // The kind another screen pointed at; it leads the lane until the lane is switched by hand.
@@ -163,7 +165,7 @@ fun FundsScreen(
                         verticalAlignment = Alignment.Top,
                     ) {
                         SakuDisplay(
-                            text = formatUsd(portfolio.netWorthCents),
+                            text = formatMoney(portfolio.netWorthCents, currency),
                             modifier = Modifier.weight(1f),
                         )
                         SakuDeltaBadge(text = labels.netWorthPercentLabel(sampleNetWorth, NetWorthRange.Week))
@@ -172,9 +174,9 @@ fun FundsScreen(
                     SakuMono(
                         text = copy.lanesSummaryTemplate.fill(
                             labels.liquidity(Liquidity.Liquid),
-                            formatUsd(portfolio.liquidCents, compact = true),
+                            formatMoney(portfolio.liquidCents, currency, compact = true),
                             labels.liquidity(Liquidity.Illiquid),
-                            formatUsd(portfolio.illiquidCents, compact = true),
+                            formatMoney(portfolio.illiquidCents, currency, compact = true),
                         ),
                         level = MonoLevel.Small,
                         color = colors.onSurfaceVariant,

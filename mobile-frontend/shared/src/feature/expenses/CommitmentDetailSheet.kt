@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import sjrah.saku.designsystem.LocalSakuCurrency
 import sjrah.saku.designsystem.SakuIcons
 import sjrah.saku.designsystem.SakuTheme
 import sjrah.saku.designsystem.components.LabelLevel
@@ -72,6 +73,7 @@ internal fun CommitmentDetailSheet(
     val copy = strings.commitment
     val expensesCopy = strings.expenses
     val labels = strings.labels
+    val currency = LocalSakuCurrency.current
     val state = commitment.stateOn(today)
     val isBooking = commitment.kind == CommitmentKind.Booking
 
@@ -148,7 +150,7 @@ internal fun CommitmentDetailSheet(
             verticalAlignment = Alignment.Bottom,
         ) {
             SakuMono(
-                text = labels.commitmentAmountLabel(commitment),
+                text = labels.commitmentAmountLabel(commitment, currency),
                 level = MonoLevel.Medium,
                 color = if (commitment.hasAmount) colors.onSurface else colors.onSurfaceVariant,
                 maxLines = 1,

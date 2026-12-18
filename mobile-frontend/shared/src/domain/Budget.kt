@@ -47,11 +47,11 @@ data class BudgetSnapshot(
     val pockets: List<PocketBudget>,
 ) {
     /** Compact total for the donut hole: `$2.2k`, `$6.6k`. */
-    val spentShort: String
-        get() = if (spentCents >= 100_000) {
-            "\$${formatThousandsCompact(spentCents)}k"
+    fun spentShort(currency: SakuCurrency): String =
+        if (spentCents >= 100_000 && currency.decimals > 0) {
+            "${currency.prefix}${formatThousandsCompact(spentCents)}k"
         } else {
-            formatUsd(spentCents, compact = true)
+            formatMoney(spentCents, currency, compact = true)
         }
 }
 
