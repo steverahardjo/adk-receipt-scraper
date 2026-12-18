@@ -1,0 +1,27 @@
+{
+  "id": "emerald",
+  "title": "Emerald",
+  "vibe": "Muted emerald on obsidian",
+  "dark": {
+    "background": "#0B0D0F",
+    "surface": "#13161A",
+    "border": "#22272E",
+    "text": "#ECEFF4",
+    "mutedText": "#8A94A6",
+    "accent": "#3ECF8E",
+    "positive": "#3ECF8E",
+    "negative": "#E56B6F",
+    "pending": "#E2B714"
+  },
+  "light": {
+    "background": "#F4F6F8",
+    "surface": "#FFFFFF",
+    "border": "#DCE1E7",
+    "text": "#0B0D0F",
+    "mutedText": "#5A6577",
+    "accent": "#14805A",
+    "positive": "#14805A",
+    "negative": "#BE3E43",
+    "pending": "#7E6200"
+  }
+}
