@@ -45,6 +45,8 @@ python3 -m http.server -d design 8000
 ## Colorways
 
 [`colorways.css`](./colorways.css) carries the CSS custom properties for the app's colour schemes:
-`indigo` (the original obsidian + indigo-violet palette) and `vampire` (from the VS Code Vampire
+`indigo` (the original obsidian + indigo-violet palette), `vampire` (from the VS Code Vampire
 theme, a Dracula-derived slate-teal night palette with crimson `#FF3E6D` and icy cyan `#8BDEFF`
-accents).
+accents) and `emerald` (muted emerald `#3ECF8E` on obsidian `#0B0D0F` with `#13161A` cards and a
+cool off-white light mode). The app loads these from the JSON files under
+`shared/composeResources/files/colorways`; `colorways.css` mirrors them for the static mockups.

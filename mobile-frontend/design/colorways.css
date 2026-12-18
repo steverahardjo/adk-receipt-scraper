@@ -5,6 +5,9 @@
  * Vampire is imported from the VS Code "Vampire" theme (ebenjs/vampire-vscode-theme), a Dracula
  * derivative: slate-teal night surfaces (#252C30), icy cyan text (#8BDEFF), hot crimson accents
  * (#FF3E6D), purple (#C792EA), cyan (#89DDFF), green (#50FA7B) and yellow (#FFCB6B).
+ * Emerald is the muted-emerald-on-obsidian palette (#0B0D0F base, #13161A cards, #3ECF8E accent)
+ * with a derived cool off-white light mode. The same palettes live as JSON under
+ * `shared/composeResources/files/colorways` and are what the app actually loads.
  *
  * Usage: <link rel="stylesheet" href="../colorways.css"> and set data-colorway + .dark/.light.
  */
@@ -33,6 +36,9 @@
   --saku-outline: #767684;
   --saku-outline-variant: #c6c5d5;
   --saku-success: #059669;
+  --saku-positive: #059669;
+  --saku-negative: #ba1a1a;
+  --saku-pending: #f59e0b;
   --saku-warning: #f59e0b;
 }
 
@@ -58,6 +64,9 @@
   --saku-outline: #908f9e;
   --saku-outline-variant: #454652;
   --saku-success: #34d399;
+  --saku-positive: #34d399;
+  --saku-negative: #ffb4ab;
+  --saku-pending: #ffb867;
   --saku-warning: #ffb867;
 }
 
@@ -85,6 +94,9 @@
   --saku-outline: #897178;
   --saku-outline-variant: #d7bfc6;
   --saku-success: #059669;
+  --saku-positive: #059669;
+  --saku-negative: #ba1a1a;
+  --saku-pending: #f59e0b;
   --saku-warning: #f59e0b;
 }
 
@@ -110,5 +122,66 @@
   --saku-outline: #71878f;
   --saku-outline-variant: #3f4e55;
   --saku-success: #50fa7b;
+  --saku-positive: #50fa7b;
+  --saku-negative: #ff5555;
+  --saku-pending: #ffcb6b;
   --saku-warning: #ffcb6b;
+}
+
+[data-colorway="emerald"] {
+  --colorway-name: "Emerald";
+  --colorway-vibe: "Muted emerald on obsidian";
+
+  --saku-primary: #14805a;
+  --saku-on-primary: #ffffff;
+  --saku-primary-container: #14805a;
+  --saku-on-primary-container: #ffffff;
+  --saku-secondary: #95c6b5;
+  --saku-secondary-container: #d0e6de;
+  --saku-tertiary: #7e6200;
+  --saku-error: #be3e43;
+  --saku-background: #f4f6f8;
+  --saku-surface: #ffffff;
+  --saku-surface-container-lowest: #ffffff;
+  --saku-surface-container-low: #ffffff;
+  --saku-surface-container: #ffffff;
+  --saku-surface-container-high: #f2f2f2;
+  --saku-surface-container-highest: #e8e8e8;
+  --saku-on-surface: #0b0d0f;
+  --saku-on-surface-variant: #5a6577;
+  --saku-outline: #949da9;
+  --saku-outline-variant: #dce1e7;
+  --saku-success: #14805a;
+  --saku-warning: #7e6200;
+  --saku-positive: #14805a;
+  --saku-negative: #be3e43;
+  --saku-pending: #7e6200;
+}
+
+[data-colorway="emerald"].dark,
+.dark [data-colorway="emerald"] {
+  --saku-primary: #3ecf8e;
+  --saku-on-primary: #0b0d0f;
+  --saku-primary-container: #3ecf8e;
+  --saku-on-primary-container: #0b0d0f;
+  --saku-secondary: #26694e;
+  --saku-secondary-container: #1c3b31;
+  --saku-tertiary: #e2b714;
+  --saku-error: #e56b6f;
+  --saku-background: #0b0d0f;
+  --saku-surface: #13161a;
+  --saku-surface-container-lowest: #121518;
+  --saku-surface-container-low: #121519;
+  --saku-surface-container: #13161a;
+  --saku-surface-container-high: #1f2225;
+  --saku-surface-container-highest: #282b2f;
+  --saku-on-surface: #eceff4;
+  --saku-on-surface-variant: #8a94a6;
+  --saku-outline: #5b6370;
+  --saku-outline-variant: #22272e;
+  --saku-success: #3ecf8e;
+  --saku-warning: #e2b714;
+  --saku-positive: #3ecf8e;
+  --saku-negative: #e56b6f;
+  --saku-pending: #e2b714;
 }

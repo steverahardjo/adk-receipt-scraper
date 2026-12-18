@@ -1,6 +1,6 @@
 # Colorway JSON pipeline — implementation plan
 
-Status: planned, not started.
+Status: implemented.
 Scope: `shared/src/designsystem` (new `colorway` package, `SakuColorways.kt`, `SakuColors.kt`,
 `SakuTheme.kt`, `SakuAppearance.kt`), `shared/composeResources/files/colorways/*.json`,
 `shared/src/feature/settings/AppearanceSection.kt`, `shared/src/localization` (+ `values{,-id,-es}`),

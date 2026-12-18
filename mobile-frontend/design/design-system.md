@@ -14,6 +14,7 @@ The palette centers on Linear's signature deep obsidian surfaces paired with `#5
 - **Primary:** Indigo-violet (`#5E6AD2` container / `#BDC2FF` dark primary) anchors interactive controls, active navigation, and AI assistant affordances.
 - **Surface Hierarchy:** Deep obsidian layers (`#0D0E14` lowest → `#121319` base → `#1B1B22` low → `#1F1F26` container → `#292930` high) establish elevation without heavy drop shadows.
 - **Semantic Deltas:** Emerald (`#34D399` in dark, `#059669` in light) indicates net worth growth and positive fund returns; error coral (`#FFB4AB` in dark, `#BA1A1A` in light) signals overspending or outflows.
+- **Colorways:** The app ships three data-driven palettes — `Indigo` (default), `Vampire`, and `Emerald` (muted emerald `#3ECF8E` on obsidian `#0B0D0F`, cards `#13161A`, hairlines `#22272E`, income `#3ECF8E`, expense `#E56B6F`, pending `#E2B714`; light mode `#F4F6F8` base, `#FFFFFF` surface, `#14805A` accent). Each colorway is a JSON file of nine semantic tokens per mode under `shared/composeResources/files/colorways`; the adapter expands them into the full Material 3 scheme and semantic set.
 
 ```yaml
 colors:

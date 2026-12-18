@@ -35,6 +35,7 @@ The visual language is documented in [`design/README.md`](./design/README.md) an
   (planned, not started).
 - [`/onboarding-plan.md`](./onboarding-plan.md) — implementation plan for the seven-step first-run
   onboarding wizard (planned, not started).
+- [`/colorway-plan.md`](./colorway-plan.md) — the colorway JSON pipeline (implemented).
 
 The `kotlin` (macOS/Linux) and `kotlin.bat` (Windows) scripts in the project root are self-bootstrapping
 wrappers for the Kotlin Toolchain: they download the pinned toolchain version on first use, so no separate
@@ -70,6 +71,7 @@ The desktop entry point accepts flags for jumping straight to a screen and for h
 
 ```bash
 # Open the desktop app directly on a route / appearance / colorway / language
+# Colorways: indigo, vampire, emerald (files in shared/composeResources/files/colorways)
 ./kotlin run -m desktopApp -- --route settings --appearance dark --colorway vampire --language en
 
 # Render headless captures to PNG (narrow with --only; `--language` and `--colorway` also apply)
