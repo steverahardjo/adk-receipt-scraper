@@ -16,7 +16,6 @@ import sjrah.saku.domain.*
 import sjrah.saku.localization.ExpensesStrings
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
-import sjrah.saku.localization.pocket
 
 /** The schedule window: a month forward is far enough to plan, short enough to stay a list. */
 internal const val ScheduleWindowDays = 30

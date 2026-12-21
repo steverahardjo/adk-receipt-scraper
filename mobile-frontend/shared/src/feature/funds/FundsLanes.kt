@@ -14,7 +14,6 @@ import sjrah.saku.localization.assetKind
 import sjrah.saku.localization.goalDueLabel
 import sjrah.saku.localization.goalPaceLabel
 import sjrah.saku.localization.goalRelease
-import sjrah.saku.localization.pocket
 import sjrah.saku.feature.sources.SourceGrid
 import sjrah.saku.feature.sources.SourceRolodex
 import sjrah.saku.feature.sources.SakuSource
