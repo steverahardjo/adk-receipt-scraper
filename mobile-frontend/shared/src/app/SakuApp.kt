@@ -479,16 +479,15 @@ private fun SakuDestination(
     }
 }
 
-@Composable
-private fun tabLabel(tab: SakuTab): String {
-    val strings = SakuStrings.current
-    return when (tab) {
-        SakuTab.Home -> strings.app.tabHome
-        SakuTab.Funds -> strings.app.tabFunds
-        SakuTab.Expenses -> strings.app.tabExpenses
-        SakuTab.AiPlanner -> strings.app.tabAiPlan
-    }
+private fun SakuTab.label(strings: SakuStrings): String = when (this) {
+    SakuTab.Home -> strings.app.tabHome
+    SakuTab.Funds -> strings.app.tabFunds
+    SakuTab.Expenses -> strings.app.tabExpenses
+    SakuTab.AiPlanner -> strings.app.tabAiPlan
 }
+
+private val ExpenseCreateActions = listOf(CreateAction.Expense, CreateAction.Bill, CreateAction.Booking)
+private val FundsCreateActions = listOf(CreateAction.Holding, CreateAction.Goal)
 
 /**
  * What the dock's disc can add on one tab: spending pages create records, Funds creates holdings and
@@ -497,9 +496,9 @@ private fun tabLabel(tab: SakuTab): String {
 private fun SakuTab.createActions(): List<CreateAction> = when (this) {
     SakuTab.Home,
     SakuTab.Expenses,
-    -> listOf(CreateAction.Expense, CreateAction.Bill, CreateAction.Booking)
+    -> ExpenseCreateActions
 
-    SakuTab.Funds -> listOf(CreateAction.Holding, CreateAction.Goal)
+    SakuTab.Funds -> FundsCreateActions
     SakuTab.AiPlanner -> CreateAction.entries
 }
 
@@ -526,6 +525,7 @@ private fun TabbedDestination(
     onOpenExpensesScheduled: () -> Unit = {},
 ) {
     val spacing = SakuTheme.spacing
+    val strings = SakuStrings.current
     // The shell owns the chrome state so the headers each screen draws fade as content scrolls
     // under them; screens reach it through LocalSakuChrome.
     val chrome = rememberSakuChromeState()
@@ -534,6 +534,14 @@ private fun TabbedDestination(
     var fundsFilter by remember { mutableStateOf<FundsFilter?>(null) }
     // A tab switch is a fresh page at the top: its header should start solid again.
     LaunchedEffect(tab) { chrome.reset() }
+    val budget = remember(monthlyCapCents) {
+        sampleBudget(BudgetPeriod.December).let {
+            if (monthlyCapCents != null) it.copy(capCents = monthlyCapCents) else it
+        }
+    }
+    val dockItems = remember(strings.language) {
+        SakuTab.entries.map { SakuDockItem(label = it.label(strings), icon = it.icon) }
+    }
 
     CompositionLocalProvider(LocalSakuChrome provides chrome) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -543,9 +551,7 @@ private fun TabbedDestination(
                     commitments = commitments,
                     onCommitmentsChange = onCommitmentsChange,
                     user = user,
-                    budget = sampleBudget(BudgetPeriod.December).let {
-                        if (monthlyCapCents != null) it.copy(capCents = monthlyCapCents) else it
-                    },
+                    budget = budget,
                     onLogExpense = { navigator.navigateTo(SakuRoute.AddRecord) },
                     onAskSakuAi = { onSelectTab(SakuTab.AiPlanner) },
                     onSeeAllExpenses = { onSelectTab(SakuTab.Expenses) },
@@ -602,7 +608,7 @@ private fun TabbedDestination(
             // navigation can afford to get out of the way, but the moment somebody decides to add
             // something is exactly the moment a hiding button would be gone.
             SakuDock(
-                items = SakuTab.entries.map { SakuDockItem(label = tabLabel(it), icon = it.icon) },
+                items = dockItems,
                 selectedIndex = SakuTab.entries.indexOf(tab),
                 onSelect = { index -> onSelectTab(SakuTab.entries[index]) },
                 onCreate = onAdd,

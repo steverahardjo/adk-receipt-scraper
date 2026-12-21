@@ -225,14 +225,23 @@ private fun sakuFontFamilies(): Triple<FontFamily, FontFamily, FontFamily> {
     return Triple(headline, body, mono)
 }
 
+private class SakuTypographyCache {
+    var typography: SakuTypography? = null
+}
+
 @Composable
 fun rememberSakuTypography(): SakuTypography {
+    // Bundled fonts never change for the process, so build the families once even when the theme
+    // recomposes for a mode or colorway switch.
+    val cache = remember { SakuTypographyCache() }
+    return cache.typography ?: buildSakuTypography().also { cache.typography = it }
+}
+
+@Composable
+private fun buildSakuTypography(): SakuTypography {
     val (headline, body, mono) = sakuFontFamilies()
-    return remember(headline, body, mono) {
-        SakuTypeScale(headline = headline, body = body, mono = mono).let { scale ->
-            SakuTypography(scale = scale, material = scale.toMaterialTypography())
-        }
-    }
+    val scale = SakuTypeScale(headline = headline, body = body, mono = mono)
+    return SakuTypography(scale = scale, material = scale.toMaterialTypography())
 }
 
 internal val LocalSakuTypography = staticCompositionLocalOf<SakuTypography> {

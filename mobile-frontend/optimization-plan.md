@@ -1,6 +1,6 @@
 # Optimization & dead-code cleanup plan
 
-Status: dead-code phase committed; optimization phase in progress (Batches A–C done).
+Status: dead-code phase committed; optimization phase in progress (Batches A–D done).
 
 This is the working plan from the codebase audit. It tracks what was already removed, what was
 deliberately left alone, and the remaining recomposition/allocation fixes.
@@ -90,15 +90,15 @@ Each batch should compile and run tests before the next, with logical commits pe
 
 ### Batch D — Per-composition allocations
 
-- [ ] Hoist/remember static lists and sample objects built on every composition:
+- [x] Hoist/remember static lists and sample objects built on every composition:
   `TabbedDestination` (`sampleBudget`, dock `items`, `createActions()`), `AddRecordScreen`
   (`recordTypes`, `categories`), `AddAssetScreen` (filtered `AssetKind.entries`),
   `AddGoalScreen` (money parsing / `Goal` / templates), `AddCommitmentScreen` (mapped segments).
-- [ ] Make `SakuTheme.chartPalette` a stable remembered list instead of allocating a list on every
+- [x] Make `SakuTheme.chartPalette` a stable remembered list instead of allocating a list on every
   read.
-- [ ] Fix `rememberSakuTypography()`: memoize `sakuFontFamilies()` (3 `FontFamily` + 9 `Font`
+- [x] Fix `rememberSakuTypography()`: memoize `sakuFontFamilies()` (3 `FontFamily` + 9 `Font`
   objects and resource lookups) instead of only remembering the type scale.
-- [ ] Make `String.fill` scan the template once rather than once per placeholder occurrence.
+- [x] Make `String.fill` scan the template once rather than once per placeholder occurrence.
 
 ### Batch E — Domain repeated/eager work
 

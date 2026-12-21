@@ -4,16 +4,36 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 import sjrah.saku.domain.*
 
-/** Fills positional `%1$s` / `%1$d` placeholders in a resource template. */
+/** Fills positional `%1$s` / `%1$d` placeholders in a resource template in one pass. */
 fun String.fill(vararg args: Any): String {
-    var result = this
-    args.forEachIndexed { index, arg ->
-        val position = index + 1
-        result = result
-            .replace("%$position\$s", arg.toString())
-            .replace("%$position\$d", arg.toString())
+    if (args.isEmpty() || '%' !in this) return this
+    val template = this
+    return buildString(template.length) {
+        var index = 0
+        while (index < template.length) {
+            val char = template[index]
+            if (char == '%' && index + 3 < template.length) {
+                var cursor = index + 1
+                var position = 0
+                var digits = 0
+                while (cursor < template.length && template[cursor] in '0'..'9') {
+                    position = position * 10 + (template[cursor] - '0')
+                    digits++
+                    cursor++
+                }
+                if (digits > 0 && cursor + 1 < template.length && template[cursor] == '$' &&
+                    (template[cursor + 1] == 's' || template[cursor + 1] == 'd') &&
+                    position in 1..args.size
+                ) {
+                    append(args[position - 1].toString())
+                    index = cursor + 2
+                    continue
+                }
+            }
+            append(char)
+            index++
+        }
     }
-    return result
 }
 
 fun AppStrings.appearanceToggle(theme: String): String = appearanceToggleTemplate.fill(theme)

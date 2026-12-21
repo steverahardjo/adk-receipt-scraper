@@ -284,14 +284,19 @@ private fun JumpChip(label: String, onJump: () -> Unit) {
     )
 }
 
+private val CommitmentKindOptions = listOf(CommitmentKind.Bill, CommitmentKind.Booking)
+
 /** Bill or booking: the one question the chooser answers, kept here so a wrong pick costs one tap. */
 @Composable
 private fun KindPicker(selected: CommitmentKind, onSelect: (CommitmentKind) -> Unit) {
-    val labels = SakuStrings.current.labels
-    val options = listOf(CommitmentKind.Bill, CommitmentKind.Booking)
+    val strings = SakuStrings.current
+    val labels = strings.labels
+    val segments = remember(strings.language) {
+        CommitmentKindOptions.map { SakuSegment(label = labels.commitmentKind(it)) }
+    }
     SakuSegmentedControl(
-        segments = options.map { SakuSegment(label = labels.commitmentKind(it)) },
-        selectedIndex = options.indexOf(selected).coerceAtLeast(0),
-        onSelect = { index -> onSelect(options[index]) },
+        segments = segments,
+        selectedIndex = CommitmentKindOptions.indexOf(selected).coerceAtLeast(0),
+        onSelect = { index -> onSelect(CommitmentKindOptions[index]) },
     )
 }

@@ -74,6 +74,17 @@ object SakuTheme {
 
     /** Ordered chart colours, shared by charts and callers that build slices by hand. */
     val chartPalette: List<androidx.compose.ui.graphics.Color>
-        @Composable @ReadOnlyComposable
-        get() = listOf(colors.primaryContainer, colors.primary, semantic.success, semantic.warning)
+        @Composable
+        get() {
+            val resolvedColors = SakuTheme.colors
+            val resolvedSemantic = SakuTheme.semantic
+            return remember(resolvedColors, resolvedSemantic) {
+                listOf(
+                    resolvedColors.primaryContainer,
+                    resolvedColors.primary,
+                    resolvedSemantic.success,
+                    resolvedSemantic.warning,
+                )
+            }
+        }
 }

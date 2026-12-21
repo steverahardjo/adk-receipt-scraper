@@ -73,11 +73,13 @@ fun AddAssetScreen(
     val currency = LocalSakuCurrency.current
     val toast = LocalSakuToast.current
     val scanner = rememberNfcScanner()
-    val kinds = AssetKind.entries.filter { it.liquidity == liquidity }
-    val modes = listOf(
-        SakuSegment(label = copy.typeIt, icon = SakuIcons.Edit),
-        SakuSegment(label = copy.tapTag, icon = SakuIcons.Nfc),
-    )
+    val kinds = remember(liquidity) { AssetKind.entries.filter { it.liquidity == liquidity } }
+    val modes = remember(strings.language) {
+        listOf(
+            SakuSegment(label = copy.typeIt, icon = SakuIcons.Edit),
+            SakuSegment(label = copy.tapTag, icon = SakuIcons.Nfc),
+        )
+    }
 
     var mode by remember { mutableStateOf(initialMode) }
     // A capture can arrive holding a tag rather than waiting for one; the state starts there so the

@@ -71,19 +71,26 @@ fun AddGoalScreen(
     var release by remember { mutableStateOf(GoalRelease.Keep) }
     var sourceId by remember { mutableStateOf<String?>(null) }
 
-    val targetCents = parseMoneyToCents(target, currency) ?: 0
-    val contributionCents = parseMoneyToCents(contribution, currency) ?: 0
+    val targetCents = remember(target, currency) { parseMoneyToCents(target, currency) ?: 0 }
+    val contributionCents = remember(contribution, currency) {
+        parseMoneyToCents(contribution, currency) ?: 0
+    }
     val earmark = remember(sourceId, portfolio) { sourceId?.let(portfolio::asset) }
-    val draft = Goal(
-        id = "draft",
-        title = title,
-        targetCents = targetCents,
-        due = if (hasDue) due else null,
-        cadence = cadence,
-        contributionCents = contributionCents,
-        release = release,
-        funding = listOfNotNull(earmark?.toEarmark(copy)),
-    )
+    val funding = remember(earmark, strings.language) { listOfNotNull(earmark?.toEarmark(copy)) }
+    val draft = remember(
+        title, targetCents, hasDue, due, cadence, contributionCents, release, funding,
+    ) {
+        Goal(
+            id = "draft",
+            title = title,
+            targetCents = targetCents,
+            due = if (hasDue) due else null,
+            cadence = cadence,
+            contributionCents = contributionCents,
+            release = release,
+            funding = funding,
+        )
+    }
     val canSave = title.isNotBlank() && targetCents > 0
 
     fun applyTemplate(template: GoalTemplate) {
@@ -214,14 +221,17 @@ private data class GoalTemplate(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Templates(onSelect: (GoalTemplate) -> Unit) {
-    val copy = SakuStrings.current.funds
-    val templates = listOf(
-        GoalTemplate(copy.templateEmergency, 1_000_000, GoalCadence.Monthly),
-        GoalTemplate(copy.templateHouse, 4_000_000, GoalCadence.Monthly),
-        GoalTemplate(copy.templateCar, 2_000_000, GoalCadence.Monthly),
-        GoalTemplate(copy.templateTravel, 300_000, GoalCadence.Weekly),
-        GoalTemplate(copy.templateGear, 150_000, GoalCadence.Weekly),
-    )
+    val strings = SakuStrings.current
+    val copy = strings.funds
+    val templates = remember(strings.language) {
+        listOf(
+            GoalTemplate(copy.templateEmergency, 1_000_000, GoalCadence.Monthly),
+            GoalTemplate(copy.templateHouse, 4_000_000, GoalCadence.Monthly),
+            GoalTemplate(copy.templateCar, 2_000_000, GoalCadence.Monthly),
+            GoalTemplate(copy.templateTravel, 300_000, GoalCadence.Weekly),
+            GoalTemplate(copy.templateGear, 150_000, GoalCadence.Weekly),
+        )
+    }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm),
         verticalArrangement = Arrangement.spacedBy(SakuTheme.spacing.sm),

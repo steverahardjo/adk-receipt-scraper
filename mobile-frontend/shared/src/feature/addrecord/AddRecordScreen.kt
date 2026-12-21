@@ -54,12 +54,18 @@ fun AddRecordScreen(
     val copy = strings.record
     val labels = strings.labels
     val currency = LocalSakuCurrency.current
-    val recordTypes = TransactionKind.entries.map { labels.transactionKind(it) }
-    val categories = listOf("Dining", "Groceries", "Transport", "Subscriptions").map { labels.pocket(it) }
-    val entryModes = listOf(
-        SakuSegment(label = copy.entryManual, icon = SakuIcons.Edit),
-        SakuSegment(label = copy.entryOcr, icon = SakuIcons.DocumentScanner),
-    )
+    val recordTypes = remember(strings.language) {
+        TransactionKind.entries.map { labels.transactionKind(it) }
+    }
+    val categories = remember(strings.language) {
+        listOf("Dining", "Groceries", "Transport", "Subscriptions").map { labels.pocket(it) }
+    }
+    val entryModes = remember(strings.language) {
+        listOf(
+            SakuSegment(label = copy.entryManual, icon = SakuIcons.Edit),
+            SakuSegment(label = copy.entryOcr, icon = SakuIcons.DocumentScanner),
+        )
+    }
 
     var mode by remember { mutableStateOf(EntryMode.Manual) }
     var recordType by remember { mutableStateOf(recordTypes.first()) }
