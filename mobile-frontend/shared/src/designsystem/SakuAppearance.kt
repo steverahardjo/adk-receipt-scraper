@@ -86,10 +86,6 @@ class SakuAppearanceState internal constructor(
     val availableColorways: List<SakuColorway>
         get() = colorways.ifEmpty { listOf(SakuColorway.Fallback) }
 
-    fun selectMode(mode: SakuThemeMode) {
-        this.mode = mode
-    }
-
     fun selectColorway(colorway: SakuColorway) {
         colorwayId = colorway.id
     }

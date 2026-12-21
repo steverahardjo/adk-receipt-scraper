@@ -118,11 +118,6 @@ data class Goal(
     val progress: Float
         get() = if (targetCents <= 0) 0f else (fundedCents.toFloat() / targetCents).coerceIn(0f, 1f)
 
-    /** `$12,000.00 of $40,000.00` — the pair the goal card and the lane header print. */
-    fun fundingLabel(currency: SakuCurrency): String =
-        "${formatMoney(fundedCents, currency, compact = true)} of " +
-            "${formatMoney(targetCents, currency, compact = true)}"
-
     /** `Jun 2027`, or `No date` for a goal that is about the amount rather than the deadline. */
     val dueLabel: String get() = due?.shortLabel ?: "No date"
 

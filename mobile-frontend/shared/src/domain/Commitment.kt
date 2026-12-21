@@ -88,8 +88,6 @@ data class Commitment(
         CommitmentStatus.Open -> if (dueDay < today) CommitmentState.Overdue else CommitmentState.Due
     }
 
-    fun isOverdue(today: CalendarDay): Boolean = stateOn(today) == CommitmentState.Overdue
-
     /**
      * `in 5 days` / `tomorrow` / `today` / `3 days ago` — the future tense the schedule is read in.
      *
