@@ -178,6 +178,7 @@ data class ReminderPrefs(
 data class OnboardingDraft(
     val provider: SignInProvider? = null,
     val name: String = "",
+    val email: String = "",
     val language: SakuLanguage = SakuLanguage.English,
     val currency: SakuCurrency = SakuCurrency.Usd,
     val capInput: String = "",
@@ -199,10 +200,10 @@ data class OnboardingDraft(
         OnboardingStep.ComingUp -> bill?.isValid(currency) == true
     }
 
-    /** The profile this wizard signs in as; placeholder email until provider auth is real. */
+    /** The profile this wizard signs in as; the auth email wins, else the provider stub. */
     fun toUser(): SakuUser = SakuUser(
         name = name.trim(),
-        email = provider?.stubEmail(name).orEmpty(),
+        email = email.trim().ifBlank { provider?.stubEmail(name).orEmpty() },
         plan = "Personal",
         memberSince = sampleMonth.shortLabel,
     )
