@@ -75,6 +75,8 @@ private fun Array<String>.valueFor(flag: String): String? {
 
 private fun parseRoute(value: String): SakuRoute = when (value.lowercase()) {
     "splash" -> SakuRoute.Splash
+    "auth", "login", "register" -> SakuRoute.Auth
+    "welcome", "welcome-back" -> SakuRoute.WelcomeBack
     "onboarding" -> SakuRoute.Onboarding
     "home" -> SakuRoute.Tab(SakuTab.Home)
     "funds" -> SakuRoute.Tab(SakuTab.Funds)
@@ -92,7 +94,7 @@ private fun parseRoute(value: String): SakuRoute = when (value.lowercase()) {
     else -> if (value.lowercase().matches(Regex("onboarding-[1-7]"))) {
         SakuRoute.Onboarding
     } else {
-        error("Unknown route \"$value\". Try one of: splash, onboarding, onboarding-1..7, home, funds, expenses, ai, add, goal, budgets, settings, settings-inbox, settings-ai, settings-rates, settings-language, daemon-apps.")
+        error("Unknown route \"$value\". Try one of: splash, auth, welcome-back, onboarding, onboarding-1..7, home, funds, expenses, ai, add, goal, budgets, settings, settings-inbox, settings-ai, settings-rates, settings-language, daemon-apps.")
     }
 }
 
