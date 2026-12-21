@@ -146,9 +146,6 @@ data class ExpensesStrings(
     val noQueryMatchesTemplate: String,
     val noFilterMatchesTemplate: String,
     val nothingRecordedTemplate: String,
-    val statsNoSpending: String,
-    val statsSummaryTemplate: String,
-    val statsBiggestTemplate: String,
     val addProof: String,
     val proofs: String,
     val proofsEmpty: String,
@@ -273,10 +270,6 @@ data class PlannerStrings(
     val sakuAiIcon: String,
     val attachJpeg: String,
     val attachPdf: String,
-    val promptRunwayLabel: String,
-    val promptRunwayValue: String,
-    val promptFeesLabel: String,
-    val promptFeesValue: String,
 )
 
 @Immutable
@@ -324,13 +317,6 @@ data class SettingsStrings(
     val fileDocumentsAutoSubtitle: String,
     val generateNewAddress: String,
     val generateNewAddressBlurb: String,
-    val daemonBlurb: String,
-    val readBankingNotifications: String,
-    val readBankingNotificationsSubtitle: String,
-    val daemonAppsTitle: String,
-    val daemonAppsSubtitleOn: String,
-    val daemonAppsSubtitleOff: String,
-    val daemonOffBlurb: String,
     val connectedTemplate: String,
     val bundledModel: String,
     val aiBlurb: String,
@@ -574,7 +560,6 @@ data class BudgetsStrings(
     val monthlyCap: String,
     val editMinus: String,
     val editPlus: String,
-    val deltaVsAvgTemplate: String,
     val vsAvg: String,
     val vsQ3: String,
 )
@@ -596,7 +581,6 @@ data class CurrencyStrings(
 @Immutable
 data class SourcesStrings(
     val shareOfHoldings: String,
-    val shareOfNetWorth: String,
     val barCaptionTemplate: String,
     val value: String,
     val kind: String,
@@ -604,7 +588,6 @@ data class SourcesStrings(
     val thirtyDay: String,
     val closeDetails: String,
     val currentBalance: String,
-    val recentActivity: String,
     val openPocket: String,
     val setCap: String,
     val detailDebit: String,

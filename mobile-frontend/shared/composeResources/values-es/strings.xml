@@ -167,9 +167,6 @@
     <string name="expenses_no_query_matches">Ninguna transacción coincide con "%1$s".</string>
     <string name="expenses_no_filter_matches">No hay %1$s en %2$s.</string>
     <string name="expenses_nothing_recorded">No se registró nada en %1$s.</string>
-    <string name="expenses_stats_no_spending">sin gastos</string>
-    <string name="expenses_stats_summary">%1$d días · %2$s/día</string>
-    <string name="expenses_stats_biggest">mayor · %1$s · %2$s</string>
     <string name="expenses_add_proof">Añadir prueba</string>
     <string name="expenses_proofs">Pruebas</string>
     <string name="expenses_proofs_empty">Sin comprobante adjunto. Añade una foto o un PDF para guardarlo con el movimiento.</string>
@@ -358,7 +355,6 @@
     <string name="funds_template_travel">Viajes</string>
     <string name="funds_template_gear">Equipo nuevo</string>
     <string name="sources_share_of_holdings">Cuota de activos</string>
-    <string name="sources_share_of_net_worth">Cuota del patrimonio</string>
     <string name="sources_bar_caption">%1$s · %2$s de %3$s</string>
     <string name="sources_value">Valor</string>
     <string name="sources_kind">Tipo</string>
@@ -366,7 +362,6 @@
     <string name="sources_30d">30d</string>
     <string name="sources_close_details">Cerrar detalles del bolsillo</string>
     <string name="sources_current_balance">Saldo actual</string>
-    <string name="sources_recent_activity">Actividad reciente</string>
     <string name="sources_open_pocket">Abrir bolsillo</string>
     <string name="sources_set_cap">Fijar límite</string>
     <string name="sources_detail_debit">Cuenta diaria</string>
@@ -381,7 +376,6 @@
     <string name="sources_card_bca">Ahorro de reserva</string>
     <string name="sources_card_gopay">Billetera GoPay</string>
     <string name="sources_card_visa">Crédito platinum</string>
-    <string name="budgets_delta_vs_avg">%1$s vs prom.</string>
     <string name="record_title">Añadir registro</string>
     <string name="record_subtitle">Escaneo OCR o manual</string>
     <string name="record_scan_action">Escanear recibo rápido</string>
@@ -409,10 +403,6 @@
     <string name="planner_saku_ai_icon">Saku AI</string>
     <string name="planner_attach_jpeg">JPEG · 1,2 MB</string>
     <string name="planner_attach_pdf">PDF · 482 KB</string>
-    <string name="planner_prompt_runway_label">Simular autonomía</string>
-    <string name="planner_prompt_runway_value">Simular tasa de consumo de 12 meses</string>
-    <string name="planner_prompt_fees_label">Auditar comisiones de billetera</string>
-    <string name="planner_prompt_fees_value">Auditar comisiones de GoPay y Bank Jago</string>
     <string name="welcome_get_started">Comenzar</string>
     <string name="welcome_heading">Bienvenido,</string>
     <string name="welcome_placeholder">___</string>
@@ -485,13 +475,6 @@
     <string name="settings_file_documents_auto_subtitle">Omitir la revisión para documentos de los que Saku esté seguro</string>
     <string name="settings_generate_new_address">Generar dirección nueva</string>
     <string name="settings_generate_new_address_blurb">Generar una dirección nueva retira la actual de inmediato. Todo lo enviado a la antigua se descarta.</string>
-    <string name="settings_daemon_blurb">Android entrega a Saku las alertas que publican tus apps bancarias, así un pago se registra al instante. El texto se lee en este dispositivo: nada sale de él.</string>
-    <string name="settings_read_banking_notifications">Leer notificaciones bancarias</string>
-    <string name="settings_read_banking_notifications_subtitle">Solo las apps que permitas, y solo alertas de pago</string>
-    <string name="settings_daemon_apps_title">Apps que el daemon puede leer</string>
-    <string name="settings_daemon_apps_subtitle_on">Toca para cambiar qué apps entregan sus alertas a Saku</string>
-    <string name="settings_daemon_apps_subtitle_off">El acceso a notificaciones sigue desactivado</string>
-    <string name="settings_daemon_off_blurb">Desactivado y sin leer nada. Actívalo para elegir qué apps puede leer.</string>
     <string name="settings_connected">Conectado · %1$s</string>
     <string name="settings_bundled_model">Modelo incluido</string>
     <string name="settings_ai_blurb">Ejecuta el planificador con tu propio modelo. Añade una clave API y cada prompt que envía Saku AI se factura a tu cuenta del proveedor, no a un plan de Saku.</string>

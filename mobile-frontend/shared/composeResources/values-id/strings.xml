@@ -167,9 +167,6 @@
     <string name="expenses_no_query_matches">Tidak ada transaksi yang cocok dengan "%1$s".</string>
     <string name="expenses_no_filter_matches">Tidak ada %1$s di %2$s.</string>
     <string name="expenses_nothing_recorded">Belum ada catatan di %1$s.</string>
-    <string name="expenses_stats_no_spending">tidak ada pengeluaran</string>
-    <string name="expenses_stats_summary">%1$d hari · %2$s/hari</string>
-    <string name="expenses_stats_biggest">terbesar · %1$s · %2$s</string>
     <string name="expenses_add_proof">Tambah bukti</string>
     <string name="expenses_proofs">Bukti</string>
     <string name="expenses_proofs_empty">Belum ada bukti terlampir. Tambahkan foto atau PDF agar dokumen tersimpan bersama transaksi.</string>
@@ -358,7 +355,6 @@
     <string name="funds_template_travel">Perjalanan</string>
     <string name="funds_template_gear">Peralatan baru</string>
     <string name="sources_share_of_holdings">Porsi kepemilikan</string>
-    <string name="sources_share_of_net_worth">Porsi kekayaan bersih</string>
     <string name="sources_bar_caption">%1$s · %2$s dari %3$s</string>
     <string name="sources_value">Nilai</string>
     <string name="sources_kind">Jenis</string>
@@ -366,7 +362,6 @@
     <string name="sources_30d">30h</string>
     <string name="sources_close_details">Tutup detail kantong</string>
     <string name="sources_current_balance">Saldo saat ini</string>
-    <string name="sources_recent_activity">Aktivitas terbaru</string>
     <string name="sources_open_pocket">Buka kantong</string>
     <string name="sources_set_cap">Atur batas</string>
     <string name="sources_detail_debit">Rekening harian</string>
@@ -381,7 +376,6 @@
     <string name="sources_card_bca">Tabungan cadangan</string>
     <string name="sources_card_gopay">Dompet GoPay</string>
     <string name="sources_card_visa">Kredit platinum</string>
-    <string name="budgets_delta_vs_avg">%1$s vs rata-rata</string>
     <string name="record_title">Tambah catatan</string>
     <string name="record_subtitle">Pindai OCR atau manual</string>
     <string name="record_scan_action">Pindai struk cepat</string>
@@ -409,10 +403,6 @@
     <string name="planner_saku_ai_icon">Saku AI</string>
     <string name="planner_attach_jpeg">JPEG · 1,2 MB</string>
     <string name="planner_attach_pdf">PDF · 482 KB</string>
-    <string name="planner_prompt_runway_label">Simulasikan runway</string>
-    <string name="planner_prompt_runway_value">Simulasikan tingkat bakar 12 bulan</string>
-    <string name="planner_prompt_fees_label">Audit biaya dompet</string>
-    <string name="planner_prompt_fees_value">Audit biaya GoPay &amp; Bank Jago</string>
     <string name="welcome_get_started">Mulai</string>
     <string name="welcome_heading">Selamat datang,</string>
     <string name="welcome_placeholder">___</string>
@@ -485,13 +475,6 @@
     <string name="settings_file_documents_auto_subtitle">Lewati langkah tinjauan untuk dokumen yang Saku yakini</string>
     <string name="settings_generate_new_address">Buat alamat baru</string>
     <string name="settings_generate_new_address_blurb">Membuat alamat baru langsung menonaktifkan alamat saat ini. Semua yang dikirim ke alamat lama akan dibuang.</string>
-    <string name="settings_daemon_blurb">Android memberikan notifikasi dari aplikasi bank Anda ke Saku, sehingga pembayaran tercatat saat itu juga. Teks dibaca di perangkat ini: tidak ada yang keluar dari perangkat.</string>
-    <string name="settings_read_banking_notifications">Baca notifikasi bank</string>
-    <string name="settings_read_banking_notifications_subtitle">Hanya aplikasi yang Anda izinkan, dan hanya peringatan pembayaran</string>
-    <string name="settings_daemon_apps_title">Aplikasi yang boleh dibaca daemon</string>
-    <string name="settings_daemon_apps_subtitle_on">Ketuk untuk mengubah aplikasi yang memberi notifikasi ke Saku</string>
-    <string name="settings_daemon_apps_subtitle_off">Akses notifikasi masih nonaktif</string>
-    <string name="settings_daemon_off_blurb">Nonaktif, dan tidak membaca apa pun. Aktifkan untuk memilih aplikasi yang boleh dibaca.</string>
     <string name="settings_connected">Terhubung · %1$s</string>
     <string name="settings_bundled_model">Model bawaan</string>
     <string name="settings_ai_blurb">Jalankan perencana dengan model Anda sendiri. Tambahkan kunci API dan setiap perintah Saku AI ditagihkan ke akun penyedia Anda, bukan ke paket Saku.</string>
