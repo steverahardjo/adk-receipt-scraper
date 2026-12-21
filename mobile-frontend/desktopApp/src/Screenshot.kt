@@ -9,6 +9,8 @@ import sjrah.saku.app.SakuPreviewApp
 import sjrah.saku.app.SakuPreviewOptions
 import sjrah.saku.designsystem.*
 import sjrah.saku.domain.*
+import sjrah.saku.feature.auth.AuthDraft
+import sjrah.saku.feature.auth.AuthMode
 import sjrah.saku.feature.onboarding.OnboardingDraft
 import sjrah.saku.feature.onboarding.OnboardingStep
 import sjrah.saku.feature.funds.AddAssetMode
@@ -119,6 +121,40 @@ fun renderScreenshots(
                 ),
             ),
         ),
+        // The auth gate and the returning-user landing. Login and register share one page, so the
+        // register tab gets its own capture with the mode flipped and the name field filled in.
+        Capture("auth-login-dark", SakuThemeMode.Dark, SakuRoute.Auth, height = 1100),
+        Capture("auth-login-light", SakuThemeMode.Light, SakuRoute.Auth, height = 1100),
+        Capture(
+            name = "auth-register-dark",
+            mode = SakuThemeMode.Dark,
+            route = SakuRoute.Auth,
+            preview = SakuPreviewOptions(
+                authDraft = AuthDraft(
+                    mode = AuthMode.Register,
+                    name = "Sara Rahmawati",
+                    email = "sara@example.com",
+                    password = "secret",
+                ),
+            ),
+            height = 1100,
+        ),
+        Capture(
+            name = "auth-register-light",
+            mode = SakuThemeMode.Light,
+            route = SakuRoute.Auth,
+            preview = SakuPreviewOptions(
+                authDraft = AuthDraft(
+                    mode = AuthMode.Register,
+                    name = "Sara Rahmawati",
+                    email = "sara@example.com",
+                    password = "secret",
+                ),
+            ),
+            height = 1100,
+        ),
+        Capture("welcome-back-dark", SakuThemeMode.Dark, SakuRoute.WelcomeBack),
+        Capture("welcome-back-light", SakuThemeMode.Light, SakuRoute.WelcomeBack),
         Capture("ai-planner-dark", SakuThemeMode.Dark, SakuRoute.Tab(SakuTab.AiPlanner), height = 1500),
         Capture("ai-planner-light", SakuThemeMode.Light, SakuRoute.Tab(SakuTab.AiPlanner), height = 1500),
         Capture(
