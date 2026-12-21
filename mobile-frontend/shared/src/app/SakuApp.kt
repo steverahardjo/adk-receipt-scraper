@@ -27,6 +27,10 @@ import androidx.compose.ui.unit.dp
 import sjrah.saku.designsystem.*
 import sjrah.saku.domain.*
 import sjrah.saku.feature.addrecord.AddRecordScreen
+import sjrah.saku.feature.auth.AuthDraft
+import sjrah.saku.feature.auth.AuthMode
+import sjrah.saku.feature.auth.AuthScreen
+import sjrah.saku.feature.auth.WelcomeBackScreen
 import sjrah.saku.feature.commitment.AddCommitmentScreen
 import sjrah.saku.feature.aiplanner.AiPlannerScreen
 import sjrah.saku.feature.budgets.BudgetsScreen
@@ -132,6 +136,8 @@ data class SakuPreviewOptions(
     val colorway: String = SakuColorway.DefaultId,
     val onboardingStep: OnboardingStep = OnboardingStep.SignIn,
     val onboardingDraft: OnboardingDraft = OnboardingDraft(),
+    val authDraft: AuthDraft = AuthDraft(),
+    val user: SakuUser = SampleUser,
 )
 
 @Composable
@@ -148,8 +154,12 @@ private fun SakuDestination(
     // The wizard's answers live in the shell so the provider below can preview language and currency
     // while the wizard is still open, and finishing can apply the whole draft in one go.
     var onboardingDraft by remember { mutableStateOf(preview.onboardingDraft) }
+    // The register/login form and the step the wizard should open on; registration skips the
+    // wizard's own identity step because the auth page already asked.
+    var authDraft by remember { mutableStateOf(preview.authDraft) }
+    var onboardingStep by remember { mutableStateOf(preview.onboardingStep) }
     // The signed-in profile and the cap the wizard can set; both start at the sample values.
-    var user by remember { mutableStateOf(SampleUser) }
+    var user by remember { mutableStateOf(preview.user) }
     var monthlyCapCents by remember { mutableStateOf<Int?>(null) }
     // The vault too: a holding added on the add-holding route has to be in Funds and on Home the
     // moment the route closes, and the only honest way to get that is one copy in one place.
@@ -199,7 +209,67 @@ private fun SakuDestination(
         ) { route ->
             when (route) {
                 SakuRoute.Splash -> SplashScreen(
-                    onFinished = { navigator.resetTo(SakuRoute.Onboarding) },
+                    onFinished = {
+                        onboardingStep = OnboardingStep.SignIn
+                        navigator.resetTo(SakuRoute.Auth)
+                    },
+                )
+
+                SakuRoute.Auth -> AuthScreen(
+                    draft = authDraft,
+                    onDraftChange = { authDraft = it },
+                    onSubmit = {
+                        val draft = authDraft
+                        val authenticated = draft.toUser()
+                        if (authenticated != null) {
+                            when (draft.mode) {
+                                AuthMode.Login -> {
+                                    user = authenticated
+                                    navigator.resetTo(SakuRoute.WelcomeBack)
+                                }
+
+                                AuthMode.Register -> {
+                                    onboardingDraft = OnboardingDraft(
+                                        name = authenticated.name,
+                                        email = authenticated.email,
+                                        language = preferences.language,
+                                        currency = preferences.currency,
+                                    )
+                                    onboardingStep = OnboardingStep.Language
+                                    navigator.resetTo(SakuRoute.Onboarding)
+                                }
+                            }
+                        }
+                    },
+                    onProvider = { provider ->
+                        when (authDraft.mode) {
+                            AuthMode.Login -> {
+                                user = SampleUser
+                                navigator.resetTo(SakuRoute.WelcomeBack)
+                            }
+
+                            AuthMode.Register -> {
+                                onboardingDraft = OnboardingDraft(
+                                    provider = provider,
+                                    name = authDraft.name,
+                                    email = authDraft.email,
+                                    language = preferences.language,
+                                    currency = preferences.currency,
+                                )
+                                onboardingStep = OnboardingStep.SignIn
+                                navigator.resetTo(SakuRoute.Onboarding)
+                            }
+                        }
+                    },
+                )
+
+                SakuRoute.WelcomeBack -> WelcomeBackScreen(
+                    user = user,
+                    onContinue = { navigator.resetTo(SakuRoute.Tab(SakuTab.Home)) },
+                    onSwitchAccount = {
+                        authDraft = AuthDraft(mode = AuthMode.Login)
+                        navigator.resetTo(SakuRoute.Auth)
+                    },
                 )
 
                 SakuRoute.Onboarding -> OnboardingScreen(
@@ -207,6 +277,7 @@ private fun SakuDestination(
                     onDraftChange = { onboardingDraft = it },
                     onFinish = { draft ->
                         onboardingDraft = draft
+                        onboardingStep = OnboardingStep.SignIn
                         user = draft.toUser()
                         preferences.language = draft.language
                         preferences.currency = draft.currency
@@ -228,7 +299,7 @@ private fun SakuDestination(
                         }
                         navigator.resetTo(SakuRoute.Tab(SakuTab.Home))
                     },
-                    initialStep = preview.onboardingStep,
+                    initialStep = onboardingStep,
                 )
 
                 is SakuRoute.Tab -> TabbedDestination(
@@ -372,7 +443,9 @@ private fun SakuDestination(
                     onOpenDaemonApps = { navigator.navigateTo(SakuRoute.DaemonApps) },
                     onSignOut = {
                         onboardingDraft = OnboardingDraft()
-                        navigator.resetTo(SakuRoute.Onboarding)
+                        onboardingStep = OnboardingStep.SignIn
+                        authDraft = AuthDraft(mode = AuthMode.Login)
+                        navigator.resetTo(SakuRoute.Auth)
                     },
                 )
 

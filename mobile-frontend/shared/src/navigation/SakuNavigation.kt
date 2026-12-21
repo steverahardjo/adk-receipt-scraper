@@ -23,6 +23,12 @@ sealed interface SakuRoute {
     /** Animated starter page: the Saku mark rolls in and hands over to [Onboarding]. */
     data object Splash : SakuRoute
 
+    /** Register/login gate shown after [Splash]; registration enters onboarding, login lands on [WelcomeBack]. */
+    data object Auth : SakuRoute
+
+    /** Returning-user landing for somebody who is already signed in. */
+    data object WelcomeBack : SakuRoute
+
     /** First-run wizard: identity, language, currency, cap, first account, first goal and bill. */
     data object Onboarding : SakuRoute
 
