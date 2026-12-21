@@ -35,7 +35,10 @@ The visual language is documented in [`design/README.md`](./design/README.md) an
   (planned, not started).
 - [`/onboarding-plan.md`](./onboarding-plan.md) — implementation plan for the seven-step first-run
   onboarding wizard (planned, not started).
-- [`/colorway-plan.md`](./colorway-plan.md) — the colorway JSON pipeline (implemented).
+- [`/optimization-plan.md`](./optimization-plan.md) — dead-code cleanup status and pending
+  recomposition/allocation optimizations.
+- [`/web-plan.md`](./web-plan.md) — plan for the web version: feature scope, Compose/Wasm stack,
+  browser auth, hosting and build order.
 
 The `kotlin` (macOS/Linux) and `kotlin.bat` (Windows) scripts in the project root are self-bootstrapping
 wrappers for the Kotlin Toolchain: they download the pinned toolchain version on first use, so no separate
