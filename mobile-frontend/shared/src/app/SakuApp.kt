@@ -365,9 +365,9 @@ private fun SakuDestination(
                         toastState.show(
                             SakuToastData(
                                 title = if (commitment.kind == CommitmentKind.Booking) {
-                                    "Booking added"
+                                    bookingAddedTitle
                                 } else {
-                                    "Bill added"
+                                    billAddedTitle
                                 },
                                 // The target, not the verb: what was just written down and when it lands.
                                 message = "${commitment.title} \u00B7 ${commitment.dueDay.day} " +
