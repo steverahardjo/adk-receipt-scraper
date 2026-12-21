@@ -1,6 +1,6 @@
 # Optimization & dead-code cleanup plan
 
-Status: dead-code phase committed; optimization phase in progress (Batches A–D done).
+Status: dead-code phase committed; optimization phase complete (Batches A–E done).
 
 This is the working plan from the codebase audit. It tracks what was already removed, what was
 deliberately left alone, and the remaining recomposition/allocation fixes.
@@ -102,12 +102,12 @@ Each batch should compile and run tests before the next, with logical commits pe
 
 ### Batch E — Domain repeated/eager work
 
-- [ ] Make `TransactionPeriod.spentByDay` lazy/derived (currently eagerly grouped in the
+- [x] Make `TransactionPeriod.spentByDay` lazy/derived (currently eagerly grouped in the
   constructor even though production never reads it).
-- [ ] Deduplicate `CommitmentLedger.dueCents`/`upcoming` filtering and sorting.
-- [ ] Replace the three chained `filter` passes in `CommitmentLedger.matchIn` with a single pass
+- [x] Deduplicate `CommitmentLedger.dueCents`/`upcoming` filtering and sorting.
+- [x] Replace the three chained `filter` passes in `CommitmentLedger.matchIn` with a single pass
   (`firstOrNull`/loop).
-- [ ] Consider a cheaper grouping path in `Money.formatMoney` if profiling shows it is hot in
+- [x] Consider a cheaper grouping path in `Money.formatMoney` if profiling shows it is hot in
   ledger lists.
 
 ## 3. Verification

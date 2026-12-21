@@ -105,8 +105,8 @@ class TransactionPeriod internal constructor(
     /** Rows grouped into days, newest day first. */
     val days: List<DaySpend> = rows.daySpends()
 
-    /** Spend per day, positive cents — the calendar's heat. */
-    val spentByDay: Map<CalendarDay, Int> = rows.spentDayTotals()
+    /** Spend per day, positive cents — the calendar's heat. Lazy: most period reads never need it. */
+    val spentByDay: Map<CalendarDay, Int> by lazy { rows.spentDayTotals() }
 
     /** Money in over the period. Transfers are neither income nor spending. */
     val incomeCents: Int = rows.filter { it.kind == TransactionKind.Income }.sumOf { it.amountCents }

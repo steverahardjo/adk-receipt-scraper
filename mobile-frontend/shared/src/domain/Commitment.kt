@@ -156,8 +156,11 @@ data class CommitmentLedger(val commitments: List<Commitment> = emptyList()) {
      */
     fun upcoming(today: CalendarDay, days: Int = 30): List<Commitment> {
         val horizon = today.plusDays(days)
-        return commitments.filter { it.isOpen && it.dueDay <= horizon }.sortedWith(order)
+        return commitments.filter { it.isDueBy(horizon) }.sortedWith(order)
     }
+
+    private fun Commitment.isDueBy(horizon: CalendarDay): Boolean =
+        isOpen && dueDay <= horizon
 
     /** Still owed and already past, oldest first — the most late is the most urgent. */
     fun overdue(today: CalendarDay): List<Commitment> =
@@ -181,8 +184,14 @@ data class CommitmentLedger(val commitments: List<Commitment> = emptyList()) {
         commitments.filter { it.isOpen && it.dueDay in month }.map { it.dueDay }.toSet()
 
     /** What the window costs. An unknown amount contributes nothing — it is not a $0.00 bill. */
-    fun dueCents(today: CalendarDay, days: Int = 30): Int =
-        upcoming(today, days).sumOf { it.amountCents ?: 0 }
+    fun dueCents(today: CalendarDay, days: Int = 30): Int {
+        val horizon = today.plusDays(days)
+        var total = 0
+        for (commitment in commitments) {
+            if (commitment.isDueBy(horizon)) total += commitment.amountCents ?: 0
+        }
+        return total
+    }
 
     /** Still owed in [month] — what Budgets adds to `spent` and what a dashboard counts. */
     fun owedIn(month: CalendarMonth): List<Commitment> =
@@ -291,11 +300,18 @@ private fun Commitment.matchIn(
     today: CalendarDay,
 ): Transaction? {
     val amount = amountCents ?: return null
-    return ledger.transactions
-        .filter { it.isSpend && it.id !in claimed && it.date <= today }
-        .filter { abs(it.amountCents) == amount && it.pocket == pocket }
-        .filter { abs(dueDay.daysUntil(it.date)) <= SETTLE_TOLERANCE_DAYS }
-        .minByOrNull { abs(dueDay.daysUntil(it.date)) }
+    var best: Transaction? = null
+    var bestDistance = SETTLE_TOLERANCE_DAYS + 1
+    for (row in ledger.transactions) {
+        if (!row.isSpend || row.id in claimed || row.date > today) continue
+        if (abs(row.amountCents) != amount || row.pocket != pocket) continue
+        val distance = abs(dueDay.daysUntil(row.date))
+        if (distance < bestDistance) {
+            best = row
+            bestDistance = distance
+        }
+    }
+    return best
 }
 
 /**

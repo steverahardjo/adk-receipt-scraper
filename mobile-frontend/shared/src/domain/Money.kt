@@ -37,16 +37,32 @@ fun formatMoney(cents: Int, currency: SakuCurrency, compact: Boolean = false): S
         0 -> (absolute + 50) / 100
         else -> absolute / 100
     }
-    val grouped = whole.toString()
-        .reversed()
-        .chunked(3)
-        .joinToString(",")
-        .reversed()
+    val grouped = groupThousands(whole)
 
     if (currency.decimals == 0) return "$sign${currency.prefix}$grouped"
     val remainder = (absolute % 100).toInt()
     if (compact && remainder == 0) return "$sign${currency.prefix}$grouped"
     return "$sign${currency.prefix}$grouped.${remainder.toString().padStart(2, '0')}"
+}
+
+private fun groupThousands(value: Long): String {
+    val digits = value.toString()
+    val length = digits.length
+    if (length <= 3) return digits
+    val first = length % 3
+    return buildString(length + (length - 1) / 3) {
+        if (first > 0) {
+            for (index in 0 until first) append(digits[index])
+        }
+        var index = first
+        while (index < length) {
+            if (index > 0) append(',')
+            append(digits[index])
+            append(digits[index + 1])
+            append(digits[index + 2])
+            index += 3
+        }
+    }
 }
 
 /**
