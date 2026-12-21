@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import sjrah.saku.domain.SakuLanguage
 
 /**
  * All copy the app draws, resolved for one language and injected from the shell.
@@ -14,6 +15,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
  */
 @Immutable
 data class SakuStrings(
+    val language: SakuLanguage,
     val app: AppStrings,
     val create: CreateStrings,
     val home: HomeStrings,
@@ -437,10 +439,10 @@ data class LabelStrings(
     val pocketTravel: String,
     val pocketIncome: String,
     val pocketTransfer: String,
-    val monthsLongCsv: String,
-    val monthsShortCsv: String,
-    val weekdaysShortCsv: String,
-    val weekdayInitialsCsv: String,
+    val monthsLong: List<String>,
+    val monthsShort: List<String>,
+    val weekdaysShort: List<String>,
+    val weekdayInitials: List<String>,
     val relativeToday: String,
     val relativeTomorrow: String,
     val relativeYesterday: String,

@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import sjrah.saku.localization.SakuStrings
 import sjrah.saku.localization.fill
-import sjrah.saku.localization.weekdayInitials
 
 /** How much a day spent, as one of four buckets. Nothing draws an unbucketed figure in a cell. */
 enum class SakuCalendarIntensity {

@@ -75,8 +75,8 @@ fun FundsScreen(
     val toast = LocalSakuToast.current
     SakuChromeScrollDriver(scrollState)
 
-    val sources = remember(portfolio, strings, currency) { portfolio.liquidSources(strings, currency) }
-    val laneOptions = remember(portfolio, labels, copy, currency) {
+    val sources = remember(portfolio, strings.language, currency) { portfolio.liquidSources(strings, currency) }
+    val laneOptions = remember(portfolio, strings.language, currency) {
         Liquidity.entries.map { it.option(portfolio, labels, copy, currency) }
     }
     var lane by remember { mutableStateOf(initialLane) }

@@ -440,7 +440,7 @@ private fun FundingSource(
     val strings = SakuStrings.current
     val copy = strings.funds
     val labels = strings.labels
-    val options = remember(assets, labels, copy, currency) {
+    val options = remember(assets, strings.language, currency) {
         listOf(SakuDropdownOption(title = copy.nothingYet, summary = copy.noEarmark)) +
             assets.map { asset ->
                 SakuDropdownOption(

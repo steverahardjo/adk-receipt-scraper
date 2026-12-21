@@ -23,9 +23,10 @@ fun LiquidityStrata(
 ) {
     val colors = SakuTheme.colors
     val semantic = SakuTheme.semantic
-    val labels = SakuStrings.current.labels
+    val strings = SakuStrings.current
+    val labels = strings.labels
     val currency = LocalSakuCurrency.current
-    val strata = remember(portfolio, colors, semantic, labels, currency) {
+    val strata = remember(portfolio, colors, semantic, strings.language, currency) {
         Liquidity.entries.map { liquidity ->
             SakuStratum(
                 label = labels.liquidity(liquidity),

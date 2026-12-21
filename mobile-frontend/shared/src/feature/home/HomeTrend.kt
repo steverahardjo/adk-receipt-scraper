@@ -65,7 +65,7 @@ internal fun NetWorthTrendPage(
     val labels = strings.labels
     val currency = LocalSakuCurrency.current
     val points = remember(trend, range) { trend.series(range) }
-    val chartData = remember(points, labels) {
+    val chartData = remember(points, strings.language) {
         points.map { ChartPoint(labels.localizeDateText(it.label), it.cents / 100f) }
     }
     val index = (scrubIndex ?: points.lastIndex).coerceIn(points.indices)
@@ -97,7 +97,9 @@ internal fun NetWorthTrendPage(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 SakuMono(
-                    text = labels.localizeDateText(point.caption),
+                    text = remember(point.caption, strings.language) {
+                        labels.localizeDateText(point.caption)
+                    },
                     level = MonoLevel.Small,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,

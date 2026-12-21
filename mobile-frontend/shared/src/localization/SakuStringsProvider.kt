@@ -42,17 +42,35 @@ fun SakuStringsProvider(
         SakuComposeEnvironment(language, density, dark)
     }
     CompositionLocalProvider(LocalComposeEnvironment provides environment) {
+        // String resources are language-qualified only, so keep the adapter across recompositions
+        // caused by shell state, density or theme changes. The conditional group is re-entered only
+        // when the language actually changes.
+        val cache = remember { SakuStringsCache() }
+        val strings = cache.get(language) ?: SakuStringsFactory.create(language).also {
+            cache.put(language, it)
+        }
         CompositionLocalProvider(
-            LocalSakuStrings provides SakuStringsFactory.create(),
+            LocalSakuStrings provides strings,
             content = content,
         )
+    }
+}
+
+private class SakuStringsCache {
+    private val byLanguage = mutableMapOf<SakuLanguage, SakuStrings>()
+
+    fun get(language: SakuLanguage): SakuStrings? = byLanguage[language]
+
+    fun put(language: SakuLanguage, strings: SakuStrings) {
+        byLanguage[language] = strings
     }
 }
 
 /** Builds the copy adapter for the environment currently bound by [SakuStringsProvider]. */
 object SakuStringsFactory {
     @Composable
-    fun create(): SakuStrings = SakuStrings(
+    fun create(language: SakuLanguage): SakuStrings = SakuStrings(
+        language = language,
         app = AppStrings(
             name = stringResource(Res.string.app_name),
             tabHome = stringResource(Res.string.tab_home),
@@ -428,10 +446,10 @@ object SakuStringsFactory {
             pocketTravel = stringResource(Res.string.label_pocket_travel),
             pocketIncome = stringResource(Res.string.label_pocket_income),
             pocketTransfer = stringResource(Res.string.label_pocket_transfer),
-            monthsLongCsv = stringResource(Res.string.label_months_long),
-            monthsShortCsv = stringResource(Res.string.label_months_short),
-            weekdaysShortCsv = stringResource(Res.string.label_weekdays_short),
-            weekdayInitialsCsv = stringResource(Res.string.label_weekday_initials),
+            monthsLong = stringResource(Res.string.label_months_long).split('|'),
+            monthsShort = stringResource(Res.string.label_months_short).split('|'),
+            weekdaysShort = stringResource(Res.string.label_weekdays_short).split('|'),
+            weekdayInitials = stringResource(Res.string.label_weekday_initials).split('|'),
             relativeToday = stringResource(Res.string.label_relative_today),
             relativeTomorrow = stringResource(Res.string.label_relative_tomorrow),
             relativeYesterday = stringResource(Res.string.label_relative_yesterday),

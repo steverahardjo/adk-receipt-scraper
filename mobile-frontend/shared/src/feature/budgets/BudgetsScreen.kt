@@ -101,7 +101,7 @@ fun BudgetsScreen(
     val overallProgress = (snapshot.spentCents + overallCommitted).toFloat() / overallCap
 
     val palette = SakuTheme.chartPalette
-    val slices = remember(snapshot, palette, labels) {
+    val slices = remember(snapshot, palette, strings.language) {
         snapshot.categories.mapIndexed { index, category ->
             SakuChartSlice(
                 label = labels.pocket(category.label),
@@ -262,7 +262,9 @@ fun BudgetsScreen(
                             modifier = Modifier.weight(1f),
                         )
                         SakuMono(
-                            text = labels.localizeDateText(snapshot.trendLabel),
+                            text = remember(snapshot.trendLabel, strings.language) {
+                                labels.localizeDateText(snapshot.trendLabel)
+                            },
                             level = MonoLevel.Small,
                             color = if (snapshot.trendPositive) semantic.positive else semantic.negative,
                             maxLines = 1,

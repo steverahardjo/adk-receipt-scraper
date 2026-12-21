@@ -18,11 +18,6 @@ fun String.fill(vararg args: Any): String {
 
 fun AppStrings.appearanceToggle(theme: String): String = appearanceToggleTemplate.fill(theme)
 
-val LabelStrings.monthsLong: List<String> get() = monthsLongCsv.split('|')
-val LabelStrings.monthsShort: List<String> get() = monthsShortCsv.split('|')
-val LabelStrings.weekdaysShort: List<String> get() = weekdaysShortCsv.split('|')
-val LabelStrings.weekdayInitials: List<String> get() = weekdayInitialsCsv.split('|')
-
 fun LabelStrings.liquidity(value: Liquidity): String = when (value) {
     Liquidity.Liquid -> liquidityLiquid
     Liquidity.Illiquid -> liquidityIlliquid
@@ -259,17 +254,23 @@ private val EnglishMonthsShort = listOf(
 )
 private val EnglishWeekdaysShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
-/** Rewrites the fixture's English month/weekday abbreviations into the active language. */
-fun LabelStrings.localizeDateText(text: String): String {
-    var result = text
-    EnglishMonthsShort.forEachIndexed { index, english ->
-        result = result.replace(english, monthShort(index + 1))
-    }
-    EnglishWeekdaysShort.forEachIndexed { index, english ->
-        result = result.replace(english, weekdayShort(index))
-    }
-    return result
+private const val WeekdayTokenBase = 100
+
+private val EnglishDateTokenIndex: Map<String, Int> = buildMap {
+    EnglishMonthsShort.forEachIndexed { index, token -> put(token, index) }
+    EnglishWeekdaysShort.forEachIndexed { index, token -> put(token, WeekdayTokenBase + index) }
 }
+
+private val EnglishDatePattern = Regex(
+    EnglishDateTokenIndex.keys.joinToString("|") { Regex.escape(it) },
+)
+
+/** Rewrites the fixture's English month/weekday abbreviations into the active language. */
+fun LabelStrings.localizeDateText(text: String): String =
+    EnglishDatePattern.replace(text) { match ->
+        val slot = EnglishDateTokenIndex.getValue(match.value)
+        if (slot < WeekdayTokenBase) monthShort(slot + 1) else weekdayShort(slot - WeekdayTokenBase)
+    }
 
 fun BudgetsStrings.deltaLabel(raw: String): String =
     raw.replace("vs avg", vsAvg).replace("vs Q3", vsQ3)
