@@ -30,6 +30,8 @@ data class SakuStrings(
     val record: RecordStrings,
     val welcome: WelcomeStrings,
     val onboarding: OnboardingStrings,
+    val auth: AuthStrings,
+    val welcomeBack: WelcomeBackStrings,
     val currency: CurrencyStrings,
  ) {
     companion object {
@@ -646,6 +648,39 @@ data class WelcomeStrings(
     val pickAccount: String,
     val continueGithub: String,
     val continueGoogle: String,
+)
+
+@Immutable
+data class AuthStrings(
+    val loginTab: String,
+    val registerTab: String,
+    val loginEyebrow: String,
+    val loginHeading: String,
+    val loginBlurb: String,
+    val registerEyebrow: String,
+    val registerHeading: String,
+    val registerBlurb: String,
+    val nameLabel: String,
+    val namePlaceholder: String,
+    val emailLabel: String,
+    val emailPlaceholder: String,
+    val passwordLabel: String,
+    val passwordPlaceholder: String,
+    val loginAction: String,
+    val registerAction: String,
+    val divider: String,
+    val continueGithub: String,
+    val continueGoogle: String,
+)
+
+@Immutable
+data class WelcomeBackStrings(
+    val eyebrow: String,
+    val heading: String,
+    val blurb: String,
+    val signedInAsTemplate: String,
+    val continueAction: String,
+    val switchAccount: String,
 )
 
 @Immutable
