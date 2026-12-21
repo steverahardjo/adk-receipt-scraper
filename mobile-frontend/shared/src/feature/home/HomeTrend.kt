@@ -20,7 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,10 +58,11 @@ internal enum class HeroPage(val range: NetWorthRange?) {
 internal fun NetWorthTrendPage(
     trend: NetWorthTrend,
     range: NetWorthRange,
-    scrubIndex: Int?,
-    onScrub: (Int?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The point under the finger, or null while the chart is only being read. Kept inside the hero
+    // subtree so pointer events only invalidate the chart page, not the whole dashboard.
+    var scrubIndex by remember(range) { mutableStateOf<Int?>(null) }
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
     val strings = SakuStrings.current
@@ -126,7 +130,7 @@ internal fun NetWorthTrendPage(
         SakuLineChart(
             data = chartData,
             highlightIndex = index,
-            onScrub = onScrub,
+            onScrub = { scrubIndex = it },
             height = 132.dp,
             // A balance never comes near zero, so the chart has to fill the plot with the week's
             // actual swing rather than a share of the total.

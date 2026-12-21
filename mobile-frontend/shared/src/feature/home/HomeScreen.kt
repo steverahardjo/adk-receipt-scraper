@@ -96,8 +96,6 @@ fun HomeScreen(
     var heroPage by remember {
         mutableStateOf(HeroPage.entries[initialHeroPage.coerceIn(0, HeroPage.entries.lastIndex)])
     }
-    // The point under the finger, or null while the chart is only being read.
-    var scrubIndex by remember { mutableStateOf<Int?>(null) }
     // The row whose detail is open; the strip below the fold opens the same sheet Expenses does.
     val detail = rememberTransactionDetailState()
     // The commitment whose sheet is open — the same host Expenses will use for its schedule.
@@ -247,8 +245,6 @@ fun HomeScreen(
                                 else -> NetWorthTrendPage(
                                     trend = sampleNetWorth,
                                     range = page.range ?: NetWorthRange.Week,
-                                    scrubIndex = scrubIndex,
-                                    onScrub = { scrubIndex = it },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
@@ -259,7 +255,6 @@ fun HomeScreen(
                         pages = HeroPage.entries,
                         selectedIndex = heroPage.ordinal,
                         onSelect = { index ->
-                            scrubIndex = null
                             heroPage = HeroPage.entries[index]
                         },
                     )

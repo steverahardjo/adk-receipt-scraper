@@ -1,6 +1,6 @@
 # Optimization & dead-code cleanup plan
 
-Status: dead-code phase committed; optimization phase in progress (Batch A done).
+Status: dead-code phase committed; optimization phase in progress (Batches A–B done).
 
 This is the working plan from the codebase audit. It tracks what was already removed, what was
 deliberately left alone, and the remaining recomposition/allocation fixes.
@@ -71,14 +71,14 @@ Each batch should compile and run tests before the next, with logical commits pe
 
 ### Batch B — Home recomposition and derived work
 
-- [ ] Keep `scrubIndex` inside the hero/chart subtree (or use a deferred-read State/`derivedStateOf`)
+- [x] Keep `scrubIndex` inside the hero/chart subtree (or use a deferred-read State/`derivedStateOf`)
   so dragging the net-worth chart does not recompose all of `HomeScreen`.
-- [ ] `remember(schedule)` the widget derivations: `owedIn`, `upcoming(...).take`, and the
+- [x] `remember(schedule)` the widget derivations: `owedIn`, `upcoming(...).take`, and the
   `dueCents` total in `HomeWidgets.kt`; compute the upcoming list once and derive the total from it
   instead of filtering/sorting the schedule twice.
-- [ ] Remove the duplicate `schedule.upcoming(...)` + `schedule.dueCents(...)` computation between
+- [x] Remove the duplicate `schedule.upcoming(...)` + `schedule.dueCents(...)` computation between
   `HomeWidgets.kt` and `ExpensesScreen.kt`.
-- [ ] Remember chart point/date-label mappings in `HomeTrend.kt`.
+- [x] Remember chart point/date-label mappings in `HomeTrend.kt`.
 
 ### Batch C — AI planner input responsiveness
 

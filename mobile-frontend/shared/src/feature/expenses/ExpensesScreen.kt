@@ -167,7 +167,7 @@ fun ExpensesScreen(
         }.toSet()
     }
     val upcoming = remember(schedule) { schedule.upcoming(sampleToday, days = ScheduleWindowDays) }
-    val dueCents = remember(schedule) { schedule.dueCents(sampleToday, days = ScheduleWindowDays) }
+    val dueCents = remember(upcoming) { upcoming.sumOf { it.amountCents ?: 0 } }
     val selectedCommitments = remember(selection, schedule) {
         schedule.commitments.filter { it.isOpen && it.dueDay in selection }
             .sortedWith(compareBy({ it.dueDay }, { it.id }))

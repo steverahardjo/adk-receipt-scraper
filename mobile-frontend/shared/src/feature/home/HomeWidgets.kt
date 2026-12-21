@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,7 +110,7 @@ internal fun ThisMonthWidget(
     val strings = SakuStrings.current.home
     val currency = LocalSakuCurrency.current
     val remaining = budget.capCents - budget.spentCents
-    val owed = schedule.owedIn(sampleMonth)
+    val owed = remember(schedule) { schedule.owedIn(sampleMonth) }
     val progress = if (budget.capCents <= 0) 0f else budget.spentCents.toFloat() / budget.capCents
 
     HomeWidget(
@@ -175,16 +176,20 @@ internal fun ComingUpWidget(
     val spacing = SakuTheme.spacing
     val strings = SakuStrings.current.home
     val currency = LocalSakuCurrency.current
-    val upcoming = schedule.upcoming(sampleToday, days = ComingUpDays).take(ComingUpCount)
+    val weekUpcoming = remember(schedule) {
+        schedule.upcoming(sampleToday, days = ComingUpDays)
+    }
+    val upcoming = remember(weekUpcoming) { weekUpcoming.take(ComingUpCount) }
+    val dueCents = remember(weekUpcoming) { weekUpcoming.sumOf { it.amountCents ?: 0 } }
 
     HomeWidget(
         title = strings.comingUp,
         // An empty week is not a zero: nothing is due because nothing is scheduled, and the widget
         // says which of the two it is.
-        figure = if (upcoming.isEmpty()) {
+        figure = if (weekUpcoming.isEmpty()) {
             strings.nothingDueValue
         } else {
-            strings.dueAmountTemplate.fill(formatMoney(schedule.dueCents(sampleToday, days = ComingUpDays), currency))
+            strings.dueAmountTemplate.fill(formatMoney(dueCents, currency))
         },
         onClick = onOpen,
         modifier = modifier,
