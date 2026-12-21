@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,27 +66,16 @@ data class SakuSource(
     val status: String,
     val statusIsPositive: Boolean = true,
     // Long-press detail card
-    val barLabel: String = "Share of net worth",
+    val barLabel: String,
     val barValue: String = "",
     val barFraction: Float = 0f,
     val barCaption: String = "",
-    val capOverrun: Boolean = false,
     val stats: List<SourceStat> = emptyList(),
-    val activity: List<SourceActivity> = emptyList(),
 )
 
 /** A label/value pair in the pocket detail card. */
 @Immutable
 data class SourceStat(val label: String, val value: String)
-
-/** A recent transaction row in the pocket detail card. */
-@Immutable
-data class SourceActivity(
-    val title: String,
-    val subtitle: String,
-    val amount: String,
-    val icon: ImageVector,
-)
 
 /**
  * The Bank Jago-inspired rolodex: one pocket card at a time with prev/next stepping and page dots.

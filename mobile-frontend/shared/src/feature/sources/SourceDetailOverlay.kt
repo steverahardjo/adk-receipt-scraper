@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,7 +31,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -194,12 +192,12 @@ fun SourceDetailCard(
                 SakuMono(
                     text = source.barValue,
                     level = MonoLevel.Small,
-                    color = if (source.capOverrun) colors.error else colors.primary,
+                    color = colors.primary,
                 )
             }
             SakuProgressBar(
                 progress = source.barFraction,
-                color = if (source.capOverrun) colors.error else colors.primary,
+                color = colors.primary,
                 height = 10.dp,
             )
             SakuLabel(
@@ -242,66 +240,6 @@ fun SourceDetailCard(
                             }
                         }
                         if (row.size == 1) Box(Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-
-        if (source.activity.isNotEmpty()) {
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = spacing.lg)
-                    .padding(top = spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(spacing.sm),
-            ) {
-                SakuLabel(
-                    text = SakuStrings.current.sources.recentActivity,
-                    level = LabelLevel.Medium,
-                    color = colors.onSurfaceVariant,
-                )
-                source.activity.forEach { entry ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(SakuShapes.sm)
-                                .background(colors.surfaceContainerHigh),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                imageVector = entry.icon,
-                                contentDescription = null,
-                                tint = colors.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(0.dp),
-                        ) {
-                            SakuBody(
-                                text = entry.title,
-                                level = BodyLevel.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            SakuMono(
-                                text = entry.subtitle,
-                                level = MonoLevel.Small,
-                                color = colors.onSurfaceVariant,
-                                maxLines = 1,
-                            )
-                        }
-                        SakuMono(
-                            text = entry.amount,
-                            level = MonoLevel.Small,
-                            color = colors.onSurface,
-                            maxLines = 1,
-                        )
                     }
                 }
             }
