@@ -1,6 +1,7 @@
 package sjrah.saku.feature.aiplanner
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import sjrah.saku.designsystem.*
 import sjrah.saku.domain.*
 
@@ -29,18 +30,23 @@ internal fun ChatBlockContent(
             highlightIndex = block.highlightIndex,
         )
 
-        is ChatBlock.Question -> SakuChatChoices(
-            prompt = block.prompt,
-            options = block.options.map { SakuChatOption(it.id, it.label, it.detail) },
-            selected = selections[block.id].orEmpty(),
-            onToggle = { optionId -> onToggleOption(block, optionId) },
-            multiSelect = block.multiSelect,
-            onConfirm = if (block.multiSelect) {
-                { onConfirmSelection(block) }
-            } else {
-                null
-            },
-        )
+        is ChatBlock.Question -> {
+            val options = remember(block.options) {
+                block.options.map { SakuChatOption(it.id, it.label, it.detail) }
+            }
+            SakuChatChoices(
+                prompt = block.prompt,
+                options = options,
+                selected = selections[block.id].orEmpty(),
+                onToggle = { optionId -> onToggleOption(block, optionId) },
+                multiSelect = block.multiSelect,
+                onConfirm = if (block.multiSelect) {
+                    { onConfirmSelection(block) }
+                } else {
+                    null
+                },
+            )
+        }
 
         is ChatBlock.File -> SakuChatFile(
             name = block.name,

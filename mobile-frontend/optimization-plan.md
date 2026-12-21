@@ -1,6 +1,6 @@
 # Optimization & dead-code cleanup plan
 
-Status: dead-code phase committed; optimization phase in progress (Batches A–B done).
+Status: dead-code phase committed; optimization phase in progress (Batches A–C done).
 
 This is the working plan from the codebase audit. It tracks what was already removed, what was
 deliberately left alone, and the remaining recomposition/allocation fixes.
@@ -82,10 +82,10 @@ Each batch should compile and run tests before the next, with logical commits pe
 
 ### Batch C — AI planner input responsiveness
 
-- [ ] Isolate composer draft state from the message `LazyColumn` in `AiPlannerScreen.kt` so each
+- [x] Isolate composer draft state from the message `LazyColumn` in `AiPlannerScreen.kt` so each
   keystroke does not recompose the whole thread.
-- [ ] `remember(answer.body) { annotated(answer.body) }` for markdown parsing.
-- [ ] Remember mapped source/option/slice/legend lists keyed by their inputs
+- [x] `remember(answer.body) { annotated(answer.body) }` for markdown parsing.
+- [x] Remember mapped source/option/slice/legend lists keyed by their inputs
   (`AiPlannerScreen`, `ChatBlockContent`, `SakuChatBlocks`).
 
 ### Batch D — Per-composition allocations

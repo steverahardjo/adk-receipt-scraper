@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -59,9 +60,7 @@ fun AiPlannerScreen(
     // Answers can ask questions; the ticks live here so a block keeps them while the thread scrolls.
     val selections = remember { mutableStateMapOf<String, Set<String>>() }
     val downloaded = remember { mutableStateListOf<String>() }
-    var draft by remember { mutableStateOf("") }
-    val attachments = remember { mutableStateListOf<SakuChatAttachment>() }
-    var nextAttachmentId by remember { mutableStateOf(1L) }
+    val composer = remember { PlannerComposerState() }
     val listState = rememberLazyListState()
     SakuChromeScrollDriver(listState)
     val semantic = SakuTheme.semantic
@@ -73,8 +72,7 @@ fun AiPlannerScreen(
         val text = prompt.ifBlank { copy.receiptPrompt }
         messages += ChatMessage.User(text)
         messages += replyTo(text)
-        draft = ""
-        attachments.clear()
+        composer.clear()
     }
 
     LaunchedEffect(messages.size) {
@@ -150,13 +148,25 @@ fun AiPlannerScreen(
                         SakuBody(text = message.text, level = BodyLevel.Medium)
                     }
 
-                    is ChatMessage.Assistant -> SakuChatBubble(role = SakuChatRole.Assistant) {
+                    is ChatMessage.Assistant -> {
                         val answer = message.answer
+                        val body = remember(answer.body) { annotated(answer.body) }
+                        val sources = remember(answer.sources) {
+                            answer.sources.map { source ->
+                                SakuChatSource(
+                                    id = source.id,
+                                    label = source.label,
+                                    detail = source.detail,
+                                    kind = source.kind.toSakuKind(),
+                                )
+                            }
+                        }
+                        SakuChatBubble(role = SakuChatRole.Assistant) {
                         if (answer.reasoning != null) {
                             SakuChatReasoning(text = answer.reasoning)
                         }
                         SakuText(
-                            text = annotated(answer.body),
+                            text = body,
                             style = SakuTheme.type.bodyMedium,
                             color = SakuTheme.colors.onSurface,
                         )
@@ -228,18 +238,12 @@ fun AiPlannerScreen(
                         // The badge row sits last: where the figures above came from. Tapping one
                         // asks the planner about that piece of evidence.
                         SakuChatSources(
-                            sources = answer.sources.map { source ->
-                                SakuChatSource(
-                                    id = source.id,
-                                    label = source.label,
-                                    detail = source.detail,
-                                    kind = source.kind.toSakuKind(),
-                                )
-                            },
+                            sources = sources,
                             onSourceClick = { source ->
                                 send(copy.sourcePromptTemplate.fill(source.label))
                             },
                         )
+                        }
                     }
                 }
             }
@@ -269,32 +273,63 @@ fun AiPlannerScreen(
                 }
             }
 
-            SakuChatComposer(
-                value = draft,
-                onValueChange = { draft = it },
-                onSend = { send(draft) },
-                attachments = attachments,
-                onRemoveAttachment = { attachments.remove(it) },
-                onPickImage = {
-                    // Real pickers plug in here; the stage shows the candidate chip the model sees.
-                    attachments += SakuChatAttachment.image(
-                        id = nextAttachmentId++,
-                        name = "receipt-${nextAttachmentId}.jpg",
-                        detail = copy.attachJpeg,
-                        thumbnail = thumbnail,
-                    )
-                },
-                onPickFile = {
-                    attachments += SakuChatAttachment.file(
-                        id = nextAttachmentId++,
-                        name = "q4-statement.pdf",
-                        detail = copy.attachPdf,
-                    )
-                },
+            PlannerComposer(
+                state = composer,
+                onSend = send,
+                thumbnail = thumbnail,
             )
         }
         }
     }
+}
+
+/** Composer-local state, so typing never invalidates the message list above it. */
+@Stable
+private class PlannerComposerState {
+    var draft by mutableStateOf("")
+    val attachments = mutableStateListOf<SakuChatAttachment>()
+    var nextAttachmentId by mutableStateOf(1L)
+
+    fun clear() {
+        draft = ""
+        attachments.clear()
+    }
+}
+
+@Composable
+private fun PlannerComposer(
+    state: PlannerComposerState,
+    onSend: (String) -> Unit,
+    thumbnail: ImageBitmap,
+) {
+    val colors = SakuTheme.colors
+    val spacing = SakuTheme.spacing
+    val copy = SakuStrings.current.planner
+    val draft = state.draft
+
+    SakuChatComposer(
+        value = draft,
+        onValueChange = { state.draft = it },
+        onSend = { onSend(draft) },
+        attachments = state.attachments,
+        onRemoveAttachment = { state.attachments.remove(it) },
+        onPickImage = {
+            // Real pickers plug in here; the stage shows the candidate chip the model sees.
+            state.attachments += SakuChatAttachment.image(
+                id = state.nextAttachmentId++,
+                name = "receipt-${state.nextAttachmentId}.jpg",
+                detail = copy.attachJpeg,
+                thumbnail = thumbnail,
+            )
+        },
+        onPickFile = {
+            state.attachments += SakuChatAttachment.file(
+                id = state.nextAttachmentId++,
+                name = "q4-statement.pdf",
+                detail = copy.attachPdf,
+            )
+        },
+    )
 }
 
 /** The badge that opens the header: the Gemini mark in a soft circle. */

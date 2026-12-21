@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -69,10 +70,12 @@ fun SakuChatChart(
     if (data.isEmpty()) return
     val colors = SakuTheme.colors
     val spacing = SakuTheme.spacing
-    val description = data.joinToString(
-        prefix = "$title: ",
-        separator = ", ",
-    ) { "${it.label} ${it.value.toInt()}" }
+    val description = remember(data, title) {
+        data.joinToString(
+            prefix = "$title: ",
+            separator = ", ",
+        ) { "${it.label} ${it.value.toInt()}" }
+    }
 
     Column(
         modifier = modifier
@@ -120,8 +123,19 @@ fun SakuChatChart(
 
             SakuChatChartKind.Donut -> {
                 val palette = SakuTheme.chartPalette
-                val slices = data.mapIndexed { index, datum ->
-                    SakuChartSlice(datum.label, datum.value, palette[index % palette.size])
+                val slices = remember(data, palette) {
+                    data.mapIndexed { index, datum ->
+                        SakuChartSlice(datum.label, datum.value, palette[index % palette.size])
+                    }
+                }
+                val legendItems = remember(slices) {
+                    slices.map { slice ->
+                        SakuChartLegendItem(
+                            label = slice.label,
+                            value = "${slice.value.toInt()}%",
+                            color = slice.color,
+                        )
+                    }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -135,13 +149,7 @@ fun SakuChatChart(
                         contentDescription = description,
                     )
                     SakuChartLegend(
-                        items = slices.map { slice ->
-                            SakuChartLegendItem(
-                                label = slice.label,
-                                value = "${slice.value.toInt()}%",
-                                color = slice.color,
-                            )
-                        },
+                        items = legendItems,
                         labelColor = colors.onSurface,
                         modifier = Modifier.weight(1f),
                     )
