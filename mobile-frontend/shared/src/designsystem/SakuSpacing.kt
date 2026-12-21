@@ -19,9 +19,6 @@ data class SakuSpacing(
     val xl: Dp = 24.dp,
     val section: Dp = 24.dp,
     val pageMargin: Dp = 16.dp,
-) {
-    /** Vertical gap between top-level sections. */
-    val screen: Dp get() = section
-}
+)
 
 internal val LocalSakuSpacing = staticCompositionLocalOf { SakuSpacing() }

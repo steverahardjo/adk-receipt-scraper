@@ -7,37 +7,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 /**
- * Raw Saku palette. Mirrors the `colors` block of `design/design-system.md`.
- *
- * Linear-inspired obsidian surfaces with an indigo-violet primary. Semantic hues are reserved for
- * financial deltas, budget thresholds and validation states — never for decoration.
- */
-object SakuPalette {
-    /** Indigo-violet primary container, the only accent colour used for affordances. */
-    val Indigo = Color(0xFF5E6AD2)
-
-    val Success = Color(0xFF10B981)
-    val Warning = Color(0xFFF59E0B)
-
-    /** Positive/negative financial deltas, one value per theme. */
-    val PositiveLight = Color(0xFF059669)
-    val PositiveDark = Color(0xFF34D399)
-
-    // Obsidian surface ramp, darkest first.
-    val ObsidianLowest = Color(0xFF0D0E14)
-    val ObsidianBase = Color(0xFF121319)
-    val ObsidianLow = Color(0xFF1B1B22)
-    val ObsidianContainer = Color(0xFF1F1F26)
-    val ObsidianHigh = Color(0xFF292930)
-    val ObsidianHighest = Color(0xFF34343B)
-
-    // Lavender-tinted light ramp, brightest first.
-    val Porcelain = Color(0xFFFBF8FF)
-    val PorcelainLow = Color(0xFFF5F2FC)
-    val PorcelainContainer = Color(0xFFEFECF6)
-}
-
-/**
  * Semantic colours Material 3 has no slot for. Read through [SakuTheme.semantic].
  */
 @Immutable
@@ -67,7 +36,7 @@ internal val SakuLightSemanticColors = SakuSemanticColors(
     onWarning = Color(0xFF1B1B22),
     warningContainer = Color(0xFFFEF3C7),
     onWarningContainer = Color(0xFF78350F),
-    positive = SakuPalette.PositiveLight,
+    positive = Color(0xFF059669),
     negative = Color(0xFFBA1A1A),
     pending = Color(0xFFF59E0B),
 )
@@ -81,7 +50,7 @@ internal val SakuDarkSemanticColors = SakuSemanticColors(
     onWarning = Color(0xFF482900),
     warningContainer = Color(0xFF482900),
     onWarningContainer = Color(0xFFFFDCC0),
-    positive = SakuPalette.PositiveDark,
+    positive = Color(0xFF34D399),
     negative = Color(0xFFFFB4AB),
     pending = Color(0xFFFFB867),
 )

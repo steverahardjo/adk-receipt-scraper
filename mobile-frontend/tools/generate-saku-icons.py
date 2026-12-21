@@ -36,12 +36,9 @@ ICONS: dict[str, str] = {
     # header / chrome
     "Notifications": "notifications",
     "Search": "search",
-    "MoreVert": "more_vert",
-    "Menu": "menu",
     # actions
     "Add": "add",
     "Edit": "edit",
-    "Delete": "delete",
     "Send": "send",
     "AttachFile": "attach_file",
     "Image": "image",
@@ -50,7 +47,6 @@ ICONS: dict[str, str] = {
     "PhotoCamera": "photo_camera",
     "DocumentScanner": "document_scanner",
     "Nfc": "nfc",
-    "Sync": "sync",
     # appearance
     "LightMode": "light_mode",
     "DarkMode": "dark_mode",
@@ -74,24 +70,20 @@ ICONS: dict[str, str] = {
     "Style": "style",
     "FilterList": "filter_list",
     "Tune": "tune",
-    "Replay": "replay",
     # finance
     "AccountBalance": "account_balance",
     "Savings": "savings",
     "Payments": "payments",
     "SwapHoriz": "swap_horiz",
     "TrendingUp": "trending_up",
-    "TrendingDown": "trending_down",
     "CalendarMonth": "calendar_month",
     # commitments: a bill, a booking, and the day a schedule sits on
     "Receipt": "receipt",
     "Event": "event",
-    "Flight": "flight",
     # holdings and the vault register
     "CreditCard": "credit_card",
     "Diamond": "diamond",
     # categories used by the mockups
-    "LocalCafe": "local_cafe",
     "ShoppingBag": "shopping_bag",
     "SmartToy": "smart_toy",
     "Restaurant": "restaurant",
@@ -99,7 +91,6 @@ ICONS: dict[str, str] = {
     "Autorenew": "autorenew",
     "LocalGasStation": "local_gas_station",
     "SouthWest": "south_west",
-    "NorthEast": "north_east",
     # settings / profile
     "Mail": "mail",
     "ContentCopy": "content_copy",

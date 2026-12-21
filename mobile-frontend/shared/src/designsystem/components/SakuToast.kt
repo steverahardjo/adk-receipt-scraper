@@ -110,9 +110,6 @@ class SakuToastState {
     val current: SakuToastData?
         get() = queue.firstOrNull()
 
-    internal val queuedCount: Int
-        get() = queue.size
-
     /** Enqueues [toast]; the oldest pending toast is dropped once [MaxQueued] are waiting. */
     fun show(toast: SakuToastData) {
         if (queue.size >= MaxQueued) queue.removeAt(queue.lastIndex)

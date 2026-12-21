@@ -42,7 +42,7 @@ private const val CardAspectRatio = 1.586f
  * and the two inks that sit on the face.
  *
  * These are brand prints, not theme tokens — a card keeps its colour in both themes, the way the
- * plastic in your wallet does — so they live here rather than in [sjrah.saku.designsystem.SakuPalette].
+ * plastic in your wallet does — so they live here rather than in the theme palette.
  */
 @Immutable
 data class SakuCardFace(

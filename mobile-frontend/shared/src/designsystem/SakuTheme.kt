@@ -68,16 +68,9 @@ object SakuTheme {
     val motion: SakuMotion
         @Composable @ReadOnlyComposable get() = LocalSakuMotion.current
 
-    /** Full Saku type scale. */
-    val typography: SakuTypography
-        @Composable @ReadOnlyComposable get() = LocalSakuTypography.current
-
     /** Shorthand for `typography.scale`. */
     val type: SakuTypeScale
         @Composable @ReadOnlyComposable get() = LocalSakuTypography.current.scale
-
-    /** Corner radii. */
-    val shapes: SakuShapes get() = SakuShapes
 
     /** Ordered chart colours, shared by charts and callers that build slices by hand. */
     val chartPalette: List<androidx.compose.ui.graphics.Color>
