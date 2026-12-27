@@ -10,33 +10,296 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as WelcomeBackRouteImport } from './routes/welcome-back'
+import { Route as AppAddRouteImport } from './routes/_app.add'
+import { Route as AppAiRouteImport } from './routes/_app.ai'
+import { Route as AppBudgetsRouteImport } from './routes/_app.budgets'
+import { Route as AppExpensesRouteImport } from './routes/_app.expenses'
+import { Route as AppFundsRouteImport } from './routes/_app.funds'
+import { Route as AppHomeRouteImport } from './routes/_app.home'
+import { Route as AppInboxRouteImport } from './routes/_app.inbox'
+import { Route as AppReportsRouteImport } from './routes/_app.reports'
+import { Route as AppSettingsRouteImport } from './routes/_app.settings'
+import { Route as OnboardingStepRouteImport } from './routes/onboarding.$step'
+import { Route as AppAddBillRouteImport } from './routes/_app.add.bill'
+import { Route as AppAddBookingRouteImport } from './routes/_app.add.booking'
+import { Route as AppAddExpenseRouteImport } from './routes/_app.add.expense'
+import { Route as AppAddGoalRouteImport } from './routes/_app.add.goal'
+import { Route as AppAddHoldingRouteImport } from './routes/_app.add.holding'
+import { Route as AppExpensesIndexRouteImport } from './routes/_app.expenses.index'
+import { Route as AppExpensesScheduledRouteImport } from './routes/_app.expenses.scheduled'
+import { Route as AppSettingsIndexRouteImport } from './routes/_app.settings.index'
+import { Route as AppSettingsSectionRouteImport } from './routes/_app.settings.$section'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeBackRoute = WelcomeBackRouteImport.update({
+  id: '/welcome-back',
+  path: '/welcome-back',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAddRoute = AppAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAiRoute = AppAiRouteImport.update({
+  id: '/ai',
+  path: '/ai',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBudgetsRoute = AppBudgetsRouteImport.update({
+  id: '/budgets',
+  path: '/budgets',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppExpensesRoute = AppExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFundsRoute = AppFundsRouteImport.update({
+  id: '/funds',
+  path: '/funds',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHomeRoute = AppHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInboxRoute = AppInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReportsRoute = AppReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const OnboardingStepRoute = OnboardingStepRouteImport.update({
+  id: '/onboarding/$step',
+  path: '/onboarding/$step',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAddBillRoute = AppAddBillRouteImport.update({
+  id: '/bill',
+  path: '/bill',
+  getParentRoute: () => AppAddRoute,
+} as any)
+const AppAddBookingRoute = AppAddBookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
+  getParentRoute: () => AppAddRoute,
+} as any)
+const AppAddExpenseRoute = AppAddExpenseRouteImport.update({
+  id: '/expense',
+  path: '/expense',
+  getParentRoute: () => AppAddRoute,
+} as any)
+const AppAddGoalRoute = AppAddGoalRouteImport.update({
+  id: '/goal',
+  path: '/goal',
+  getParentRoute: () => AppAddRoute,
+} as any)
+const AppAddHoldingRoute = AppAddHoldingRouteImport.update({
+  id: '/holding',
+  path: '/holding',
+  getParentRoute: () => AppAddRoute,
+} as any)
+const AppExpensesIndexRoute = AppExpensesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppExpensesRoute,
+} as any)
+const AppExpensesScheduledRoute = AppExpensesScheduledRouteImport.update({
+  id: '/scheduled',
+  path: '/scheduled',
+  getParentRoute: () => AppExpensesRoute,
+} as any)
+const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
+const AppSettingsSectionRoute = AppSettingsSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => AppSettingsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/welcome-back': typeof WelcomeBackRoute
+  '/add': typeof AppAddRouteWithChildren
+  '/ai': typeof AppAiRoute
+  '/budgets': typeof AppBudgetsRoute
+  '/expenses': typeof AppExpensesRouteWithChildren
+  '/funds': typeof AppFundsRoute
+  '/home': typeof AppHomeRoute
+  '/inbox': typeof AppInboxRoute
+  '/reports': typeof AppReportsRoute
+  '/settings': typeof AppSettingsRouteWithChildren
+  '/onboarding/$step': typeof OnboardingStepRoute
+  '/add/bill': typeof AppAddBillRoute
+  '/add/booking': typeof AppAddBookingRoute
+  '/add/expense': typeof AppAddExpenseRoute
+  '/add/goal': typeof AppAddGoalRoute
+  '/add/holding': typeof AppAddHoldingRoute
+  '/expenses/scheduled': typeof AppExpensesScheduledRoute
+  '/settings/$section': typeof AppSettingsSectionRoute
+  '/expenses/': typeof AppExpensesIndexRoute
+  '/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/welcome-back': typeof WelcomeBackRoute
+  '/add': typeof AppAddRouteWithChildren
+  '/ai': typeof AppAiRoute
+  '/budgets': typeof AppBudgetsRoute
+  '/funds': typeof AppFundsRoute
+  '/home': typeof AppHomeRoute
+  '/inbox': typeof AppInboxRoute
+  '/reports': typeof AppReportsRoute
+  '/onboarding/$step': typeof OnboardingStepRoute
+  '/add/bill': typeof AppAddBillRoute
+  '/add/booking': typeof AppAddBookingRoute
+  '/add/expense': typeof AppAddExpenseRoute
+  '/add/goal': typeof AppAddGoalRoute
+  '/add/holding': typeof AppAddHoldingRoute
+  '/expenses/scheduled': typeof AppExpensesScheduledRoute
+  '/settings/$section': typeof AppSettingsSectionRoute
+  '/expenses': typeof AppExpensesIndexRoute
+  '/settings': typeof AppSettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/welcome-back': typeof WelcomeBackRoute
+  '/_app/add': typeof AppAddRouteWithChildren
+  '/_app/ai': typeof AppAiRoute
+  '/_app/budgets': typeof AppBudgetsRoute
+  '/_app/expenses': typeof AppExpensesRouteWithChildren
+  '/_app/funds': typeof AppFundsRoute
+  '/_app/home': typeof AppHomeRoute
+  '/_app/inbox': typeof AppInboxRoute
+  '/_app/reports': typeof AppReportsRoute
+  '/_app/settings': typeof AppSettingsRouteWithChildren
+  '/onboarding/$step': typeof OnboardingStepRoute
+  '/_app/add/bill': typeof AppAddBillRoute
+  '/_app/add/booking': typeof AppAddBookingRoute
+  '/_app/add/expense': typeof AppAddExpenseRoute
+  '/_app/add/goal': typeof AppAddGoalRoute
+  '/_app/add/holding': typeof AppAddHoldingRoute
+  '/_app/expenses/scheduled': typeof AppExpensesScheduledRoute
+  '/_app/settings/$section': typeof AppSettingsSectionRoute
+  '/_app/expenses/': typeof AppExpensesIndexRoute
+  '/_app/settings/': typeof AppSettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/welcome-back'
+    | '/add'
+    | '/ai'
+    | '/budgets'
+    | '/expenses'
+    | '/funds'
+    | '/home'
+    | '/inbox'
+    | '/reports'
+    | '/settings'
+    | '/onboarding/$step'
+    | '/add/bill'
+    | '/add/booking'
+    | '/add/expense'
+    | '/add/goal'
+    | '/add/holding'
+    | '/expenses/scheduled'
+    | '/settings/$section'
+    | '/expenses/'
+    | '/settings/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/welcome-back'
+    | '/add'
+    | '/ai'
+    | '/budgets'
+    | '/funds'
+    | '/home'
+    | '/inbox'
+    | '/reports'
+    | '/onboarding/$step'
+    | '/add/bill'
+    | '/add/booking'
+    | '/add/expense'
+    | '/add/goal'
+    | '/add/holding'
+    | '/expenses/scheduled'
+    | '/settings/$section'
+    | '/expenses'
+    | '/settings'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/auth'
+    | '/welcome-back'
+    | '/_app/add'
+    | '/_app/ai'
+    | '/_app/budgets'
+    | '/_app/expenses'
+    | '/_app/funds'
+    | '/_app/home'
+    | '/_app/inbox'
+    | '/_app/reports'
+    | '/_app/settings'
+    | '/onboarding/$step'
+    | '/_app/add/bill'
+    | '/_app/add/booking'
+    | '/_app/add/expense'
+    | '/_app/add/goal'
+    | '/_app/add/holding'
+    | '/_app/expenses/scheduled'
+    | '/_app/settings/$section'
+    | '/_app/expenses/'
+    | '/_app/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  WelcomeBackRoute: typeof WelcomeBackRoute
+  OnboardingStepRoute: typeof OnboardingStepRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +311,242 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome-back': {
+      id: '/welcome-back'
+      path: '/welcome-back'
+      fullPath: '/welcome-back'
+      preLoaderRoute: typeof WelcomeBackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/add': {
+      id: '/_app/add'
+      path: '/add'
+      fullPath: '/add'
+      preLoaderRoute: typeof AppAddRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/ai': {
+      id: '/_app/ai'
+      path: '/ai'
+      fullPath: '/ai'
+      preLoaderRoute: typeof AppAiRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/budgets': {
+      id: '/_app/budgets'
+      path: '/budgets'
+      fullPath: '/budgets'
+      preLoaderRoute: typeof AppBudgetsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/expenses': {
+      id: '/_app/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof AppExpensesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/funds': {
+      id: '/_app/funds'
+      path: '/funds'
+      fullPath: '/funds'
+      preLoaderRoute: typeof AppFundsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/home': {
+      id: '/_app/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AppHomeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/inbox': {
+      id: '/_app/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof AppInboxRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/reports': {
+      id: '/_app/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof AppReportsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/onboarding/$step': {
+      id: '/onboarding/$step'
+      path: '/onboarding/$step'
+      fullPath: '/onboarding/$step'
+      preLoaderRoute: typeof OnboardingStepRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/add/bill': {
+      id: '/_app/add/bill'
+      path: '/bill'
+      fullPath: '/add/bill'
+      preLoaderRoute: typeof AppAddBillRouteImport
+      parentRoute: typeof AppAddRoute
+    }
+    '/_app/add/booking': {
+      id: '/_app/add/booking'
+      path: '/booking'
+      fullPath: '/add/booking'
+      preLoaderRoute: typeof AppAddBookingRouteImport
+      parentRoute: typeof AppAddRoute
+    }
+    '/_app/add/expense': {
+      id: '/_app/add/expense'
+      path: '/expense'
+      fullPath: '/add/expense'
+      preLoaderRoute: typeof AppAddExpenseRouteImport
+      parentRoute: typeof AppAddRoute
+    }
+    '/_app/add/goal': {
+      id: '/_app/add/goal'
+      path: '/goal'
+      fullPath: '/add/goal'
+      preLoaderRoute: typeof AppAddGoalRouteImport
+      parentRoute: typeof AppAddRoute
+    }
+    '/_app/add/holding': {
+      id: '/_app/add/holding'
+      path: '/holding'
+      fullPath: '/add/holding'
+      preLoaderRoute: typeof AppAddHoldingRouteImport
+      parentRoute: typeof AppAddRoute
+    }
+    '/_app/expenses/': {
+      id: '/_app/expenses/'
+      path: '/'
+      fullPath: '/expenses/'
+      preLoaderRoute: typeof AppExpensesIndexRouteImport
+      parentRoute: typeof AppExpensesRoute
+    }
+    '/_app/expenses/scheduled': {
+      id: '/_app/expenses/scheduled'
+      path: '/scheduled'
+      fullPath: '/expenses/scheduled'
+      preLoaderRoute: typeof AppExpensesScheduledRouteImport
+      parentRoute: typeof AppExpensesRoute
+    }
+    '/_app/settings/': {
+      id: '/_app/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof AppSettingsIndexRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
+    '/_app/settings/$section': {
+      id: '/_app/settings/$section'
+      path: '/$section'
+      fullPath: '/settings/$section'
+      preLoaderRoute: typeof AppSettingsSectionRouteImport
+      parentRoute: typeof AppSettingsRoute
+    }
   }
 }
 
+interface AppAddRouteChildren {
+  AppAddBillRoute: typeof AppAddBillRoute
+  AppAddBookingRoute: typeof AppAddBookingRoute
+  AppAddExpenseRoute: typeof AppAddExpenseRoute
+  AppAddGoalRoute: typeof AppAddGoalRoute
+  AppAddHoldingRoute: typeof AppAddHoldingRoute
+}
+
+const AppAddRouteChildren: AppAddRouteChildren = {
+  AppAddBillRoute: AppAddBillRoute,
+  AppAddBookingRoute: AppAddBookingRoute,
+  AppAddExpenseRoute: AppAddExpenseRoute,
+  AppAddGoalRoute: AppAddGoalRoute,
+  AppAddHoldingRoute: AppAddHoldingRoute,
+}
+
+const AppAddRouteWithChildren =
+  AppAddRoute._addFileChildren(AppAddRouteChildren)
+
+interface AppExpensesRouteChildren {
+  AppExpensesScheduledRoute: typeof AppExpensesScheduledRoute
+  AppExpensesIndexRoute: typeof AppExpensesIndexRoute
+}
+
+const AppExpensesRouteChildren: AppExpensesRouteChildren = {
+  AppExpensesScheduledRoute: AppExpensesScheduledRoute,
+  AppExpensesIndexRoute: AppExpensesIndexRoute,
+}
+
+const AppExpensesRouteWithChildren = AppExpensesRoute._addFileChildren(
+  AppExpensesRouteChildren,
+)
+
+interface AppSettingsRouteChildren {
+  AppSettingsSectionRoute: typeof AppSettingsSectionRoute
+  AppSettingsIndexRoute: typeof AppSettingsIndexRoute
+}
+
+const AppSettingsRouteChildren: AppSettingsRouteChildren = {
+  AppSettingsSectionRoute: AppSettingsSectionRoute,
+  AppSettingsIndexRoute: AppSettingsIndexRoute,
+}
+
+const AppSettingsRouteWithChildren = AppSettingsRoute._addFileChildren(
+  AppSettingsRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppAddRoute: typeof AppAddRouteWithChildren
+  AppAiRoute: typeof AppAiRoute
+  AppBudgetsRoute: typeof AppBudgetsRoute
+  AppExpensesRoute: typeof AppExpensesRouteWithChildren
+  AppFundsRoute: typeof AppFundsRoute
+  AppHomeRoute: typeof AppHomeRoute
+  AppInboxRoute: typeof AppInboxRoute
+  AppReportsRoute: typeof AppReportsRoute
+  AppSettingsRoute: typeof AppSettingsRouteWithChildren
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAddRoute: AppAddRouteWithChildren,
+  AppAiRoute: AppAiRoute,
+  AppBudgetsRoute: AppBudgetsRoute,
+  AppExpensesRoute: AppExpensesRouteWithChildren,
+  AppFundsRoute: AppFundsRoute,
+  AppHomeRoute: AppHomeRoute,
+  AppInboxRoute: AppInboxRoute,
+  AppReportsRoute: AppReportsRoute,
+  AppSettingsRoute: AppSettingsRouteWithChildren,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  AuthRoute: AuthRoute,
+  WelcomeBackRoute: WelcomeBackRoute,
+  OnboardingStepRoute: OnboardingStepRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
