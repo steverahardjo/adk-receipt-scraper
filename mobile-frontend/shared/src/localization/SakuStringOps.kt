@@ -191,30 +191,29 @@ fun LabelStrings.periodLabel(selection: PeriodSelection): String = when (selecti
     is PeriodSelection.Month -> monthLabel(selection.month)
 }
 
-private fun LabelStrings.relativeLabel(days: Int, count: Int, one: String, many: String): String {
-    val quantity = "$count ${if (count == 1) one else many}"
-    return when {
-        days == 0 -> relativeToday
-        days == 1 -> relativeTomorrow
-        days == -1 -> relativeYesterday
-        days > 0 -> relativeInTemplate.fill(quantity)
-        else -> relativeAgoTemplate.fill(quantity)
-    }
+fun LabelStrings.commitmentDueLabel(commitment: Commitment, today: CalendarDay): String =
+    relativeLabel(relativeDay(today.daysUntil(commitment.dueDay)))
+
+/** The sentence rounds through [relativeDay] exactly as the English fallback does. */
+fun LabelStrings.commitmentDueSentence(commitment: Commitment, today: CalendarDay): String =
+    relativeLabel(relativeDay(today.daysUntil(commitment.dueDay), rounded = true))
+
+private fun LabelStrings.relativeLabel(day: RelativeDay): String = when (day) {
+    RelativeDay.Today -> relativeToday
+    RelativeDay.Tomorrow -> relativeTomorrow
+    RelativeDay.Yesterday -> relativeYesterday
+    is RelativeDay.In -> relativeInTemplate.fill(quantity(day.count, day.unit))
+    is RelativeDay.Ago -> relativeAgoTemplate.fill(quantity(day.count, day.unit))
 }
 
-fun LabelStrings.commitmentDueLabel(commitment: Commitment, today: CalendarDay): String {
-    val days = today.daysUntil(commitment.dueDay)
-    return relativeLabel(days, abs(days), unitDayOne, unitDayMany)
-}
-
-fun LabelStrings.commitmentDueSentence(commitment: Commitment, today: CalendarDay): String {
-    val days = today.daysUntil(commitment.dueDay)
-    val magnitude = abs(days)
-    return when {
-        magnitude < 14 -> relativeLabel(days, magnitude, unitDayOne, unitDayMany)
-        magnitude < 60 -> relativeLabel(days, (magnitude + 3) / 7, unitWeekOne, unitWeekMany)
-        else -> relativeLabel(days, (magnitude + 15) / 30, unitMonthOne, unitMonthMany)
+/** `2 weeks` / `9 days` in the active language — the count with its unit read from the labels. */
+private fun LabelStrings.quantity(count: Int, unit: RelativeUnit): String {
+    val word = when (unit) {
+        RelativeUnit.Day -> if (count == 1) unitDayOne else unitDayMany
+        RelativeUnit.Week -> if (count == 1) unitWeekOne else unitWeekMany
+        RelativeUnit.Month -> if (count == 1) unitMonthOne else unitMonthMany
     }
+    return "$count $word"
 }
 
 fun LabelStrings.commitmentMetaLabel(commitment: Commitment, today: CalendarDay): String =
@@ -269,16 +268,12 @@ fun ComponentStrings.proofCaption(proof: Proof): String = when {
 fun ComponentStrings.proofPageLabel(proof: Proof): String? =
     if (proof.kind == ProofKind.Pdf) pageOfTemplate.fill(proof.pages) else null
 
-private val EnglishMonthsShort = listOf(
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-)
-private val EnglishWeekdaysShort = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
-
 private const val WeekdayTokenBase = 100
 
+/** The fixture's English tokens, read off the domain's own month and weekday labels. */
 private val EnglishDateTokenIndex: Map<String, Int> = buildMap {
-    EnglishMonthsShort.forEachIndexed { index, token -> put(token, index) }
-    EnglishWeekdaysShort.forEachIndexed { index, token -> put(token, WeekdayTokenBase + index) }
+    (1..12).forEach { month -> put(monthShort(month), month - 1) }
+    (0..6).forEach { index -> put(weekdayLabel(index), WeekdayTokenBase + index) }
 }
 
 private val EnglishDatePattern = Regex(

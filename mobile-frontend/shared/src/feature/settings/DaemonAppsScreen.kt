@@ -122,7 +122,7 @@ fun DaemonAppsScreen(
                 SakuSectionHeader(title = copy.apps) {
                     SakuMono(
                         text = copy.watchSummary(
-                            sampleWatchedApps.count { it.id in watched },
+                            watchCount(sampleWatchedApps, watched),
                             sampleWatchedApps.size,
                         ),
                         level = MonoLevel.Small,

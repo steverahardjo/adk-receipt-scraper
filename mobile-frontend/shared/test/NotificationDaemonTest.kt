@@ -40,6 +40,14 @@ class NotificationDaemonTest {
     }
 
     @Test
+    fun `the shared watch count matches what the summary and localized rows print`() {
+        assertEquals(3, watchCount(sampleWatchedApps, defaultWatchedAppIds))
+        assertEquals(3, watchCount(sampleWatchedApps, defaultWatchedAppIds + "uninstalled-app"))
+        assertEquals(0, watchCount(sampleWatchedApps, emptySet()))
+        assertEquals(sampleWatchedApps.size, watchCount(sampleWatchedApps, sampleWatchedApps.map { it.id }.toSet()))
+    }
+
+    @Test
     fun `turning an app on adds only that app`() {
         val preferences = SakuPreferences(watchedApps = emptySet())
         preferences.setWatchedApp("dana", true)

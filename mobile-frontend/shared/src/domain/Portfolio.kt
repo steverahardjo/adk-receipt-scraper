@@ -315,31 +315,6 @@ operator fun PortfolioSnapshot.plus(goal: Goal): PortfolioSnapshot = copy(
     goals = goals.upsertById(goal) { it.id },
 )
 
-/** [item] replaces the row with the same id, or joins the end when no row has it yet. */
-internal fun <T> List<T>.upsertById(item: T, id: (T) -> String): List<T> {
-    val key = id(item)
-    return if (any { id(it) == key }) {
-        map { if (id(it) == key) item else it }
-    } else {
-        this + item
-    }
-}
-
-/** [item] replaces the row with the same id; a missing id is a no-op rather than an insert. */
-internal fun <T> List<T>.replaceById(item: T, id: (T) -> String): List<T> {
-    val key = id(item)
-    return map { if (id(it) == key) item else it }
-}
-
-/** `gold` from "Gold", then `gold-2`, `gold-3` — the suffix is the only thing that keeps ids unique. */
-internal fun freeId(name: String, taken: List<String>, fallback: String): String {
-    val base = name.lowercase().filter { it.isLetterOrDigit() }.ifEmpty { fallback }
-    if (base !in taken) return base
-    var suffix = 2
-    while ("$base-$suffix" in taken) suffix++
-    return "$base-$suffix"
-}
-
 /**
  * Fixture vault for the Funds page and the Home tiers.
  *

@@ -80,19 +80,16 @@ data class TransactionLedger(val transactions: List<Transaction>) {
         TransactionPeriod(selection, inPeriod(selection))
 
     /** Rows grouped into days, newest day first; days with nothing in the selection are omitted. */
-    fun days(selection: PeriodSelection): List<DaySpend> = inPeriod(selection).daySpends()
+    fun days(selection: PeriodSelection): List<DaySpend> = period(selection).days
 
     /** Spend per day inside the selection, positive cents — the calendar's heat. */
-    fun spentByDay(selection: PeriodSelection): Map<CalendarDay, Int> =
-        inPeriod(selection).spentDayTotals()
+    fun spentByDay(selection: PeriodSelection): Map<CalendarDay, Int> = period(selection).spentByDay
 
     /** Money in over the selection. Transfers are neither income nor spending. */
-    fun incomeIn(selection: PeriodSelection): Int =
-        inPeriod(selection).filter { it.kind == TransactionKind.Income }.sumOf { it.amountCents }
+    fun incomeIn(selection: PeriodSelection): Int = period(selection).incomeCents
 
     /** Money out over the selection, positive cents. */
-    fun outflowIn(selection: PeriodSelection): Int =
-        -inPeriod(selection).filter { it.isSpend }.sumOf { it.amountCents }
+    fun outflowIn(selection: PeriodSelection): Int = period(selection).outflowCents
 }
 
 /** One period's sorted rows plus the groups and totals the screens derive from them. */

@@ -35,13 +35,19 @@ val sampleWatchedApps = listOf(
 val defaultWatchedAppIds: Set<String> = sampleWatchedApps.filter { it.suggested }.map { it.id }.toSet()
 
 /**
- * The count line the settings row shows — `3 of 8 apps`.
+ * How many of [apps] are switched on — the count both the summary line and the localized template
+ * fill in, so the two can never disagree about what the row watches.
  *
  * Ids in [watched] that are not in [apps] are ignored: a user can uninstall an app between sessions,
  * and the row should not claim to watch something the device no longer has.
  */
+fun watchCount(apps: List<WatchedApp>, watched: Set<String>): Int = apps.count { it.id in watched }
+
+/**
+ * The count line the settings row shows — `3 of 8 apps`.
+ */
 fun watchSummary(apps: List<WatchedApp>, watched: Set<String>): String {
-    val count = apps.count { it.id in watched }
+    val count = watchCount(apps, watched)
     return "$count of ${apps.size} apps"
 }
 

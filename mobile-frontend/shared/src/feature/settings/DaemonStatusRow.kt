@@ -56,7 +56,7 @@ internal fun DaemonStatusRow(status: DaemonStatus, watched: Set<String>) {
 @Composable
 internal fun daemonStatusLabel(status: DaemonStatus, watched: Set<String>): String {
     val copy = SakuStrings.current.settings
-    val count = sampleWatchedApps.count { it.id in watched }
+    val count = watchCount(sampleWatchedApps, watched)
     return when (status) {
         DaemonStatus.Off -> copy.daemonOff
         DaemonStatus.WaitingForAccess -> copy.daemonWaiting

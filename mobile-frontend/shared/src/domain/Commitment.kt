@@ -94,44 +94,29 @@ data class Commitment(
      * Days rather than a date, because the row already prints the date in its day cell; what the
      * sentence adds is how long there is left to act.
      */
-    fun dueLabel(today: CalendarDay): String {
-        val days = today.daysUntil(dueDay)
-        return relativeDayLabel(days, abs(days), "day")
-    }
+    fun dueLabel(today: CalendarDay): String = englishRelative(today.daysUntil(dueDay), rounded = false)
 
     /** `Subscription · in 5 days` — the mono meta line under the title. */
     fun metaLabel(today: CalendarDay): String = "${kind.label} \u00B7 ${dueLabel(today)}"
 
     /**
-     * The same distance, in the unit that reads at that range: days this fortnight, weeks this quarter,
-     * months beyond it.
+     * The same distance, in the unit that reads at that range — [relativeDay] does the rounding so
+     * the localized sentence rounds to the same weeks and months.
      *
-     * `in 63 days` is true and tells nobody anything — a flight is thought about in weeks and a goal in
-     * months. The row keeps the precise count; the sheet, which has room for a sentence, rounds.
+     * The row keeps the precise count; the sheet, which has room for a sentence, rounds.
      */
-    fun dueSentence(today: CalendarDay): String {
-        val days = today.daysUntil(dueDay)
-        val magnitude = abs(days)
-        val (count, unit) = when {
-            magnitude < 14 -> magnitude to "day"
-            magnitude < 60 -> ((magnitude + 3) / 7) to "week"
-            else -> ((magnitude + 15) / 30) to "month"
-        }
-        return relativeDayLabel(days, count, unit)
-    }
+    fun dueSentence(today: CalendarDay): String = englishRelative(today.daysUntil(dueDay), rounded = true)
 }
 
-/** `today` / `tomorrow` / `yesterday` / `in N units` / `N units ago` for one signed distance. */
-private fun relativeDayLabel(days: Int, count: Int, unit: String): String {
-    val quantity = "$count $unit${if (count == 1) "" else "s"}"
-    return when {
-        days == 0 -> "today"
-        days == 1 -> "tomorrow"
-        days == -1 -> "yesterday"
-        days > 0 -> "in $quantity"
-        else -> "$quantity ago"
+/** `today` / `tomorrow` / `yesterday` / `in N units` / `N units ago` — the English on [relativeDay]. */
+private fun englishRelative(days: Int, rounded: Boolean): String =
+    when (val day = relativeDay(days, rounded)) {
+        RelativeDay.Today -> "today"
+        RelativeDay.Tomorrow -> "tomorrow"
+        RelativeDay.Yesterday -> "yesterday"
+        is RelativeDay.In -> "in ${day.count} ${day.unit.word(day.count)}"
+        is RelativeDay.Ago -> "${day.count} ${day.unit.word(day.count)} ago"
     }
-}
 
 /**
  * Every commitment the app knows about, with the reads a schedule needs.
