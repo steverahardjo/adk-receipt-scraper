@@ -1,11 +1,11 @@
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip as RechartsTooltip, XAxis, YAxis } from 'recharts'
-import { formatMoney, type Currency } from '@/domain/money'
+import { formatMoney, type Currency, type CurrencyCode } from '@/domain/money'
 import type { NetWorthPoint } from '@/domain/networth'
 import { cn } from '@/lib/utils'
 
 interface NetWorthChartProps {
   points: NetWorthPoint[]
-  currency?: Currency
+  currency?: Currency | CurrencyCode
   height?: number
   className?: string
   label?: string

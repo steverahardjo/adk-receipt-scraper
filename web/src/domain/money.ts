@@ -25,17 +25,22 @@ function groupThousands(value: number): string {
 }
 
 /** Format whole cents as grouped currency, e.g. `$2,210.00`, `Rp 2,210`. */
-export function formatMoney(cents: number, currency: Currency = DEFAULT_CURRENCY, compact = false): string {
+export function formatMoney(
+  cents: number,
+  currency: Currency | CurrencyCode = DEFAULT_CURRENCY,
+  compact = false,
+): string {
+  const resolved = typeof currency === 'string' ? CURRENCIES[currency] : currency
   const sign = cents < 0 ? '-' : ''
   const absolute = Math.abs(Math.trunc(cents))
-  if (currency.decimals === 0) {
+  if (resolved.decimals === 0) {
     const whole = Math.round((absolute + 0.5) / 100)
-    return `${sign}${currency.prefix}${groupThousands(whole)}`
+    return `${sign}${resolved.prefix}${groupThousands(whole)}`
   }
   const whole = Math.floor(absolute / 100)
   const remainder = absolute % 100
-  if (compact && remainder === 0) return `${sign}${currency.prefix}${groupThousands(whole)}`
-  return `${sign}${currency.prefix}${groupThousands(whole)}.${remainder.toString().padStart(2, '0')}`
+  if (compact && remainder === 0) return `${sign}${resolved.prefix}${groupThousands(whole)}`
+  return `${sign}${resolved.prefix}${groupThousands(whole)}.${remainder.toString().padStart(2, '0')}`
 }
 
 /** Parse user text into cents; `null` when no digit is present. */
