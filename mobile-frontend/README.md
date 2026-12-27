@@ -37,8 +37,8 @@ The visual language is documented in [`design/README.md`](./design/README.md) an
   onboarding wizard (planned, not started).
 - [`/optimization-plan.md`](./optimization-plan.md) — dead-code cleanup status and pending
   recomposition/allocation optimizations.
-- [`/web-plan.md`](./web-plan.md) — plan for the web version: feature scope, Compose/Wasm stack,
-  browser auth, hosting and build order.
+- [`/web-plan.md`](./web-plan.md) — plan for the desktop-only web version: feature scope, Compose/Wasm
+  stack, desktop shell and layout (§2.1), browser auth, hosting and build order.
 
 The `kotlin` (macOS/Linux) and `kotlin.bat` (Windows) scripts in the project root are self-bootstrapping
 wrappers for the Kotlin Toolchain: they download the pinned toolchain version on first use, so no separate

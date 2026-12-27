@@ -1,232 +1,225 @@
-# Saku web version plan
+# Saku web plan — React + TanStack Start + shadcn/ui
 
-Plan for shipping a first-class web client for Saku: what it should do, how it is built, how it
-authenticates and stores data, how it is hosted, and in what order it lands. Companion to
-[`../backend-services-plan.md`](../backend-services-plan.md).
+Plan for shipping a desktop-only web client for Saku in React with TanStack Start and shadcn/ui.
+This supersedes the earlier Compose Multiplatform/Wasm proposal: the web client is now a separate
+TypeScript app in [`../web`](../web) that talks to the same Go backend and keeps the same visual
+language, wording and derived financial rules as the Kotlin mobile app.
+
+The stage-by-stage breakdown lives in [`web-stages/`](./web-stages/README.md) (18 stages).
 
 ## 1. Decision
 
-**Build the web client with Compose Multiplatform for Web (Kotlin/Wasm, `wasmJs`) reusing the
-existing `shared` module, served as a static PWA by Caddy on the same origin as the API.**
+- **Desktop-only, first-class browser workspace.** The web app is built for laptop/desktop browsers
+  with a pointer and keyboard (`1024×720` floor; target `1280×800`, `1440×900`, `1920×1080`). Below
+  the floor it shows a short "open on desktop" gate — it never renders a phone layout. Android/iOS
+  remain the mobile clients.
+- **Stack:** React 19 + strict TypeScript, [TanStack Start](https://tanstack.com/start) (Vite-based)
+  for the app shell, file routes and build, [shadcn/ui](https://ui.shadcn.com/) (Radix primitives +
+  Tailwind CSS v4) for the component layer, and the wider TanStack ecosystem for data, tables,
+  forms, virtualization and persistence.
+- **Server stays dumb.** Domain rules (`settle`, `expanded`, budget spend, goal progress, net worth,
+  `deltaLabel`, CSV) are derived client-side in a TypeScript port of `shared/src/domain`, verified
+  against golden fixtures from the Kotlin tests. The Go services own storage and sync only.
+- **Same visual system.** The existing palette, colorways (indigo, vampire, emerald), typography
+  (Space Grotesk / Geist / Space Mono, `tabular-nums`), 4/8dp grid, tonal layering, 12/16/24/28dp
+  shapes and copy from [`design/design-system.md`](./design/design-system.md) carry over through CSS
+  variables and shadcn theme tokens. Colorway JSON under `shared/composeResources/files/colorways`
+  remains the single source of truth via a small generator script.
+- **No Node server in production.** TanStack Start runs in SPA/shell-prerender mode; the build is
+  static assets served by Caddy on the same origin as `/v1/*` and `/webhooks/*`. Browser auth uses
+  HttpOnly session cookies + CSRF (same model as the backend auth plan), with passkeys/pairing.
 
-- One UI, one design system, one set of derived domain rules (`settle`, `expanded`, budget spend,
-  goal progress, net worth, `deltaLabel`) across Android, iOS, Desktop and Web.
-- The web client is **online-first in v1**: durable offline SQLite on web is not ready yet (see §6).
-  The app shell is installable/offline via a service worker; accepted writes and the delta cursor
-  survive a reload via IndexedDB/OPFS JSON.
-- No Node server in production: Caddy serves the built static bundle and reverse-proxies `/v1/*`
-  and `/webhooks/*` to the Go services. Same origin means no CORS and `SameSite` cookies.
-- Server stays dumb: derived figures, alerts and reports remain client-side.
-- Single user, private VPS: not a public SaaS; registration is disabled after the first user and
-  login is rate-limited at Caddy + the auth service.
+### Why React/TanStack replaces the earlier Compose/Wasm proposal
 
-Status today (Dec 2026): Compose Multiplatform Web is **Beta** (Beta since 1.9.0, through 1.12);
-Android/iOS/Desktop are Stable. Kotlin/Wasm reached target maturity with broad QA; the Kotlin
-Toolchain (repo wrapper v0.14.1) supports `wasm-js/app` modules since 0.12.
+The owner chose the React/TanStack/shadcn stack. It gives real DOM accessibility, browser
+find-in-page, hover/focus/testing ergonomics, a mature component ecosystem and the TanStack tools
+we need for dense desktop tables/forms. The cost is a second UI implementation and porting derived
+domain logic from Kotlin to TypeScript; the plan mitigates that with a shared design-token pipeline,
+a pure-TS domain package with parity tests, and a fixture-based regression suite. The Kotlin
+mobile/desktop apps and the Go backend are unchanged.
 
-## 2. What the web version ships
-
-Web parity baseline is the app's existing feature set, adapted to a browser:
-
-| Feature | Priority | Notes |
-|---|---|---|
-| Home dashboard: net worth, pockets/sources, weekly move, upcoming | P1 | Wide layout adds net-worth history/sparkline and breakdown beside the hero |
-| Funds: holdings, goals, funding progress, filters | P1 | Multi-column lanes + detail pane instead of modal sheets |
-| Expenses ledger: calendar, list, stats, filters, search | P1 | Resizable split view, keyboard navigation, search |
-| Budgets analytics and pocket caps | P1 | More chart room; print/export-friendly |
-| Commitments: bills, subscriptions, bookings, settlement | P1 | In-app reminders computed from cached rows; optional Web Push nudges |
-| Add record manual entry | P1 | Quick-add plus full forms |
-| Add record OCR / document extraction | P2 | File upload and drag-drop (image/PDF) instead of camera |
-| AI Plan chat (BYOK) | P2 | Session-only or WebCrypto-encrypted key; never sent to server |
-| Saku inbox review queue + forwarding address | P1 | Copy/rotate address, review/dismiss drafts, file upload to inbox |
-| Settings: profile, appearance/colorway, language, money, rates, notifications | P1 | Include session list/revoke and web density/window settings |
-| Onboarding | P1 | Same wizard, keyboard-friendly |
-| Sync: device pairing, delta sync, outbox, conflict reconcile | P1 | Browser auth/session differs; see §5 |
-| CSV export of ledger | P1 | Browser Blob download |
-| Responsive desktop-class layout: sidebar, wide ledger tables, multi-column dashboards, tablet breakpoints | P1 | A phone-shaped web app on desktop is a wasted target |
-| Self-hosted static app + PWA install + offline app shell | P1 | Zero-install access; matches private-VPS single-user model |
-| Web auth: passkey / e-mail-less single-user login or pairing code approved from a paired phone; HttpOnly session cookies + CSRF; session list & revoke | P1 | Needs new `auth` service endpoints |
-| Offline data cache: IndexedDB/OPFS local store + outbox + same delta sync cursor | P1 | Online-first v1; full SQLite later (§6) |
-| File upload & drag-drop to Inbox (statements, receipts, PDFs) | P1 | Web equivalent of camera/share sheet |
-| Import wizard: CSV column mapper with preview/dedupe, OFX/QIF, statement PDF extraction | P2 | Largest onboarding unlock for existing data |
-| Bulk editing: multi-select transactions, bulk pocket/category change, bulk delete, undo | P2 | High-value web workflow |
-| Spreadsheet paste & copy: paste TSV/CSV rows into the ledger; copy rows/summaries | P2 | Clipboard API |
-| Reports page: net-worth history, cashflow, category/pocket spend, goal progress; print-friendly views + CSV/PDF download | P2 | Browser print-to-PDF covers most reporting |
-| Richer charts: interactive net-worth history, allocation donut, cashflow bars, hover detail, range selector | P2 | Wide canvas, data already synced |
-| Rule engine (local): merchant match → auto-assign pocket/category, auto-file inbox items, recurring detection suggestions | P2 | Firefly/Actual pattern; rules stay client-side |
-| Multi-tab consistency (BroadcastChannel + cursor reconcile) | P2 | Avoid two tabs fighting over the same local store |
-| Browser extension / bookmarklet: quick capture of a receipt page or selected text → Saku inbox | P2 | Web-native capture path replacing the Android daemon |
-| Web Push notifications (VAPID) for raw-event nudges; in-app due-bill reminders from cached data | P2 | Push payloads limited to raw events ("new inbox item", "sync available") |
-| Read-only share link with expiry (optional) | P3 | Only if sharing a report is wanted; off by default |
-| Full offline SQLite via OPFS-backed driver | Later | Behind the repository interface once a stable driver lands (§6) |
-| Portfolio performance: cost basis, simple returns/IRR | P3 | Only if Saku leans into investment tracking |
-
-### What stays mobile-only
-
-These stay mobile-only; desktop/web explain their absence rather than fake them:
-
-- Android notification listener daemon (a watched-app ingestor is web-native alternative capture,
-  not a replacement).
-- NFC tag scanning.
-- Biometric/PIN device unlock — web gets its own auth gate (§5).
-- Home-screen widgets.
-
-## 3. Platform constraints
-
-- **Browser storage**: quotas, no long-lived secret storage, no background process, no camera or
-  daemon assumptions. Persist access via an HttpOnly refresh cookie; keep session cookies behind CSRF
-  protection; pair/approve a browser from a trusted device.
-- **Compose/Wasm**: Canvas-rendered Skia UI has no real DOM (weaker screen-reader support, no
-  browser find-in-page, no SEO). Acceptable for a private finance tool; add Compose `semantics`
-  labels and accept reduced a11y in v1.
-- **Server stays dumb**: due-bill alerts, budget warnings and net-worth history stay client-side on
-  every platform. Web Push from the server is limited to raw event nudges, not derived alerts —
-  unless rule duplication in Go is revisited.
-- **Shared large-screen layouts**: build once in `shared`, use on both Desktop (JVM) and Web (Wasm),
-  rather than web-only screens.
-
-## 4. Stack
+## 2. Stack
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Language / target | Kotlin Multiplatform + Kotlin/Wasm (`wasmJs`), Kotlin 2.4.x via the pinned Kotlin Toolchain | Add `wasmJs` to `shared/module.yaml` platforms; new `webApp` module |
-| Web app module | `webApp/` with `product: wasm-js/app`, depends on `//shared` + `$compose.ui` | `webApp/src/main.kt` is the entry point; `webApp/resources/index.html` customizes the shell (Toolchain template variables `{{kotlin.scripts}}` etc.) |
-| UI | Existing `shared` Compose UI, `designsystem` colorway JSON, `composeResources` fonts/strings, `SakuNavigator` | Large-screen layouts shared with Desktop |
-| State | Existing Compose state holders / lifecycle viewmodels | No new state framework needed |
-| Networking | Ktor Client 3.x (`wasmJs` JS/fetch engine) + `kotlinx.serialization` + OpenAPI-generated DTOs from the Go services | Same-origin relative URLs (`/v1/...`), no CORS config |
-| Auth (web) | HttpOnly + Secure + SameSite session cookie issued by `auth`; CSRF double-submit header; passkey or pairing code approved from a trusted device; session list & revoke | Different from mobile device Bearer tokens; add endpoints to the `auth` service |
-| Local data (v1) | Online-first: in-memory state + delta cursor + last-snapshot cache in OPFS/Cache API; outbox in IndexedDB/OPFS serialized JSON | Avoids beta/alpha web SQL drivers in v1 |
-| Local data (later) | Full offline SQLite once a durable driver is stable: OPFS-backed SQLite Wasm worker (`SQLDelight` upstream PR #6311 or `eygraber/sqldelight-androidx-driver-opfs` while alpha) behind a client repository interface | Keep the sync/data layer behind an interface so the web store can be swapped |
-| Routing / deep links | `expect/actual` browser History API bridge from `SakuRoute` (URL paths like `/expenses`, `/funds`, `/settings`) | Compose has no built-in browser router; small JS interop file |
-| Platform hooks | `src@wasmJs` actuals for `Clipboard` (`navigator.clipboard`), `Export` (Blob + download link), `Platform`; file picker via hidden `<input type=file>`; NFC no-op; notifications via Web Notifications/Web Push | Matches existing `expect/actual` pattern (`src@android`, `src@ios`, `src@jvm`) |
-| AI BYOK | Web: session-only or WebCrypto-encrypted with a user passphrase; never sent to server | Decide before building AI settings for web |
-| PWA | `manifest.json` + Workbox service worker precaching only the app shell (`.wasm`, `.mjs`, Skiko runtime, resources) with a startup update gate; data cache kept separate | `wasm-js/app` does not support `package`/direct npm deps yet → small post-build script in the web build pipeline |
-| Hosting | Caddy serves `webApp` build output (immutable hashed assets cached long, `index.html` no-cache) and proxies `/v1/*`, `/webhooks/*` to Go services | Same-origin cookies; no separate static host |
-| Browser support | Current evergreen Chrome/Edge/Firefox/Safari with WebAssembly GC | Old browsers unsupported; acceptable for private single-user app |
-| Testing | Common Kotlin tests for domain (JVM at minimum); Playwright browser e2e against built bundle; manual browser checks for UI | Kotlin Toolchain does not support Wasm JS target tests yet |
+| App / runtime | React 19, TypeScript strict, Vite + TanStack Start | SPA/shell rendering (`ssr: false` or shell prerender); static build for Caddy; Node used only for build/CI |
+| Routing / URLs | **TanStack Router** (file-based routes) | History API URLs, typed params/search via Zod, `beforeLoad` auth guards, `loader`/`pendingComponent`/`errorComponent`/`notFoundComponent` |
+| Server state | **TanStack Query** v5 | Query key factory, loaders + `ensureQueryData`, optimistic mutations with rollback, `invalidateQueries`, retries, devtools |
+| Tables | **TanStack Table** v8 + **TanStack Virtual** | Headless sorting/filtering/column visibility/row selection; virtualized ledger/holdings/commitments tables with sticky headers and keyboard row navigation |
+| Forms | **TanStack Form** + Zod | All create/edit forms, field arrays (funding rows/proofs), dirty/touched state, shared schema with API DTOs |
+| Cache / offline (v1) | TanStack Query persistence + IndexedDB (`idb-keyval` or custom storage) + outbox | Online-first; snapshot cache, delta cursor, mutation outbox, `BroadcastChannel` multi-tab coordination; swap in SQLite/OPFS later |
+| Components | **shadcn/ui** (`components.json`, copied into `src/components/ui`) + Radix primitives + CVA | Sidebar, Command, Dialog, Sheet, Popover, Dropdown, Tooltip, Table, Calendar, Tabs, ToggleGroup, Sonner, Resizable, Chart, etc. |
+| Styling | Tailwind CSS v4 + CSS custom properties | Colorway JSON → generated CSS vars; dark/light via `.dark`; density via `data-density`; font faces bundled locally |
+| Charts | shadcn Chart/Recharts | Line (net worth/trend), bar (daily velocity/cashflow), donut (categories), hover tooltips/crosshairs |
+| Icons | `lucide-react` + brand SVGs from `design/brand` | Existing `SakuIcons`/`SakuBrandIcons` mapped to Lucide; custom logo mark as React component |
+| Auth (web) | Go `auth` endpoints: passkey or pairing-code login; HttpOnly refresh cookie; CSRF token | TanStack Router `beforeLoad` guards, TanStack Query session key, silent refresh; no long-lived tokens in JS storage |
+| Testing | Vitest + React Testing Library + MSW; Playwright (desktop viewports); axe checks | Domain parity unit tests; component tests; e2e against built app + MSW or staging backend |
+| Devtools / quality | TanStack Router/Query Devtools, ESLint, Prettier, `tsc --noEmit`, Knip | Devtools dev-only; TypeScript strict; no `any` in domain/API code |
+| Hosting | Caddy serves `web/dist` and proxies `/v1/*`, `/webhooks/*` | Immutable hashed asset cache, `index.html` no-cache, same-origin cookies, CSP |
 
-### Module layout
+### Repository layout
 
 ```
-mobile-frontend/
-  shared/module.yaml        # platforms: [android, iosArm64, iosSimulatorArm64, jvm, wasmJs]
-  shared/src@wasmJs/        # Clipboard, Export, Platform, file picker, history bridge, PWA bridge
-  webApp/
-    module.yaml             # product: wasm-js/app, depends: //shared, $compose.ui
-    resources/index.html    # shell using {{kotlin.scripts}}; manifest + SW registration
-    resources/manifest.json
-    resources/service-worker.js   # generated/copied post-build (Workbox)
-    src/main.kt             # Compose entry point
+web/                                  # new sibling to backend/ and mobile-frontend/
+  package.json  vite.config.ts  tsconfig.json  components.json
+  scripts/generate-colorways.mjs      # reads mobile-frontend/shared/.../colorways/*.json
+  public/                             # manifest.webmanifest, icons, service worker assets
+  src/
+    routes/                           # TanStack Router file routes (see stage 05)
+    components/
+      ui/                             # shadcn-generated primitives (owned in-repo)
+      shell/                          # AppSidebar, TopBar, PageHeader, InspectorPane, CommandPalette…
+      ledger/ funds/ home/ budgets/ settings/ inbox/ ai/ onboarding/ forms/ charts/ ...
+    domain/                           # pure TypeScript port of shared/src/domain + parity tests
+    lib/                              # api client, query keys, auth, storage, format, shortcuts, csv
+    styles/                           # globals.css, theme tokens, typography
+    test/                             # MSW handlers, fixtures, test utils
+  e2e/                                # Playwright specs
+  dist/                               # build output (gitignored)
 ```
 
-- Compose resources (colorways, fonts, strings) travel with `shared` automatically on `wasmJs`.
-- `kotlin run -m webApp` starts a dev server and opens the browser (Toolchain >= 0.12).
+## 3. Desktop-only product contract
 
-## 5. Auth and session model for browsers
+The full desktop UX was defined in the previous iteration of this plan and is preserved in the
+stage docs. Non-negotiables for every route:
 
-Browser storage cannot safely hold long-lived refresh tokens, so web does not reuse the mobile
-"pair once, store device refresh token in keystore" model:
+- **Viewport:** usable at `1024×720`; below `1024×640` show `<DesktopGate>`. Collapse the sidebar to
+  a 64px icon rail below 1200px; main grids fold from 3 columns to 2; the inspector overlays.
+- **Shell:** 232px sidebar (Home, Funds, Expenses, Budgets, AI Plan; secondary Inbox/Settings),
+  56px top bar with breadcrumb/search/actions, 12-column main canvas (24px gutters, 24–32px page
+  padding), 380–400px resizable right inspector, centered 560–720px dialogs, bottom-right toasts.
+- **No mobile mechanics on web:** no bottom nav/dock, floating create disc, swipe pager, bottom
+  sheets, drag-to-dismiss, long-press-only actions or camera assumptions. Every action has a
+  pointer + keyboard path.
+- **Density:** control height 36px (32 compact), table row 40px (32 compact), sticky headers,
+  hover/focus-visible states, `tabular-nums` on all money.
+- **Keyboard:** command palette (`Ctrl/Cmd+K`), quick add (`Ctrl/Cmd+N`), `G` go-to sequences,
+  `/` search, `[`/`]` periods, `J`/`K`/arrows row navigation, `Enter` open, `Esc` close, `?`
+  shortcut sheet, `Ctrl/Cmd+Enter` save. Focus is trapped in dialogs/palette and restored on close.
+- **URLs:** `/home`, `/funds`, `/expenses`, `/expenses/scheduled`, `/budgets`, `/ai`, `/inbox`,
+  `/settings/$section`, `/auth`, `/welcome-back`, `/onboarding/$step`, `/add/expense`,
+  `/add/holding`, `/add/goal`, `/add/bill`, `/add/booking`, `/reports` (P2). Deep links survive
+  refresh and auth redirect; filters/period live in validated search params.
+- **Accessibility:** real DOM elements via Radix/shadcn, semantic headings/landmarks/labels,
+  keyboard-only smoke paths, visible focus ring (2px `primary`, 2px offset), 4.5:1 text contrast,
+  `prefers-reduced-motion` respected.
 
-1. User opens the web app → passkey (WebAuthn) login, or enters a short pairing code / scans a QR
-   generated on an already-paired mobile or desktop device, approved there.
-2. `auth` issues a short-lived access JWT in memory (or just a server-side session cookie) plus a
-   rotating refresh cookie: `HttpOnly; Secure; SameSite=Lax` (or `Strict`), path-scoped to `/v1/auth`.
-3. Mutating API calls carry a CSRF token (double-submit or `X-CSRF-Token` from a readable cookie).
-4. Session list and "revoke this browser" live in Settings; revoking kills refresh.
+## 4. Design-token and component mapping
 
-Same-origin hosting under one domain makes cookies work without CORS and keeps CSP tight.
+### Tokens
 
-## 6. Offline data: why not durable SQLDelight on web in v1
+- `scripts/generate-colorways.mjs` reads the three JSON colorway files and emits CSS custom
+  properties for `[data-colorway="indigo|vampire|emerald"]` in light and dark, mapping Material/
+  semantic tokens onto shadcn variables: `--background`, `--foreground`, `--card`,
+  `--card-foreground`, `--popover`, `--popover-foreground`, `--primary`, `--primary-foreground`,
+  `--secondary`, `--muted`, `--muted-foreground`, `--accent`, `--destructive`, `--border`,
+  `--input`, `--ring`, `--sidebar-*`, plus custom `--positive`, `--negative`, `--warning`,
+  `--pending`, `--surface-lowest/low/container/high/highest`.
+- Radii: `--radius: 0.75rem` (12px) with `--radius-md: 1rem`, `--radius-lg: 1.5rem`,
+  `--radius-xl: 1.75rem`, `--radius-full: 9999px`.
+- Typography: local `@font-face` for Space Grotesk (headline), Geist (UI), Space Mono (money/code);
+  `font-display`, `font-sans`, `font-mono` utilities; `.tabular` class (`font-variant-numeric:
+  tabular-nums`).
+- Desktop dimensions: `--sidebar-width: 14.5rem` (232px), `--sidebar-rail: 4rem`,
+  `--topbar-height: 3.5rem`, `--inspector-width: 23.75rem` (380px), `--page-padding: 2rem`,
+  `--grid-gutter: 1.5rem`, `--row-height: 2.5rem`; compact overrides under `[data-density=compact]`.
+- Theme bootstrap: inline script in `index.html` sets `.dark` and `data-colorway`/`data-density`
+  from `localStorage` + `prefers-color-scheme` before paint; `ThemeProvider` keeps them in sync.
 
-- SQLDelight's official web worker driver uses **sql.js, which is in-memory** — reloading the page
-  loses the DB unless you serialize it yourself.
-- Durable browser SQLite (OPFS VFS) is not stable yet: upstream SQLDelight OPFS worker PR #6311 is
-  open; the community `sqldelight-androidx-driver-opfs` is alpha; multi-tab OPFS writes need
-  busylock/busy-timeout handling.
-- The Go backend already provides an idempotent push + cursor delta feed. A web client can hold the
-  last-applied cursor and outbox in IndexedDB/OPFS JSON and refetch deltas on boot, which delivers
-  "refreshing doesn't lose accepted writes" without a beta driver.
-- Domain parity is unaffected: derived calculations still run in the shared KMP domain module.
+### Component map (existing Compose → web)
 
-Once a stable OPFS-backed SQLDelight/SQLite driver lands (or the community driver proves out), plug
-it in behind the same repository interface for full offline parity with mobile/desktop.
+| Existing shared component / feature | Web implementation |
+|---|---|
+| `SakuButton`, `SakuIconButton`, `SakuChip` | shadcn `Button` variants + `ToggleGroup`/`Badge` chips; CVA variants matching pill/states |
+| `SakuCard`, `SakuContainers`, `SakuSectionHeader` | shadcn `Card`, `Separator`, custom `SectionHeader` |
+| `SakuTextField`, `SakuDropdown`, inputs | shadcn `Input`, `Textarea`, `Label`, `Select`, `Popover`+`Command` combobox, `Form` wrapper over TanStack Form |
+| `SakuSheet`, `TransactionDetailSheet`, `CommitmentDetailSheet`, `SourceDetailOverlay` | `Sheet`/custom `InspectorPane` (right pane, resizable, keyboard navigable), never bottom sheet on desktop |
+| `SakuDialog`/create flows | shadcn `Dialog`/`AlertDialog` with sticky footer; anchored `DropdownMenu`/`Command` create chooser |
+| `SakuTopBar`, `SakuFloatingHeader`, `SakuChromeScaffold` | `TopBar` + `PageHeader` + `AppShell` (sticky/hairline, no scroll-fade mobile header) |
+| `SakuDock`, `CreateDisc`, `CreateSheet` | `AppSidebar` + additive `Add record` menu/dialog + Command palette; dock removed on web |
+| `SakuCalendar` | shadcn `Calendar` (react-day-picker) styled with heat/markers, keyboard nav, Shift+click range |
+| `SakuProgressBar`, `SakuStratifiedBar`, `SakuIndicators` | shadcn `Progress` + custom segmented bar/meter components |
+| `SakuLineChart`, `SakuBarChart`, `SakuDonutChart`, `SakuSpendStats` | shadcn `Chart`/Recharts with tooltip/crosshair, legend, empty state |
+| `SakuVaultRow`, `SourceRolodex`, `SourceGrid`, `SakuGoalCard` | `HoldingsTable`/`GoalsTable` on TanStack Table, optional card/grid view, `GoalCard` |
+| `SakuCalendar` ledger rows, `ExpenseList` | `LedgerTable` on TanStack Table + Virtual; day group rows, sticky headers |
+| `SakuToast` | `Sonner` toaster with actions/durations |
+| `SakuProof`, OCR panel | `DropZone` + `ProofViewer` (`Dialog`/`Sheet`), file upload |
+| `SakuChatBlocks`, `ChatBlockContent`, markdown | Chat thread components + markdown renderer with safe HTML/code copy |
+| `SakuPaymentCard`, `SakuSchedule` | `GoalCard`/`CommitmentTable`/`UpcomingTable` components |
+| `SakuLogo`, `SakuLogoMark`, icons | React SVG components from `design/brand` + `lucide-react` mapping |
+| `LocalSakuCurrency`, `SakuStrings` localization | `Intl.NumberFormat` currency helpers + typed `messages` dictionaries (`en`, `id`, `es`) with parity checks |
+
+## 5. Data, domain and auth architecture
+
+- **Domain parity package (`web/src/domain`)** — direct TypeScript port of `Money`, `Period`,
+  `Portfolio`, `Transaction`, `Commitment`, `Budget`, `NetWorth`, `ExpenseStats`, `Csv`, `Inbox`,
+  `Proof`, `ChatAnswer`, `OnboardingDraft`, `Preferences`, `Security` and `AiConfig`. Money remains
+  integer cents; every derived getter is pure and unit-tested. Golden fixtures are exported from the
+  Kotlin fixture set/tests and replayed by Vitest so the two implementations cannot drift silently.
+- **API client** — `src/lib/api` uses typed `openapi-typescript` output from the Go OpenAPI docs,
+  `fetch` with `credentials: "include"`, `X-CSRF-Token` on mutations, normalized errors
+  (`ApiError`), request cancellation, and an idempotency key on outbox pushes.
+- **TanStack Query** — one `queryKeys` factory per resource; route loaders call
+  `queryClient.ensureQueryData`; mutations apply optimistic updates and roll back on error;
+  successful writes invalidate the affected domain keys and enqueue outbox entries when offline;
+  devtools enabled only in development.
+- **Sync/outbox** — persisted query cache + last snapshot + delta cursor in IndexedDB; periodic and
+  focus-triggered `GET /v1/sync?since=` pulls; idempotent outbox push; `BroadcastChannel` informs
+  other tabs and drains once; UI shows sync/offline state in the top bar. No beta SQL driver in v1.
+- **Auth flow** — `/auth` submits to the Go auth service; session lives in HttpOnly cookie; CSRF
+  token from readable cookie; `beforeLoad` on the `_app` layout checks the session query and
+  redirects unauthenticated users to `/auth?returnTo=...`; logout clears Query cache/IndexedDB and
+  calls revoke; session list/revoke lives in Settings.
+
+## 6. Stage index
+
+Every stage is a separate plan in [`web-stages/`](./web-stages/README.md), each intended to land as
+its own commit(s) and leave the app buildable. Stages 01–18 are ordered so foundations and shared
+primitives land before screens.
+
+| # | Stage | Main deliverables |
+|---|---|---|
+| 01 | [Foundations & tooling](./web-stages/01-foundations.md) | TanStack Start + React 19 scaffold, Tailwind v4, shadcn init, lint/test/e2e config, dev proxy, DesktopGate, app providers |
+| 02 | [Design tokens & themes](./web-stages/02-design-tokens.md) | Colorway generator, CSS vars → shadcn mapping, fonts, density, ThemeProvider, theme bootstrap, token tests |
+| 03 | [Domain parity in TypeScript](./web-stages/03-domain-parity.md) | Port all `shared/src/domain` rules to pure TS, Zod schemas, parity fixtures/tests, localized formatting |
+| 04 | [Data layer & offline cache](./web-stages/04-data-layer.md) | OpenAPI client, QueryClient/keys, resource hooks, optimistic mutations, IndexedDB persistence/outbox, MSW handlers, broadcast sync |
+| 05 | [Desktop shell & navigation](./web-stages/05-shell-navigation.md) | File routes + URLs, Sidebar/TopBar/PageHeader, Inspector host, Command palette, shortcut system, route guards/states |
+| 06 | [shadcn primitives & composites](./web-stages/06-primitives.md) | shadcn components + Saku wrappers: DataTable/Virtual, charts, calendar, forms, DropZone, meters, badges, toasts |
+| 07 | [Auth, splash & onboarding](./web-stages/07-auth-onboarding.md) | Passkey/pairing login, splash, welcome back, 7-step two-column onboarding wizard, session guards |
+| 08 | [Home workspace](./web-stages/08-home.md) | Net-worth hero + range chart, liquidity strata, this-month, upcoming, goals, recent ledger, AI card |
+| 09 | [Funds](./web-stages/09-funds.md) | Lane tabs, holdings/sources/goals tables, filters/view toggle, add dialogs, source/goal inspectors |
+| 10 | [Expenses & commitments](./web-stages/10-expenses.md) | Calendar/filter pane, virtualized ledger table, transaction/commitment inspectors, stats, scheduled, CSV |
+| 11 | [Budgets & analytics](./web-stages/11-budgets.md) | Period summary, progress, daily velocity, trend, category donut, pocket cap editor, committed-outside |
+| 12 | [Add record & create dialogs](./web-stages/12-add-record.md) | Manual/OCR split view with dropzone, create chooser, asset/goal/bill/booking forms |
+| 13 | [AI Plan](./web-stages/13-ai-planner.md) | Thread + markdown + composer, conversation list, context panel, BYOK key handling, streaming states |
+| 14 | [Saku Inbox](./web-stages/14-inbox.md) | Review queue list + draft pane, forwarding address card, upload dropzone, approve/dismiss |
+| 15 | [Settings & web preferences](./web-stages/15-settings.md) | Sectioned settings routes, sessions/passkeys, desktop preferences, language, notifications, mobile-only explanations |
+| 16 | [Reports & print/export](./web-stages/16-reports.md) | Reports page, net-worth/cashflow/category/goal report views, print stylesheet, PDF/CSV export |
+| 17 | [Power workflows & PWA](./web-stages/17-power-and-pwa.md) | Multi-select bulk edit/undo, TSV copy/paste, local rules/recurring suggestions, PWA + Web Push + multi-tab |
+| 18 | [Testing, accessibility & release](./web-stages/18-testing-release.md) | Unit/component/e2e matrices, a11y audits, performance budgets, Caddy deploy, rollout checklist |
 
 ## 7. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
-| Compose Multiplatform Web is Beta; rough edges in fonts, DOM interop, rendering | UI is simple Canvas widgets; verify keyboard/focus and text-input flows early in a spike; keep web-specific `expect/actual` small |
-| Canvas/skia UI has no real DOM: weaker a11y, no browser find-in-page, no SEO | Private finance tool: SEO irrelevant; add Compose `semantics` labels; accept reduced a11y in v1 |
-| First-load bundle includes Skiko Wasm runtime (several MB) | PWA precache + long-lived immutable asset caching; served from own VPS; fine on broadband |
-| Toolchain `wasm-js/app` lacks npm deps + `package` command + Wasm JS tests | Keep `index.html`/manifest/SW as resources + small post-build script; rely on common tests + Playwright e2e |
-| SQLDelight web durability immature | Online-first web v1 (§6) behind repository interface |
-| `wasmJs` platform not yet in `shared/module.yaml` | First task of the web phase: add target, fix `expect/actual` actuals (`src@wasmJs`), compile `webApp` |
+| Kotlin/TS domain drift | Pure-TS port + golden fixture parity suite in stage 03; no domain logic in components; backend stays dumb |
+| Second UI implementation diverges visually | Colorways generated from the shared JSON; token/component map in §4; screenshot review across themes/colorways |
+| TanStack Start server assumptions creep in | SPA/shell-prerender build served statically by Caddy; server functions limited to build/dev proxy; no production Node server |
+| Large ledger/table performance | TanStack Table + Virtual from stage 06; server-side pagination-free delta cache; memoized row components and column defs |
+| Offline writes lost | IndexedDB outbox with idempotency keys, persisted Query cache, cursor reconcile and multi-tab BroadcastChannel; swap to OPFS SQLite later behind repository |
+| Browser auth surface | HttpOnly cookies + CSRF + passkey/pairing code per backend auth plan; no tokens in local/session storage; session revoke in Settings |
+| Scope creep into mobile responsiveness | Strict desktop viewport contract; `<DesktopGate>` below floor; no touch-only features; Playwright only desktop viewports |
 
-## 8. Rejected alternatives
+## 8. Out of scope for v1
 
-| Option | Why not now |
-|---|---|
-| Separate TS/React SPA | Must re-create 73 Compose screens, design system, colorways, localization and port/compile all derived domain rules (`settle`, `expanded`, budget/goal/net worth) to TS — permanent drift risk and months of duplicated work. Only justified if web becomes a public, SEO-driven product or Compose Web blocks on a hard requirement. |
-| Go-rendered server-side web (templates + HTMX) | Would move derived logic into Go (violates "server stays dumb") and loses offline-first; only reasonable as admin/read-only report page. |
-| Kotlin/JS (Compose HTML) | Compose HTML is not the same UI toolkit; would be a second UI implementation. |
-| Flutter web / other cross-platform | Abandons the existing KMP + Compose shared UI and domain investment. |
+- Mobile/tablet layouts in the browser or native wrappers.
+- Bank aggregation/open banking, double-entry accounting, household collaboration, server-derived
+  alerts/reports, brokerage trading/tax/payroll.
+- Full offline SQLite (OPFS driver), read-only share links, portfolio IRR/performance (P3).
 
-## 9. Explicitly not worth building (v1)
+## 9. Reference docs
 
-- Bank aggregation / open-banking connections (Plaid-style) — conflicts with the notification +
-  email + manual-ingest model and adds per-country provider dependencies.
-- Double-entry bookkeeping (Firefly III territory) — Saku's model is net worth + expense ledger,
-  not general-ledger accounting.
-- Household/partner collaboration — schema allows multi-user, but auth/UX/sharing is out of scope
-  while the instance is single-user.
-- Server-derived alerts/reports — duplicates domain rules in Go and breaks "server stays dumb".
-- Mobile-only mechanics on web (notification daemon, NFC, biometrics, home-screen widgets).
-- Brokerage trading, tax filing, payroll.
-
-## 10. Build order
-
-1. **Spike**: add `wasmJs` to `shared`, create `webApp` (`wasm-js/app`), render the existing Home
-   screen in a browser via `./kotlin run -m webApp`, implement `src@wasmJs` actuals (Clipboard,
-   Export, Platform) and the History-API bridge. Measure bundle size and input behaviour.
-2. **Backend auth for browsers**: passkey / pairing-code login, cookie session + CSRF, session
-   revoke endpoints in the `auth` service; Caddy same-origin serving of the web build.
-3. **Networking + sync**: Ktor wasm client, OpenAPI DTOs, login flow, cursor pull + idempotent push
-   with IndexedDB/OPFS outbox and snapshot cache (online-first).
-4. **Parity screens**: Home, Funds, Expenses, Budgets, Commitments, Add record (file upload),
-   Inbox review, Settings, Onboarding — using shared large-screen layouts with Desktop.
-5. **PWA polish**: manifest, Workbox precache, startup update gate, install prompt; Web Push raw
-   nudges + in-app due-bill reminders later.
-6. **Power features**: reports/print/PDF, richer charts, local rule engine + recurring detection,
-   browser extension quick-capture, multi-tab consistency, import wizard, bulk edit, spreadsheet
-   paste.
-7. **Later**: full offline SQLite (OPFS driver), read-only share links, portfolio performance.
-
-## 11. Reference benchmarks
-
-Market expectations behind the web feature set:
-
-- **Quicken / Monarch / YNAB** (web-first cloud + mobile): dashboards, budgets, goals, reports,
-  net-worth and investment tracking, cross-device sync.
-- **Actual Budget** (local-first web + desktop + mobile PWA): offline local database, encrypted
-  sync, envelope budgeting, rule-based import, reports, self-hostable.
-- **Firefly III** (self-hosted web): import from any source (CSV), rule engine, budgets/categories/
-  tags, multi-currency, reports, API.
-- **Portfolio Performance** (desktop): CSV/PDF statement import, TTWROR/IRR, rebalancing, CSV/JSON
-  export.
-- **GnuCash / HomeBank** (desktop): local file database, scheduled transactions, reports,
-  import/export, multi-currency.
-
-Recurring themes that define a serious web edition: large-format analytics/reports, import/export
-and backups, bulk/keyboard workflows, local data ownership/self-hosting, automation, and
-cross-device sync without blocking on the network.
-
-### Sources
-
-- PCMag, *The Best Personal Finance and Budgeting Apps for 2026* — https://uk.pcmag.com/personal-finance/15448/the-best-personal-finance-services
-- Firefly III features — https://www.firefly-iii.org/features/ and docs introduction — https://docs.firefly-iii.org/explanation/firefly-iii/about/introduction/
-- Portfolio Performance manual: import — https://help.portfolio-performance.info/en/reference/file/import/ ; CSV import — https://help.portfolio-performance.info/en/reference/file/import/csv-import/ ; PDF import — https://help.portfolio-performance.info/en/reference/file/import/pdf-import/
-- Portfolio Performance overview — https://www.portfolio-performance.info/en/
-- Actual Budget documentation — https://actualbudget.org/docs/
-- Monarch vs Quicken Simplifi/Classic (2026) — https://candor.money/monarch-vs-quicken
-- TechRadar, *Best personal finance software of 2026* — https://www.techradar.com/best/best-personal-finance-software
-- Saku repo: `mobile-frontend/README.md`, `shared/src/navigation/SakuNavigation.kt`, `desktopApp/src/main.kt`, `backend-services-plan.md`
+- [Design system](./design/design-system.md) · [Design reference index](./design/README.md)
+- [Backend services plan](../backend-services-plan.md) · [Backend plan](../backend-plan.md)
+- [Onboarding plan](./onboarding-plan.md) · [Goal detail plan](./goal-detail-plan.md)
+- [Staged component plans](./web-stages/README.md)
